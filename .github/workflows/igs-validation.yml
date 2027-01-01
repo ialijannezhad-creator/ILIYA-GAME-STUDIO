@@ -56,6 +56,9 @@ jobs:
       - name: Run end-to-end browser QA fixture
         run: node tools/web_qa.mjs --project tools/fixtures/web-smoke --config igs.webqa.json --output artifacts/igs-web-qa
 
+      - name: Install screenshot-analysis dependency
+        run: python -m pip install -r tools/requirements-visual.txt
+
       - name: Analyze browser QA screenshots
         if: success()
         run: python tools/visual_analyzer.py --input tools/fixtures/web-smoke/artifacts/igs-web-qa --output tools/fixtures/web-smoke/artifacts/igs-web-qa/visual-report.json --allow-warnings
