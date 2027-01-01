@@ -14,6 +14,8 @@ on:
       - ".github/workflows/igs-ai-game-tests.yml"
   pull_request:
     paths:
+      - "tools/asset_optimizer.py"
+      - "tools/asset_optimizer/**"
       - "tools/asset_preview/**"
       - "tools/ai_game.py"
       - "tools/asset_audit.py"
