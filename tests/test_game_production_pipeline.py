@@ -119,7 +119,9 @@ class GameProductionPipelineTests(unittest.TestCase):
             module = data["Modules"][0]["Name"]
             self.assertTrue((project / "Source" / module / (module + ".Build.cs")).is_file())
             self.assertTrue((project / "Source" / (module + ".Target.cs")).is_file())
-            self.assertTrue((project / "Source" / (module + ".cpp")).is_file())
+            self.assertTrue((project / "Source" / module / (module + ".cpp")).is_file())
+            self.assertTrue((project / "Source" / (module + ".Target.cs")).is_file())
+            self.assertTrue((project / "Source" / (module + "Editor.Target.cs")).is_file())
 
     def test_existing_destination_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as tmp:
