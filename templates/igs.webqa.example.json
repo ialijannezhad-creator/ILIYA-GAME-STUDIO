@@ -1,0 +1,28 @@
+{
+  "entry": "index.html",
+  "expectedTitleContains": "",
+  "requireCanvas": true,
+  "requiredSelectors": [],
+  "viewports": [
+    {
+      "name": "android-small",
+      "width": 360,
+      "height": 800,
+      "deviceScaleFactor": 1,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    {
+      "name": "desktop",
+      "width": 1365,
+      "height": 768,
+      "deviceScaleFactor": 1
+    }
+  ],
+  "settleMs": 1500,
+  "pageLoadTimeoutMs": 25000,
+  "actions": [],
+  "ignoredConsolePatterns": [],
+  "ignoredRequestPatterns": [],
+  "failOnRequestFailure": false
+}
