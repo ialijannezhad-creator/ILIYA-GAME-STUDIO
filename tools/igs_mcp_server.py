@@ -58,7 +58,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     },
     {
         "name": "igs_generate_demo_vehicle",
-        "description": "Use an installed Blender executable and the repository-owned fixed procedural script to create an original rally vehicle .blend, .glb and preview PNG. Writes only inside project_path/artifacts/igs-mcp/vehicle-demo. No arbitrary script execution.",
+        "description": "Use an installed Blender executable and the repository-owned fixed procedural script to create an original rally vehicle .blend, .glb and geometry-derived CPU preview PNG. Writes only inside project_path/artifacts/igs-mcp/vehicle-demo. No arbitrary script execution.",
         "inputSchema": {
             "type": "object",
             "properties": {
