@@ -50,7 +50,9 @@ class _HTMLInspector(html.parser.HTMLParser):
         if tag.lower() == "title":
             self.in_title = True
         if tag.lower() == "script" and values.get("src"):
-            self.external_scripts.append(str(values["src"]))
+            script_src = str(values["src"]).strip()
+            if re.match(r"^(?:[a-z][a-z0-9+.-]*:)?//", script_src, re.IGNORECASE):
+                self.external_scripts.append(script_src)
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "title":
@@ -170,7 +172,11 @@ def validate_game_html(source: str, project_dir: Path | None = None) -> dict[str
             if item.is_file() and item.suffix.lower() in {".js", ".mjs"}
         )
     module_source = "\n".join(item.read_text(encoding="utf-8") for item in module_files)
-    runtime_source = source + "\n" + module_source
+    css_files = []
+    if project_dir is not None:
+        css_files = sorted(item for item in project_dir.rglob("*.css") if item.is_file())
+    css_source = "\n".join(item.read_text(encoding="utf-8") for item in css_files)
+    runtime_source = source + "\n" + module_source + "\n" + css_source
 
     required_patterns = {
         "pinned Three.js import": r"https://cdn\.jsdelivr\.net/npm/three@0\.170\.0/build/three\.module\.js",
@@ -187,6 +193,7 @@ def validate_game_html(source: str, project_dir: Path | None = None) -> dict[str
         "dynamic code evaluation": r"\beval\s*\(|\bnew\s+Function\s*\(",
         "custom network requests": r"\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b",
         "cookie access": r"document\s*\.\s*cookie",
+        "remote CSS imports or assets": r"@import\\s+[^;]*https?://|url\\(\\s*['\"]?https?://",
     }
     for label, pattern in forbidden_patterns.items():
         if re.search(pattern, runtime_source, re.IGNORECASE):
@@ -350,8 +357,6 @@ def package_project(project_dir: Path, qa_report_path: Path, output_dir: Path) -
         bundle.writestr(info, json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
         for item in qa_files:
             if item.is_file():
-                info = zipfile.ZipInfo("evidence/browser-qa/" + item.name, date_time=(2020, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
                 folder = "asset-audit" if item.parent.name == "asset-audit" else "browser-qa"
                 info = zipfile.ZipInfo("evidence/" + folder + "/" + item.name, date_time=(2020, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
