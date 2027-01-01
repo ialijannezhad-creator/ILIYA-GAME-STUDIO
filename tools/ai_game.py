@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.18.0"
+VERSION = "1.19.0"
 GENRES = {
     "auto": "Choose the best fitting safe arcade or exploration genre from the brief.",
     "racing": "An arcade racing game with a controllable vehicle, track, checkpoints, and lap or score objective.",
@@ -99,23 +99,28 @@ def build_prompt(brief: str, genre: str, quality: str) -> str:
         f"- Suggested terrain subdivision ceiling: {budget['terrain_segments']}.",
         "",
         "DELIVERABLE:",
-        "Create exactly one file using the file-writing tool:",
-        "artifacts/igs-ai-game/project/index.html",
-        "Do not create or modify any other path.",
+        "Create a maintainable multi-file game project inside artifacts/igs-ai-game/project/.",
+        "Required entry: artifacts/igs-ai-game/project/index.html.",
+        "You may create local JavaScript modules under js/, styles under css/, and approved asset metadata under assets/.",
+        "Never write outside artifacts/igs-ai-game/project/.",
+        "If project/assets/ contains approved .glb/.gltf files, inspect the available filenames and use suitable models instead of rebuilding those subjects from primitive geometry.",
+        "For local GLB/glTF assets, use Three.js GLTFLoader from the pinned Three.js 0.170.0 addons path, load relative project paths, and show a clear fallback if an asset fails.",
+        "Use AnimationMixer for clips that actually exist in imported models; never invent or claim missing animation clips.",
+        "Keep procedural geometry as a deliberate fallback and for world dressing, not as a substitute when an approved production model is available.",
         "",
         "MANDATORY GAME REQUIREMENTS:",
         "- This must be an actual playable game, not a static scene, landing page, tech demo, or environment-only preview.",
         "- Use Three.js 0.170.0 from this exact pinned module URL: https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "- Use an import map for the bare module name three; do not load any other external URL, model, texture, script, font, or audio.",
+        "- Use an import map for three and three/addons/ pointing only to the pinned Three.js 0.170.0 CDN package. Do not use unpinned third-party URLs. Local project assets are allowed.",
         "- Create an actual WebGLRenderer, scene, camera, lighting, shadow settings, and a continuously updating render/game loop.",
-        "- Build visible 3D game objects from Three.js geometry and materials. Compose recognizable multi-part objects from Groups and Meshes rather than flat emoji or CSS shapes.",
+        "- Prefer approved local GLB/glTF hero assets when present; preserve their authored PBR materials and available animation clips. Otherwise create recognizable multi-part models with varied geometry, layered materials, and intentional silhouettes. Never present primitive blockouts as finished hero art.",
         "- Implement real game rules: player movement, input, objective, collision or interaction, score/progress, and a win or completion state.",
         "- Provide keyboard controls and visible touch controls usable on a narrow Android screen.",
         "- Include responsive HUD and working start, pause/resume, and restart controls.",
         "- Include accessible labels and clear on-screen instructions; the game must be understandable without reading source code.",
         "- Keep the camera, UI, objects, and controls usable at 360x800 and desktop 1365x768.",
-        "- Use the selected quality budget. Avoid huge geometry counts, excessive real-time lights, and expensive post-processing.",
-        "- Keep all CSS and game JavaScript inside this HTML file. No build tool, bundler, server API, or Node runtime may be required to play.",
+        "- Use the selected quality budget. Configure ACES tone mapping, sRGB output, one deliberate shadow-casting key light, efficient fill/hemisphere lighting, explicit shadow casters/receivers, and physically based materials. Add bloom only as an optional high/balanced effect with a mobile fallback. Avoid huge geometry counts and excessive real-time lights.",
+        "- Keep the project browser-runnable without a build tool, bundler, server API, or Node runtime. Split substantial gameplay, rendering, input, and UI code into local ES modules rather than forcing everything into one HTML file.",
         "- Add robust resize handling, use delta time for movement, cap large frame deltas, and guard against repeated event listeners.",
         "- The following exact HTML ids must exist: " + ", ".join("#" + item for item in sorted(REQUIRED_IDS)) + ".",
         "- Use #igs-game as the game root, #igs-hud for HUD, #igs-start, #igs-pause, #igs-restart for controls, and #igs-status for live status text.",
@@ -131,9 +136,9 @@ def build_prompt(brief: str, genre: str, quality: str) -> str:
         "- Include a purposeful 3D player/vehicle/object model built from multiple meshes, a designed environment, and at least one obstacle or collectible type.",
         "- Do not use placeholder TODOs, buttons that do nothing, fake score counters, or an automatic win without gameplay.",
         "- Start in a stable title/ready state; the player must explicitly press Start.",
-        "- Do not claim this output includes custom GLB files, scanned assets, photoreal textures, voice acting, or professional character rigging.",
+        "- Do not claim custom GLB generation, scanned assets, photoreal texture authoring, voice acting, automatic rigging, or clips that are not actually present. Record imported asset filenames and provenance in assets/ASSET_MANIFEST.md. If no approved hero assets exist, explicitly mark hero art as procedural.",
         "",
-        "Return a concise final response after creating the file. Do not run shell commands, access the network, inspect secrets, write any other file, or alter the repository.",
+        "Return a concise final response after creating the project files. Do not run shell commands, access the network, inspect secrets, or alter the repository.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -241,7 +246,7 @@ def prepare_project(project_dir: Path, brief: str, genre: str, quality: str) -> 
         "quality": quality,
         "brief": brief,
         "engine": "Three.js 0.170.0",
-        "delivery": "single-file browser game",
+        "delivery": "multi-file browser game",
         "validation": metadata,
     }
     (project_dir / "game-spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -253,7 +258,7 @@ def prepare_project(project_dir: Path, brief: str, genre: str, quality: str) -> 
         "- Quality profile: " + quality,
         "- Entry point: index.html", "",
         "## Run", "",
-        "Open index.html in a modern browser with internet access, or serve this folder over HTTP for best module compatibility.", "",
+        "Serve this folder over HTTP for ES-module and local GLB loading. Internet is required for the pinned Three.js CDN modules; game assets remain local.", "",
         "## Controls", "",
         "Use the on-screen touch controls on mobile. The game also provides keyboard controls on desktop; see the in-game help.", "",
         "## Evidence", "",
