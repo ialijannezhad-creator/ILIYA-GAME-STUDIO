@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.34.0**
+**Framework version: 1.35.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -78,3 +78,21 @@ The repository now includes a production director and ten specialist GitHub Copi
 - Offline tests: `python -m unittest discover -s tests -p "test_copilot_team.py" -v`.
 
 These files configure Copilot agent roles; they do not themselves install game engines, external MCP servers, 3D asset generators, or paid services. Availability of Copilot cloud agent depends on the Copilot plan and GitHub account settings.
+
+
+## Production MCP Toolchain (1.35.0)
+
+Selected Copilot custom agents now have bounded access to the repository-owned [IGS MCP production toolchain](tools/IGS_MCP_TOOLCHAIN.md).
+
+- Detect Blender, Godot, Unity, Unreal, Node.js and Playwright availability.
+- Generate a procedural rally vehicle from Blender as editable .blend, portable .glb and PNG preview.
+- Audit GLB/glTF assets, run browser QA, and invoke the existing native engine validators.
+- MCP tools are allow-listed per agent; there is no generic shell or arbitrary-script MCP tool.
+- The Blender pipeline is available through the [IGS 3D Asset Pipeline workflow](.github/workflows/igs-3d-asset-pipeline.yml), with uploaded build artifacts.
+- The server does not install engines, grant licenses, configure external services, or prove physical-device performance.
+
+Validate the MCP server:
+    python -m py_compile tools/igs_mcp_server.py tools/blender/generate_rally_vehicle.py
+    python -m unittest discover -s tests -p "test_igs_mcp_server.py" -v
+
+Cloud-agent MCP availability depends on the GitHub Copilot plan and repository settings. See the toolchain guide before enabling or relying on the tools.
