@@ -1,10 +1,10 @@
 # ILIYA GAME STUDIO — Studio Handbook
 
 ## Mission
-Build polished, playable games through disciplined AI-assisted work. Visual quality, game feel, engineering reliability, and target-device performance must be considered together.
+Build polished, playable games through disciplined AI-assisted work. Visual quality, game feel, engineering reliability, automation, and target-device performance must be considered together.
 
 ## Roles
-Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, and Producer. Role cards are in `agents/`.
+Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, Producer, and Automation Engineer. Role cards are in `agents/`.
 
 ## Project rules
 1. Inspect existing files and architecture before editing.
@@ -16,6 +16,9 @@ Creative Director, Game Designer, Technical Director, Lead Programmer, Art Direc
 7. Track asset provenance and licensing; see `standards/ASSET_PIPELINE.md`.
 8. Do not silently remove features, assets, settings, or save data.
 9. Do not invent assets, paths, APIs, test results, or repository state.
+
+## Automation
+Use `tools/igs.py` for repeatable static checks where Python is available. Use the reusable GitHub Actions workflow for automated repository validation. Treat static scans, unit tests, engine builds, runtime tests, and visual inspection as separate evidence levels.
 
 ## Response contract
 Report roles used, what was inspected, plan, files changed, implemented behavior, incomplete items/risks, tests actually run, and manual checks still needed.
