@@ -6,20 +6,34 @@ Place only assets that the project has permission to redistribute here.
 - `.glb` (preferred, self-contained)
 - `.gltf` with every referenced buffer and texture kept in the same relative folder structure
 
-## Required metadata
-For every model, add a matching entry to `ASSET_MANIFEST.md` with:
-- Exact relative file path
-- Creator/source and original source URL
-- License and redistribution permission
-- Intended game role
-- Known polygon/texture/animation notes
-- Whether it is approved for redistribution
+## Registering an asset
+Add the model file and register it in `asset-manifest.json`. Each entry must include:
+- `path`: exact path relative to this directory
+- `creator`: creator or source organization
+- `source_url`: original source page
+- `license`: exact license identifier or terms reference
+- `intended_role`: intended use in a game
+- `redistribution_approved`: explicitly set to `true` only after checking the license
+
+Example entry:
+
+```json
+{
+  "path": "vehicles/rally-car.glb",
+  "creator": "Creator name",
+  "source_url": "https://example.com/model-page",
+  "license": "CC-BY-4.0",
+  "intended_role": "player vehicle",
+  "redistribution_approved": true
+}
+```
 
 ## Quality rules
 - Do not add assets with unclear or non-redistributable licenses.
 - Prefer authored PBR materials and real animation clips over placeholder geometry.
 - Keep source originals; optimized copies belong in a separate generated output folder.
-- Run `tools/asset_audit.py` before integration and inspect the model in `tools/asset_preview/`.
+- Run `python tools/asset_pipeline.py` to validate the manifest and structurally audit every registered model.
+- Run `python tools/asset_audit.py` for lower-level GLB/glTF diagnostics.
 - Structural audit does not prove visual correctness or mobile performance.
 
-This directory currently contains no production 3D models. The AI Game Creator will use procedural fallbacks until approved assets are added; it must not claim that missing models were generated.
+The starter library is intentionally empty. The intake tool does not create models, auto-rig characters, or synthesize animation clips. Human review of provenance, license, appearance, scale, rigging, and animation remains required.
