@@ -167,7 +167,9 @@ func _build_road() -> void:
 	road_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var road := MeshInstance3D.new()
 	road.mesh = road_mesh
-	road.material_override = _surface_mat(Color(0.105, 0.12, 0.13), 0.92, 0.12, 0.0)
+	var road_material := _surface_mat(Color(0.105, 0.12, 0.13), 0.92, 0.12, 0.0)
+	road_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	road.material_override = road_material
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(road)
 	var road_body := StaticBody3D.new()
@@ -278,8 +280,10 @@ func _build_car() -> void:
 	car.angular_damp = 1.35
 	car.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	car.center_of_mass = Vector3(0.0, -0.22, 0.0)
-	car.position = _track_point(0.0) + Vector3.UP * 1.05
-	car.rotation.y = atan2(_track_tangent(0.0).x, _track_tangent(0.0).z)
+	car.position = _track_point(0.0) + Vector3.UP * 0.72
+	# VehicleBody3D faces local -Z; align that forward axis with the track tangent.
+	var start_tangent := _track_tangent(0.0)
+	car.rotation.y = atan2(-start_tangent.x, -start_tangent.z)
 	add_child(car)
 
 	var chassis_shape := CollisionShape3D.new()
@@ -320,7 +324,7 @@ func _build_car() -> void:
 		for z in [-1.36, 1.36]:
 			var is_front: bool = z < 0.0
 			var wheel := VehicleWheel3D.new()
-			wheel.position = Vector3(x, 0.42, z)
+			wheel.position = Vector3(x, 0.05, z)
 			wheel.wheel_radius = 0.49
 			wheel.wheel_rest_length = 0.22
 			wheel.suspension_travel = 0.27
@@ -374,9 +378,10 @@ func _find_named_node(root: Node, target_name: String) -> Node3D:
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.fov = 72.0
+	camera.fov = 76.0
 	camera.current = true
-	camera.position = car.position + Vector3(0, 6, 11)
+	camera.position = car.global_position + Vector3(0, 4.8, -10.5)
+	camera.look_at(car.global_position + Vector3.UP * 1.0, Vector3.UP)
 	add_child(camera)
 
 func _build_hud() -> void:
@@ -418,8 +423,11 @@ func _build_hud() -> void:
 func _add_touch_button(parent: HBoxContainer, caption: String, action: String) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(96, 68)
-	button.add_theme_font_size_override("font_size", 17)
+	button.custom_minimum_size = Vector2(82, 76)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.add_theme_font_size_override("font_size", 18)
 	button.button_down.connect(func(): _set_touch_action(action, true))
 	button.button_up.connect(func(): _set_touch_action(action, false))
 	parent.add_child(button)
@@ -463,15 +471,17 @@ func _process(delta: float) -> void:
 		if lap > 3:
 			lap = 1
 			race_time = 0.0
-			car.global_position = _track_point(0.0) + Vector3.UP * 1.05
+			car.global_position = _track_point(0.0) + Vector3.UP * 0.72
+			var reset_tangent := _track_tangent(0.0)
+			car.global_rotation.y = atan2(-reset_tangent.x, -reset_tangent.z)
 			car.linear_velocity = Vector3.ZERO
 			car.angular_velocity = Vector3.ZERO
 	last_progress = t
 
-	var target := car.global_position + car.global_transform.basis.z * 10.5 + Vector3.UP * 5.2
+	var target := car.global_position + car.global_transform.basis.z * 10.5 + Vector3.UP * 4.4
 	camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-delta * 4.0))
 	camera.look_at(car.global_position + Vector3.UP * 1.0, Vector3.UP)
-	camera.fov = lerpf(68.0, 77.0, clampf(forward_speed / 42.0, 0.0, 1.0))
+	camera.fov = lerpf(72.0, 80.0, clampf(forward_speed / 42.0, 0.0, 1.0))
 
 func _nearest_track_progress(position: Vector3) -> float:
 	var best_t := 0.0
