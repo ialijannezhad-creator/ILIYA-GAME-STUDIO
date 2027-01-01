@@ -191,7 +191,7 @@ def _write_engine_scaffold(brief: dict[str, Any], project: Path) -> list[str]:
         (project / "package.json").write_text(json.dumps({
             "name": brief["slug"], "version": "0.1.0", "private": True,
             "description": brief["concept"][:180],
-            "scripts": {"qa:browser": "node ../../tools/web_qa.mjs --project . --config igs.webqa.json"},
+            "scripts": {"qa:browser": "node ../../../tools/web_qa.mjs --project . --config igs.webqa.json"},
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         written.extend(["igs.webqa.json", "package.json"])
     elif engine == "godot":
@@ -239,7 +239,7 @@ def _write_engine_scaffold(brief: dict[str, Any], project: Path) -> list[str]:
             encoding="utf-8",
         )
         (project / "Assets" / "Editor" / "IGSCreateStarterScene.cs").write_text(
-            'using UnityEditor;\nusing UnityEditor.SceneManagement;\nusing UnityEngine;\n\npublic static class IGSCreateStarterScene\n{\n    [MenuItem("ILIYA GAME STUDIO/Create Starter Scene")]\n    public static void Create()\n    {\n        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);\n        var bootstrap = new GameObject("IGS Game Bootstrap");\n        bootstrap.AddComponent<IGSGameBootstrap>();\n        var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);\n        floor.name = "Starter Floor";\n        EditorSceneManager.SaveScene(scene, "Assets/Scenes/Main.unity");\n    }\n}\n',
+            'using UnityEditor;\nusing UnityEditor.SceneManagement;\nusing UnityEngine;\n\npublic static class IGSCreateStarterScene\n{\n    [MenuItem("ILIYA GAME STUDIO/Create Starter Scene")]\n    public static void Create()\n    {\n        if (!AssetDatabase.IsValidFolder("Assets/Scenes")) AssetDatabase.CreateFolder("Assets", "Scenes");\n        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);\n        var bootstrap = new GameObject("IGS Game Bootstrap");\n        bootstrap.AddComponent<IGSGameBootstrap>();\n        var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);\n        floor.name = "Starter Floor";\n        EditorSceneManager.SaveScene(scene, "Assets/Scenes/Main.unity");\n    }\n}\n',
             encoding="utf-8",
         )
         written.extend(["ProjectSettings/ProjectVersion.txt", "Packages/manifest.json", "igs.unity.json", "Assets/Scripts/IGSGameBootstrap.cs", "Assets/Editor/IGSCreateStarterScene.cs"])
