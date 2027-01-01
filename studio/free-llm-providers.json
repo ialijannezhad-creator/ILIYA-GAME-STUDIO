@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "catalog_name": "Free LLM API provider presets",
+  "upstream": {
+    "repository": "https://github.com/freellms/awesome-freellm-apis",
+    "license": "MIT",
+    "last_reviewed": "2027-01-01",
+    "note": "Provider free-tier terms and model availability change. Verify current terms with each provider before use."
+  },
+  "providers": [
+    {
+      "id": "groq",
+      "name": "Groq",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "IGS_API_KEY",
+      "model_env": "IGS_MODEL",
+      "free_tier_listed_upstream": true,
+      "payment_card_listed_upstream": false,
+      "interface": "openai-chat-completions",
+      "tool_calling": "verify-current-model",
+      "signup_url": "https://console.groq.com/",
+      "models_url": "https://console.groq.com/docs/models",
+      "notes": "Upstream directory lists a free tier. Check current model IDs, quotas, account eligibility, and tool-calling support."
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "api_key_env": "IGS_API_KEY",
+      "model_env": "IGS_MODEL",
+      "free_tier_listed_upstream": true,
+      "payment_card_listed_upstream": false,
+      "interface": "openai-compatible",
+      "tool_calling": "verify-current-model",
+      "signup_url": "https://aistudio.google.com/",
+      "models_url": "https://ai.google.dev/gemini-api/docs/models",
+      "notes": "Upstream directory lists a free tier. Check current model IDs, quotas, account eligibility, data-use terms, and tool-calling support."
+    },
+    {
+      "id": "cerebras",
+      "name": "Cerebras",
+      "base_url": "https://api.cerebras.ai/v1",
+      "api_key_env": "IGS_API_KEY",
+      "model_env": "IGS_MODEL",
+      "free_tier_listed_upstream": true,
+      "payment_card_listed_upstream": false,
+      "interface": "openai-compatible",
+      "tool_calling": "verify-current-model",
+      "signup_url": "https://cloud.cerebras.ai/",
+      "models_url": "https://inference-docs.cerebras.ai/",
+      "notes": "Upstream directory lists a free tier. Check current model IDs, quotas, account eligibility, and tool-calling support."
+    },
+    {
+      "id": "zai",
+      "name": "Z AI (Zhipu AI)",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "api_key_env": "IGS_API_KEY",
+      "model_env": "IGS_MODEL",
+      "free_tier_listed_upstream": true,
+      "payment_card_listed_upstream": false,
+      "interface": "openai-compatible",
+      "tool_calling": "verify-current-model",
+      "signup_url": "https://open.bigmodel.cn/",
+      "models_url": "https://open.bigmodel.cn/dev/api",
+      "notes": "Upstream directory lists permanent free models. Check current model IDs, quotas, account eligibility, and tool-calling support."
+    }
+  ]
+}
