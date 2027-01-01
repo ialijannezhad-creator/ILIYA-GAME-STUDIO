@@ -23,6 +23,7 @@ var touch_gas := false
 var touch_brake := false
 var touch_left := false
 var touch_right := false
+var active_screen_touches: Dictionary = {}
 
 func _ready() -> void:
 	_setup_input()
@@ -415,10 +416,10 @@ func _build_hud() -> void:
 	controls.offset_bottom = -24
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	layer.add_child(controls)
-	_add_touch_button(controls, "LEFT", "steer_left")
+	_add_touch_button(controls, "◀ STEER", "steer_left")
+	_add_touch_button(controls, "STEER ▶", "steer_right")
 	_add_touch_button(controls, "BRAKE", "brake")
 	_add_touch_button(controls, "GAS", "accelerate")
-	_add_touch_button(controls, "RIGHT", "steer_right")
 
 func _add_touch_button(parent: HBoxContainer, caption: String, action: String) -> void:
 	var button := Button.new()
@@ -431,6 +432,31 @@ func _add_touch_button(parent: HBoxContainer, caption: String, action: String) -
 	button.button_down.connect(func(): _set_touch_action(action, true))
 	button.button_up.connect(func(): _set_touch_action(action, false))
 	parent.add_child(button)
+
+func _input(event: InputEvent) -> void:
+	# Direct multi-touch fallback: left half steers, right half accelerates/brakes.
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			active_screen_touches[event.index] = _touch_action_at(event.position)
+		else:
+			active_screen_touches.erase(event.index)
+		_refresh_screen_touch_actions()
+	elif event is InputEventScreenDrag:
+		if active_screen_touches.has(event.index):
+			active_screen_touches[event.index] = _touch_action_at(event.position)
+			_refresh_screen_touch_actions()
+
+func _touch_action_at(point: Vector2) -> String:
+	var size := get_viewport().get_visible_rect().size
+	if point.x < size.x * 0.5:
+		return "steer_left" if point.x < size.x * 0.25 else "steer_right"
+	return "brake" if point.x < size.x * 0.75 else "accelerate"
+
+func _refresh_screen_touch_actions() -> void:
+	touch_left = active_screen_touches.values().has("steer_left")
+	touch_right = active_screen_touches.values().has("steer_right")
+	touch_brake = active_screen_touches.values().has("brake")
+	touch_gas = active_screen_touches.values().has("accelerate")
 
 func _set_touch_action(action: String, pressed: bool) -> void:
 	match action:
