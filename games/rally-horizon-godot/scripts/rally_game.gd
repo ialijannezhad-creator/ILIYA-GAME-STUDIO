@@ -82,7 +82,7 @@ func _build_world() -> void:
 	var ground_mesh := PlaneMesh.new()
 	ground_mesh.size = Vector2(520, 520)
 	ground.mesh = ground_mesh
-		ground.position.y = -2.2
+	ground.position.y = -2.2
 	ground.material_override = _mat(Color(0.20, 0.30, 0.20), 1.0)
 	add_child(ground)
 
