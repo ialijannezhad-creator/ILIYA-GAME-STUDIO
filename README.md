@@ -1,14 +1,35 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.29.0**
+**Framework version: 1.30.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
-**Supported engines:** Three.js (browser), Godot, and Unity.  
+**Supported engines:** Three.js (browser), Godot, Unity, and Unreal Engine (static adapter).  
 **Workflow:** plan → build → inspect → test → improve.  
 **Designed for:** AI chat workflows, GitHub-based projects, and mobile-first development.
 
 > This repository contains reusable instructions, role definitions, checklists, templates, and developer tools. It is not a game engine or hosted build service. Slash-style workflow names are conventions you can type to an AI assistant; they are not executable commands unless your environment implements them.
+
+## Specialist registry, workflows, task management and multi-engine QA (1.30.0)
+
+The studio now includes **49 logical specialist role profiles** and **75 reusable skill/workflow definitions**, with deterministic task routing and a local project task board. These are structured profiles and recipes; they do not spawn 49 independent AI models. A connected assistant or agent runtime is still required to execute delegated work.
+
+- Registry: [49 specialist roles](studio/agents.registry.json)
+- Skill catalog: [75 skills and workflows](studio/skills.catalog.json)
+- Engine contracts: [Web, Godot, Unity, Unreal](studio/engine-adapters.json)
+- Runtime and commands: [Studio Runtime guide](tools/STUDIO_RUNTIME.md)
+
+Examples:
+
+```bash
+python tools/studio_runtime.py route "Build a Godot GDScript player controller" --engine godot --explain
+python tools/studio_runtime.py task add "Fix pause menu" --description "UI pause menu bug" --priority high --project /path/to/game
+python tools/studio_runtime.py task list --project /path/to/game
+python tools/studio_runtime.py task update IGS-0001 --status done --project /path/to/game
+python tools/studio_runtime.py qa --project /path/to/game --engine web --output artifacts/qa/report.json
+```
+
+QA currently performs static project checks, local web asset-reference checks and JavaScript syntax checks, and delegates Godot/Unity structure checks to the existing native audit. Unreal checks validate the project descriptor and basic folder structure. Native engine builds, browser interaction, visual/audio correctness, and physical-device performance are only reported as verified when their separate runtime/device tests actually run. See [the detailed evidence boundaries](tools/STUDIO_RUNTIME.md).
 
 ## Quick start
 
