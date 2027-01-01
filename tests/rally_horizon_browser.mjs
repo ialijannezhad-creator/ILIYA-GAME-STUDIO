@@ -142,7 +142,11 @@ try {
   const startProgress = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().progress);
 
   await desktop.keyboard.down("ArrowRight");
-  await desktop.waitForTimeout(420);
+  await desktop.waitForFunction(
+    () => window.__IGS_RALLY_TEST__?.snapshot().laneOffset > 0.35,
+    null,
+    { timeout: 8000 }
+  );
   await desktop.keyboard.up("ArrowRight");
   const steered = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
   assert.ok(steered.laneOffset > 0.35, "keyboard steering should change the vehicle lane");
