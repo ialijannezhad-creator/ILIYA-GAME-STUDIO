@@ -66,7 +66,12 @@ try {
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl"]
   });
 
-  const desktop = await browser.newPage({ viewport: { width: 1365, height: 768 } });
+  const browserContext = await browser.newContext({
+    viewport: { width: 1365, height: 768 },
+    hasTouch: true,
+    deviceScaleFactor: 1
+  });
+  const desktop = await browserContext.newPage();
   desktop.on("pageerror", (error) => failures.push("desktop pageerror: " + error.message));
   desktop.on("console", (message) => {
     if (message.type() === "error") failures.push("desktop console: " + message.text());
@@ -161,12 +166,10 @@ try {
   assert.ok(restarted.progress < 0.1, "restart should reset stage progress");
   assert.equal(restarted.tokensCollected, 0, "restart should reset collectibles");
 
-  const mobile = await browser.newPage({
-    viewport: { width: 360, height: 800 },
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: 1
-  });
+  // Reuse the same browser context so the pinned Three.js addons are served from cache.
+  // A narrow viewport plus touch-enabled context exercises the phone layout and pointer path.
+  const mobile = await browserContext.newPage();
+  await mobile.setViewportSize({ width: 360, height: 800 });
   mobile.on("pageerror", (error) => failures.push("mobile pageerror: " + error.message));
   mobile.on("console", (message) => {
     if (message.type() === "error") failures.push("mobile console: " + message.text());
