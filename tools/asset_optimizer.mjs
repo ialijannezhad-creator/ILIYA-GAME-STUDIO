@@ -251,7 +251,7 @@ async function generateLods(options) {
     throw new Error("LOD ratios must produce different integer percentage filenames.");
   }
   const outputDir = path.resolve(options.output);
-  await fs.mkdir(outputDir, { recursive: true });
+  if (!options.dryRun) await fs.mkdir(outputDir, { recursive: true });
   const stem = path.basename(inputPath, extension);
   const report = {
     tool: "IGS LOD Generator", version: "1.0.0", input: inputPath,
