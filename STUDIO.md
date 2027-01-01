@@ -4,7 +4,7 @@
 Build polished, playable games through disciplined AI-assisted work. Visual quality, game feel, engineering reliability, automation, and target-device performance must be considered together.
 
 ## Roles
-Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, Producer, and Automation Engineer. Role cards are in `agents/`.
+Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, Producer, Automation Engineer, and Browser QA Engineer. Role cards are in `agents/`.
 
 ## Project rules
 1. Inspect existing files and architecture before editing.
@@ -17,8 +17,10 @@ Creative Director, Game Designer, Technical Director, Lead Programmer, Art Direc
 8. Do not silently remove features, assets, settings, or save data.
 9. Do not invent assets, paths, APIs, test results, or repository state.
 
-## Automation
-Use `tools/igs.py` for repeatable static checks where Python is available. Use the reusable GitHub Actions workflow for automated repository validation. Treat static scans, unit tests, engine builds, runtime tests, and visual inspection as separate evidence levels.
+## Automation and QA
+Use `tools/igs.py` for repeatable static checks. Use `tools/web_qa.mjs` with a project-specific `igs.webqa.json` for browser smoke tests of HTML/Three.js builds. The reusable GitHub Actions workflow runs static validation and optionally browser QA when that config file exists.
+
+Treat static scans, unit tests, browser smoke tests, feature tests, engine builds, visual inspection, and physical-device measurements as different evidence levels. Passing one does not imply passing the others.
 
 ## Response contract
 Report roles used, what was inspected, plan, files changed, implemented behavior, incomplete items/risks, tests actually run, and manual checks still needed.
@@ -27,4 +29,4 @@ Report roles used, what was inspected, plan, files changed, implemented behavior
 A feature is done only when its intended behavior is implemented, integrated, tested for relevant edge cases, and documented. Known regressions must not be ignored.
 
 ## Quality gates
-Gameplay must be responsive; visuals coherent; audio purposeful; performance measured on target hardware where possible; QA defects reproducible and classified. A release must pass the checklist in `templates/release-checklist.md`, with unexecuted checks marked Not verified.
+Gameplay must be responsive; visuals coherent; audio purposeful; performance measured on target hardware where possible; QA defects reproducible and classified. A release must pass `templates/release-checklist.md`, with unexecuted checks marked Not verified.
