@@ -1,0 +1,35 @@
+name: IGS Copilot Agent Team Validation
+
+on:
+  push:
+    paths:
+      - ".github/agents/**"
+      - ".github/copilot-instructions.md"
+      - "tools/COPILOT_TEAM.md"
+      - "tools/validate_copilot_team.py"
+      - "tests/test_copilot_team.py"
+      - ".github/workflows/copilot-agent-team.yml"
+  pull_request:
+    paths:
+      - ".github/agents/**"
+      - ".github/copilot-instructions.md"
+      - "tools/COPILOT_TEAM.md"
+      - "tools/validate_copilot_team.py"
+      - "tests/test_copilot_team.py"
+      - ".github/workflows/copilot-agent-team.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate agent profiles and repository instructions
+        run: python tools/validate_copilot_team.py
+      - name: Run Copilot team unit tests
+        run: python -m unittest discover -s tests -p "test_copilot_team.py" -v
