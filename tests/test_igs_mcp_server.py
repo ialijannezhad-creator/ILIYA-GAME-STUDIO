@@ -92,8 +92,8 @@ class IGSMCPServerTests(unittest.TestCase):
     def test_production_planning_tool_refuses_existing_project(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)
-            existing = workspace / "mcp-test-game"
-            existing.mkdir()
+            existing = workspace / "games" / "mcp-test-game"
+            existing.mkdir(parents=True)
             with mock.patch.object(server, "_project", return_value=workspace):
                 with self.assertRaises(server.ToolError):
                     server._plan_game_production({
