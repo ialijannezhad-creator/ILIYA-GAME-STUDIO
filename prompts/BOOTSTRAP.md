@@ -33,6 +33,7 @@ These are conversational labels, not guaranteed executable commands:
 - `/asset-audit` — inspect GLB/glTF structure, mesh estimates, textures, animation channels, and skin joints.
 - `/asset-preview` — visually inspect models, materials, skeletons, and animation clips in the browser viewer.\n- `/asset-optimization` — create validated optimized GLBs and optional static LOD variants.
 - `/runtime-optimization` — add distance LOD, safe static-mesh instancing, and renderer budget checks.
+- `/graphics-profiling` — profile lighting, shadows, renderer resolution, textures, post-processing and frame intervals.
 - `/release` — review a release candidate and its evidence.
 
 ## Developer tools
@@ -42,8 +43,9 @@ These are conversational labels, not guaranteed executable commands:
 - 3D asset structure: run `python tools/asset_audit.py --input <asset-file-or-folder> --output asset-report.json --markdown asset-report.md`.
 - 3D visual preview: serve the repository with `python tools/igs.py serve . --port 8000` and open `/tools/asset_preview/`.\n- 3D asset optimization: install `@gltf-transform/cli@4.5.1`, then run `node tools/asset_optimizer.mjs --mode optimize --input <source.glb> --output <optimized.glb> --profile mobile`.
 - Three.js runtime optimization: install `three@0.170.0`, then import `tools/runtime_optimizer.mjs` and follow `tools/RUNTIME_OPTIMIZATION.md`.
+- Graphics/lighting profiling: import `tools/graphics_profiler.mjs`, run `node --test tools/test_graphics_profiler.mjs`, and follow `tools/GRAPHICS_PROFILING.md`.
 
-Browser FPS is an observation of the tested browser session, not a physical-phone benchmark. Screenshot pixel metrics do not understand scene semantics or artistic intent. GLB/glTF structural inspection does not render models or prove visual quality, animation quality, or GPU performance. The browser asset preview is not a native engine import test or GPU benchmark. Optimized file size is not proof of lower VRAM use or higher FPS. Estimated instancing savings are not measured frame-rate gains. If required tools are unavailable, do not claim the tests ran.
+Browser FPS is an observation of the tested browser session, not a physical-phone benchmark. Screenshot pixel metrics do not understand scene semantics or artistic intent. GLB/glTF structural inspection does not render models or prove visual quality, animation quality, or GPU performance. The browser asset preview is not a native engine import test or GPU benchmark. Optimized file size is not proof of lower VRAM use or higher FPS. Estimated instancing savings are not measured frame-rate gains. Graphics texture memory is approximate, post-processing pass count is not GPU timing, and CPU frame intervals are not isolated GPU time. If required tools are unavailable, do not claim the tests ran.
 
 ## Required final report
 State roles used, files inspected/changed, implemented features, tests actually run and results, known limitations, and next recommended task.
