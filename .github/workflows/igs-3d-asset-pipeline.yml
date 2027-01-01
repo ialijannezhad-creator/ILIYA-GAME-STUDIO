@@ -14,7 +14,7 @@ on:
       - ".github/workflows/igs-3d-asset-pipeline.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate-and-audit:
@@ -49,6 +49,36 @@ jobs:
           test -s artifacts/igs-3d-pipeline/rally_vehicle.blend
           test -s artifacts/igs-3d-pipeline/rally_vehicle_preview.png
           test -s artifacts/igs-3d-pipeline/asset-audit.json
+      - name: Commit generated hero vehicle into the Godot project
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p games/rally-horizon-godot/assets
+          cp artifacts/igs-3d-pipeline/rally_vehicle.glb games/rally-horizon-godot/assets/rally_vehicle.glb
+          cp artifacts/igs-3d-pipeline/rally_vehicle_preview.png games/rally-horizon-godot/assets/rally_vehicle_preview.png
+          cp artifacts/igs-3d-pipeline/asset-audit.json games/rally-horizon-godot/assets/rally_vehicle_audit.json
+          cat > games/rally-horizon-godot/assets/asset-manifest.json <<'EOF'
+          {
+            "schema_version": 1,
+            "assets": [
+              {
+                "path": "rally_vehicle.glb",
+                "creator": "ILIYA GAME STUDIO — original procedural Blender generator",
+                "source_url": "https://github.com/ialijannezhad-creator/ILIYA-GAME-STUDIO/blob/copilot-ai-production-team-v1/tools/blender/generate_rally_vehicle.py",
+                "license": "Original AI-assisted project asset; no third-party source model",
+                "intended_role": "Rally Horizon hero vehicle",
+                "redistribution_approved": true
+              }
+            ]
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games/rally-horizon-godot/assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: add generated Rally Horizon hero vehicle"
+            git push
+          fi
+
       - name: Upload 3D model and preview
         uses: actions/upload-artifact@v4
         with:
