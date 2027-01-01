@@ -1,0 +1,20 @@
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated builds and caches
+/build/
+/dist/
+/.cache/
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/.export/
+
+# Local secrets
+.env
+.env.*
+!.env.example
