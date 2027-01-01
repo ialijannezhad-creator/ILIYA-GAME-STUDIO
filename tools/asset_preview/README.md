@@ -12,6 +12,10 @@ python tools/igs.py serve . --port 8000
 
 Then open `http://localhost:8000/tools/asset_preview/` in a modern browser. An internet connection is required because the pinned Three.js r170 modules are loaded from jsDelivr.
 
+## Browse the approved project library
+
+The top **Library assets** selector reads `assets/game-library/asset-manifest.json` and lists entries explicitly marked `redistribution_approved: true`. Select an entry and choose **Load from library**. GLTF sidecar buffers and textures load from their normal relative repository URLs. Only approved entries are listed; local file and folder import remain available. Serve the repository root over HTTP.
+
 ## Load a model
 
 - **Open GLB / GLTF** loads one file. This is best for a self-contained GLB.
