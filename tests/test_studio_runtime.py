@@ -19,7 +19,7 @@ class StudioRuntimeTests(unittest.TestCase):
         a=runtime.route_task("Godot GDScript specialist scene scripting", "godot")
         b=runtime.route_task("Godot GDScript specialist scene scripting", "godot")
         self.assertEqual(a,b)
-        self.assertTrue(all("godot" in x["role_id"] or x["role_id"] in {"godot-specialist","producer"} for x in a))
+        registry={r["id"]:r for r in runtime.load(runtime.REGISTRY)["roles"]}\n        self.assertTrue(all("godot" in registry[x["role_id"]]["engines"] for x in a))
     def test_unknown_task_falls_back_to_producer(self):
         result=runtime.route_task("xyzzy qqqv zzz")
         self.assertEqual(result[0]["role_id"],"producer")
