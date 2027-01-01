@@ -71,11 +71,12 @@ jobs:
       - name: Export Android arm64 debug APK
         run: |
           mkdir -p artifacts/rally-horizon-android
+          APK_PATH="$GITHUB_WORKSPACE/artifacts/rally-horizon-android/RallyHorizon-debug.apk"
           godot --headless --path games/rally-horizon-godot \
-            --export-debug "Android" artifacts/rally-horizon-android/RallyHorizon-debug.apk
-          test -s artifacts/rally-horizon-android/RallyHorizon-debug.apk
-          sha256sum artifacts/rally-horizon-android/RallyHorizon-debug.apk
-          ls -lh artifacts/rally-horizon-android/RallyHorizon-debug.apk
+            --export-debug "Android" "$APK_PATH"
+          test -s "$APK_PATH"
+          sha256sum "$APK_PATH"
+          ls -lh "$APK_PATH"
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
