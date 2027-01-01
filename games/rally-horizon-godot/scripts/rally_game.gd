@@ -176,71 +176,100 @@ func _build_road() -> void:
 	road_body.add_child(road_collision)
 	add_child(road_body)
 
+	var edge_mesh := BoxMesh.new()
+	edge_mesh.size = Vector3(0.22, 0.08, 1.0)
+	var edge_batch := MultiMesh.new()
+	edge_batch.transform_format = MultiMesh.TRANSFORM_3D
+	edge_batch.mesh = edge_mesh
+	edge_batch.instance_count = int(ceil(float(SEGMENTS) / 5.0)) * 2
+	var marker_index := 0
 	for edge_sign in [-1.0, 1.0]:
-		var edge := MeshInstance3D.new()
-		var edge_mesh := BoxMesh.new()
-		edge_mesh.size = Vector3(0.22, 0.08, 1.0)
-		edge.mesh = edge_mesh
-		edge.material_override = _mat(Color(0.88, 0.78, 0.55), 0.7)
 		for i in range(0, SEGMENTS, 5):
 			var t := float(i) / float(SEGMENTS)
 			var center := _track_point(t)
 			var tangent := _track_tangent(t)
 			var side := Vector3(-tangent.z, 0, tangent.x).normalized()
-			var marker := MeshInstance3D.new()
-			marker.mesh = edge_mesh
-			marker.material_override = edge.material_override
-			marker.position = center + side * edge_sign * (TRACK_WIDTH * 0.5 - 0.5) + Vector3.UP * 0.08
-			add_child(marker)
-			marker.rotation.y = atan2(tangent.x, tangent.z)
-		edge.queue_free()
+			var position := center + side * edge_sign * (TRACK_WIDTH * 0.5 - 0.5) + Vector3.UP * 0.08
+			var yaw := atan2(tangent.x, tangent.z)
+			edge_batch.set_instance_transform(marker_index, Transform3D(Basis(Vector3.UP, yaw), position))
+			marker_index += 1
+	var edge_instance := MultiMeshInstance3D.new()
+	edge_instance.multimesh = edge_batch
+	edge_instance.material_override = _mat(Color(0.88, 0.78, 0.55), 0.7)
+	add_child(edge_instance)
 
 func _build_mountains_and_trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 78231
+
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 1.0
+	cone.height = 1.0
+	cone.radial_segments = 9
 	for ring in range(3):
+		var mountain_multimesh := MultiMesh.new()
+		mountain_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		mountain_multimesh.mesh = cone
+		mountain_multimesh.instance_count = 28
 		for i in range(28):
 			var a := float(i) / 28.0 * TAU
 			var radius := 175.0 + ring * 45.0 + rng.randf_range(-12.0, 12.0)
 			var height := rng.randf_range(28.0, 55.0)
-			var mountain := MeshInstance3D.new()
-			var cone := CylinderMesh.new()
-			cone.top_radius = 0.0
-			cone.bottom_radius = rng.randf_range(15.0, 24.0)
-			cone.height = height
-			cone.radial_segments = 7
-			mountain.mesh = cone
-			mountain.position = Vector3(cos(a) * radius, height * 0.5 - 1.0, sin(a) * radius * 0.78)
-			mountain.material_override = _mat([Color(0.30, 0.39, 0.40), Color(0.39, 0.46, 0.43), Color(0.48, 0.51, 0.46)][ring], 1.0)
-			add_child(mountain)
+			var basis := Basis.IDENTITY.scaled(Vector3(rng.randf_range(15.0, 24.0), height, rng.randf_range(15.0, 24.0)))
+			var position := Vector3(cos(a) * radius, height * 0.5 - 1.0, sin(a) * radius * 0.78)
+			mountain_multimesh.set_instance_transform(i, Transform3D(basis, position))
+		var mountain_batch := MultiMeshInstance3D.new()
+		mountain_batch.multimesh = mountain_multimesh
+		mountain_batch.material_override = _mat([Color(0.30, 0.39, 0.40), Color(0.39, 0.46, 0.43), Color(0.48, 0.51, 0.46)][ring], 0.98)
+		add_child(mountain_batch)
 
-	for i in range(190):
+	var tree_positions: Array[Vector3] = []
+	var tree_scales: Array[float] = []
+	for i in range(110):
 		var t := rng.randf()
 		var center := _track_point(t)
 		var tangent := _track_tangent(t)
 		var side := Vector3(-tangent.z, 0, tangent.x).normalized()
-		var distance := rng.randf_range(13.0, 42.0)
-		var sign := -1.0 if rng.randf() < 0.5 else 1.0
-		var tree := Node3D.new()
-		tree.position = center + side * distance * sign
-		var trunk := MeshInstance3D.new()
-		var trunk_mesh := CylinderMesh.new()
-		trunk_mesh.top_radius = 0.22
-		trunk_mesh.bottom_radius = 0.38
-		trunk_mesh.height = 2.6
-		trunk.mesh = trunk_mesh
-		trunk.position.y = 1.3
-		trunk.material_override = _mat(Color(0.25, 0.16, 0.10), 1.0)
-		tree.add_child(trunk)
-		for level in range(3):
-			var crown := MeshInstance3D.new()
-			var crown_mesh := PrismMesh.new()
-			crown_mesh.size = Vector3(4.8 - level * 0.7, 4.2, 4.8 - level * 0.7)
-			crown.mesh = crown_mesh
-			crown.position.y = 3.1 + level * 1.35
-			crown.material_override = _mat([Color(0.08, 0.25, 0.16), Color(0.12, 0.32, 0.19), Color(0.18, 0.38, 0.22)][level], 0.92)
-			tree.add_child(crown)
-		add_child(tree)
+		var distance := rng.randf_range(14.0, 44.0)
+		var side_sign := -1.0 if rng.randf() < 0.5 else 1.0
+		tree_positions.append(center + side * distance * side_sign)
+		tree_scales.append(rng.randf_range(0.78, 1.18))
+
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.bottom_radius = 0.38
+	trunk_mesh.height = 1.0
+	var trunks := MultiMesh.new()
+	trunks.transform_format = MultiMesh.TRANSFORM_3D
+	trunks.mesh = trunk_mesh
+	trunks.instance_count = tree_positions.size()
+	for i in range(tree_positions.size()):
+		var scale := tree_scales[i]
+		var basis := Basis.IDENTITY.scaled(Vector3(scale, 2.6 * scale, scale))
+		trunks.set_instance_transform(i, Transform3D(basis, tree_positions[i] + Vector3.UP * 1.3 * scale))
+	var trunk_batch := MultiMeshInstance3D.new()
+	trunk_batch.multimesh = trunks
+	trunk_batch.material_override = _mat(Color(0.25, 0.16, 0.10), 0.98)
+	add_child(trunk_batch)
+
+	var crown_mesh := PrismMesh.new()
+	crown_mesh.size = Vector3.ONE
+	for level in range(3):
+		var crowns := MultiMesh.new()
+		crowns.transform_format = MultiMesh.TRANSFORM_3D
+		crowns.mesh = crown_mesh
+		crowns.instance_count = tree_positions.size()
+		var crown_size := 4.8 - float(level) * 0.7
+		for i in range(tree_positions.size()):
+			var scale := tree_scales[i]
+			var basis := Basis.IDENTITY.scaled(Vector3(crown_size * scale, 4.2 * scale, crown_size * scale))
+			var position := tree_positions[i] + Vector3.UP * (3.1 + float(level) * 1.35) * scale
+			crowns.set_instance_transform(i, Transform3D(basis, position))
+		var crown_batch := MultiMeshInstance3D.new()
+		crown_batch.multimesh = crowns
+		crown_batch.material_override = _mat([Color(0.08, 0.25, 0.16), Color(0.12, 0.32, 0.19), Color(0.18, 0.38, 0.22)][level], 0.94)
+		add_child(crown_batch)
 
 func _build_car() -> void:
 	car = VehicleBody3D.new()
