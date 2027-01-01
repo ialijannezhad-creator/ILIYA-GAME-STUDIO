@@ -29,15 +29,15 @@ These are conversational labels, not guaranteed executable commands:
 - `/automation` — create repeatable tests, scripts, or CI checks.
 - `/qa` — test, reproduce, classify, and report defects.
 - `/browser-qa` — run configured Playwright smoke tests and browser performance sampling.
-- `/visual-analysis` — review scene screenshots and measurable pixel/frame-time data.
+- `/visual-analysis` — review scene screenshots and measurable pixel/frame-time data.\n- `/asset-audit` — inspect GLB/glTF structure, mesh estimates, textures, animation channels, and skin joints.
 - `/release` — review a release candidate and its evidence.
 
 ## Developer tools
 - Python 3.10+: `python tools/igs.py validate <project>`.
 - Browser QA: Node.js 20+, Playwright, and Chromium. Configure `igs.webqa.json` from `templates/igs.webqa.example.json` and run `node tools/web_qa.mjs --project <game-folder> --config igs.webqa.json`.
-- Screenshot metrics: install Pillow from `tools/requirements-visual.txt` and run `python tools/visual_analyzer.py --input <screenshots-folder>`.
+- Screenshot metrics: install Pillow from `tools/requirements-visual.txt` and run `python tools/visual_analyzer.py --input <screenshots-folder>`.\n- 3D assets: run `python tools/asset_audit.py --input <asset-file-or-folder> --output asset-report.json --markdown asset-report.md`.
 
-Browser FPS is an observation of the tested browser session, not a physical-phone benchmark. Screenshot pixel metrics do not understand scene semantics or artistic intent. If required tools are unavailable, do not claim the tests ran.
+Browser FPS is an observation of the tested browser session, not a physical-phone benchmark. Screenshot pixel metrics do not understand scene semantics or artistic intent. GLB/glTF structural inspection does not render models or prove visual quality, animation quality, or GPU performance. If required tools are unavailable, do not claim the tests ran.
 
 ## Required final report
 State roles used, files inspected/changed, implemented features, tests actually run and results, known limitations, and next recommended task.
