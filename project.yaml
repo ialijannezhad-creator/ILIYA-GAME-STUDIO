@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.7.0"
+  version: "1.8.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -28,4 +28,5 @@ workflows:
   - visual-analysis
   - asset-audit
   - asset-preview
+  - asset-optimization
   - release
