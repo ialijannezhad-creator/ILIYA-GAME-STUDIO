@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.6.0**
+**Framework version: 1.7.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -71,6 +71,18 @@ python tools/asset_audit.py --input assets --output artifacts/asset-audit/report
 
 These are structural estimates, not a renderer or real-device GPU benchmark. Texture totals may be incomplete for embedded or remote images. See [tools/ASSET_AUDIT.md](tools/ASSET_AUDIT.md).
 
+### Interactive 3D asset preview
+
+Open [the Three.js asset preview](tools/asset_preview/index.html) to inspect GLB/glTF models visually. Load a self-contained GLB or select the complete folder for a GLTF with external buffers/textures. The viewer supports orbit/zoom, mesh and triangle estimates, material inspection, animation playback, skeleton overlay, wireframe mode, screenshots, and JSON report export.
+
+Serve the repository over HTTP:
+
+```bash
+python tools/igs.py serve . --port 8000
+```
+
+Then open `http://localhost:8000/tools/asset_preview/`. The viewer uses pinned Three.js r170 modules from jsDelivr, so internet access is needed. Model files are read locally in the browser and are not uploaded by the viewer. See [tools/asset_preview/README.md](tools/asset_preview/README.md).
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -93,8 +105,8 @@ The reusable workflow always runs static validation. If the game repository cont
 ## Production toolkit
 
 - `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, and visual/performance audit.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, and 3D asset auditing.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, and release.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, and preview engineering.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
