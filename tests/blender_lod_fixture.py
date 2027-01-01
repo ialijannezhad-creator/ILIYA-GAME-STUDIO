@@ -18,6 +18,8 @@ def main():
     output = Path(args.output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB")
+    if not output.is_file() or output.stat().st_size == 0:
+        raise RuntimeError(f"Blender failed to write the GLB fixture: {output}")
     print(f"Created deterministic LOD fixture: {output}")
 
 
