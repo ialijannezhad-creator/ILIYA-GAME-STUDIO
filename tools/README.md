@@ -88,7 +88,31 @@ The viewer loads Three.js from jsDelivr and therefore needs internet access. Loc
 
 See [asset_preview/README.md](asset_preview/README.md).
 
-## 6. GitHub Actions
+## 6. GLB / glTF optimization and LOD
+
+Install the pinned glTF Transform CLI:
+
+```bash
+npm install --global @gltf-transform/cli@4.5.1
+```
+
+Create a separate optimized GLB:
+
+```bash
+node tools/asset_optimizer.mjs --mode optimize --input assets/model.glb --output build/model.mobile.glb --profile mobile
+```
+
+Profiles: `mobile` (1024 px, Meshopt, WebP), `balanced` (2048 px, Meshopt, WebP), and `quality` (4096 px, no geometry compression, automatic texture handling). Run `--dry-run` to inspect the exact command first. Existing outputs require `--overwrite`; the input is never modified.
+
+Create separate simplified LOD variants for static assets:
+
+```bash
+node tools/asset_optimizer.mjs --mode lod --input assets/prop.glb --output build/prop-lods --lod-ratios 0.75,0.5,0.25
+```
+
+LOD ratios are targets, not exact triangle guarantees. Animated, skinned, and morph-target assets are blocked by default. The tool does not create runtime LOD switching or prove visual quality. Optimized outputs should be audited and previewed in the target engine. See [ASSET_OPTIMIZATION.md](ASSET_OPTIMIZATION.md).
+
+## 7. GitHub Actions
 
 The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, optimizer unit tests and a real GLB optimization fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
 
