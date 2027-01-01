@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.11.0**
+**Framework version: 1.12.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -140,6 +140,21 @@ Use `AdaptiveQualityController` and `createQualityApplier` together; apply the i
 
 The controller reacts to multiple consecutive sample windows, not isolated spikes. CPU-observed frame intervals are not isolated GPU timings. Built-in profiles are starting points, and gains must be verified on the physical target device.
 
+### Godot & Unity native project audit
+
+The Python tool `tools/engine_audit.py` adds read-only structural audits for native projects:
+
+```bash
+python tools/engine_audit.py --project /path/to/game --engine auto
+python tools/engine_audit.py --project /path/to/godot-game --engine godot --format markdown --output artifacts/godot-audit.md
+python tools/engine_audit.py --project /path/to/unity-game --engine unity --output artifacts/unity-audit.json
+python -m unittest tools.test_engine_audit -v
+```
+
+Godot checks the configured main scene, path-based autoloads, and literal res:// dependencies in text scenes/resources/scripts. Unity checks editor version, package manifest, build scene paths, assembly-definition JSON, C# inventory, and duplicate GUIDs in .meta files. The audit is static and read-only; it does not open either editor, compile scripts, import assets, build exports, launch gameplay, or benchmark a device.
+
+CI runs separate synthetic Godot and Unity fixtures. See [tools/NATIVE_ENGINE_AUDIT.md](tools/NATIVE_ENGINE_AUDIT.md).
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -163,8 +178,9 @@ The reusable workflow always runs static validation. If the game repository cont
 
 - `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, and adaptive graphics quality.
 - `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, and adaptive quality.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, and release.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
+- `tools/engine_audit.py` — static Godot/Unity project audit, with tests and fixtures.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
 - `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, fixtures, documentation, and tests.
