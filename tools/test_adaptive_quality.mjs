@@ -99,6 +99,7 @@ test("manual profile selection calls the callback and resets history",()=>{
   assert.equal(change.changed,true);
   assert.deepEqual(events,[["low","user-override"]]);
   assert.equal(instance.getSnapshot().windowSamples,0);
+  assert.throws(()=>instance.setProfile("balanced",{timestampMs:1}),/monotonic/);
 });
 
 test("quality applier caps pixel ratio and touches only tagged features and listed passes",()=>{
