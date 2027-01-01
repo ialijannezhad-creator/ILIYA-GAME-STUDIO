@@ -1,5 +1,7 @@
 export function normalizeAssetPath(value) {
-  const decoded = decodeURIComponent(String(value || "")).replace(/\\/g, "/");
+  let decoded = String(value || "");
+  try { decoded = decodeURIComponent(decoded); } catch { /* Keep literal percent characters in local filenames. */ }
+  decoded = decoded.replace(/\\/g, "/");
   const parts = [];
   for (const part of decoded.split("/")) {
     if (!part || part === ".") continue;
