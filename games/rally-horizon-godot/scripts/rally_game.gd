@@ -75,7 +75,7 @@ func _build_world() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = false
 	env.ambient_light_energy = 0.72
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	world_env.environment = env
 	add_child(world_env)
 
