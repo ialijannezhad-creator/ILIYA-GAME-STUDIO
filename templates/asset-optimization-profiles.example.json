@@ -1,0 +1,31 @@
+{
+  "profiles": {
+    "mobile": {
+      "textureSize": 1024,
+      "compression": "meshopt",
+      "textureFormat": "webp"
+    },
+    "balanced": {
+      "textureSize": 2048,
+      "compression": "meshopt",
+      "textureFormat": "webp"
+    },
+    "quality": {
+      "textureSize": 4096,
+      "compression": "none",
+      "textureFormat": "auto"
+    }
+  },
+  "safety": {
+    "preserveInput": true,
+    "simplifyByDefault": false,
+    "joinMeshesByDefault": false,
+    "flattenSceneByDefault": false,
+    "lodAnimatedAssetsRequiresExplicitOverride": true
+  },
+  "notes": [
+    "Profile values are defaults for asset preparation, not universal visual-quality or device-performance guarantees.",
+    "WebP and AVIF primarily affect encoded package/transfer size; decoded GPU memory depends on runtime texture format and dimensions.",
+    "Meshopt and Draco need compatible decoder support in the target runtime."
+  ]
+}
