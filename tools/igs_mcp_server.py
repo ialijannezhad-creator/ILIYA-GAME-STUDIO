@@ -51,7 +51,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "notes": {"type": "string", "maxLength": 1000}
             },
             "required": ["project_path", "title", "concept", "genre", "engine", "core_loop"],
-            "additionalProperties": false
+            "additionalProperties": False
         }
     },
     {
