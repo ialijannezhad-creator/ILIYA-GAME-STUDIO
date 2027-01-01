@@ -66,10 +66,14 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Create test GLB
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
         run: blender --background --factory-startup --python tests/blender_lod_fixture.py -- --output /tmp/igs-lod-source.glb
       - name: Generate real LOD variants
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
         run: python tools/lod_processor.py --input /tmp/igs-lod-source.glb --output-dir /tmp/igs-lod-output --ratios 0.5,0.25
       - name: Verify generated meshes
         run: python tests/verify_lod_smoke.py /tmp/igs-lod-source.glb /tmp/igs-lod-output
