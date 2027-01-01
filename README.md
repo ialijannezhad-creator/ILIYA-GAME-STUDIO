@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.35.0**
+**Framework version: 1.36.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -96,3 +96,16 @@ Validate the MCP server:
     python -m unittest discover -s tests -p "test_igs_mcp_server.py" -v
 
 Cloud-agent MCP availability depends on the GitHub Copilot plan and repository settings. See the toolchain guide before enabling or relying on the tools.
+
+
+## Game Production Pipeline (1.36.0)
+
+The new [Game Production Pipeline](tools/game_production_pipeline.py) turns a structured game brief into a multi-engine production package.
+
+- Supported scaffold targets: Three.js, Godot, Unity and Unreal.
+- Creates a brief, dependency-aware specialist task graph, engine-specific starter structure, asset provenance manifest, QA acceptance checklist and Copilot build task.
+- Exposed to the Producer Director as the bounded MCP tool `igs_plan_game_production`.
+- Example: `python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace games`.
+- CI tests the pipeline and uploads a sample production package through [IGS Game Production Pipeline](.github/workflows/igs-game-production-pipeline.yml).
+
+**Important:** the pipeline prepares the project and routes work; it does not automatically call an LLM or claim to have built the finished playable game. The Producer Director and specialists must implement the actual gameplay and complete the evidence-backed QA checklist.
