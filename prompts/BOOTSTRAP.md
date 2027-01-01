@@ -32,6 +32,7 @@ These are conversational labels, not guaranteed executable commands:
 - `/visual-analysis` — review scene screenshots and measurable pixel/frame-time data.
 - `/asset-audit` — inspect GLB/glTF structure, mesh estimates, textures, animation channels, and skin joints.
 - `/asset-preview` — visually inspect models, materials, skeletons, and animation clips in the browser viewer.\n- `/asset-optimization` — create validated optimized GLBs and optional static LOD variants.
+- `/runtime-optimization` — add distance LOD, safe static-mesh instancing, and renderer budget checks.
 - `/release` — review a release candidate and its evidence.
 
 ## Developer tools
@@ -39,9 +40,10 @@ These are conversational labels, not guaranteed executable commands:
 - Browser QA: Node.js 20+, Playwright, and Chromium. Configure `igs.webqa.json` from `templates/igs.webqa.example.json` and run `node tools/web_qa.mjs --project <game-folder> --config igs.webqa.json`.
 - Screenshot metrics: install Pillow from `tools/requirements-visual.txt` and run `python tools/visual_analyzer.py --input <screenshots-folder>`.
 - 3D asset structure: run `python tools/asset_audit.py --input <asset-file-or-folder> --output asset-report.json --markdown asset-report.md`.
-- 3D visual preview: serve the repository with `python tools/igs.py serve . --port 8000` and open `/tools/asset_preview/`.\n- 3D optimization: install `@gltf-transform/cli@4.5.1`, then run `node tools/asset_optimizer.mjs --mode optimize --input <source.glb> --output <optimized.glb> --profile mobile`.
+- 3D visual preview: serve the repository with `python tools/igs.py serve . --port 8000` and open `/tools/asset_preview/`.\n- 3D asset optimization: install `@gltf-transform/cli@4.5.1`, then run `node tools/asset_optimizer.mjs --mode optimize --input <source.glb> --output <optimized.glb> --profile mobile`.
+- Three.js runtime optimization: install `three@0.170.0`, then import `tools/runtime_optimizer.mjs` and follow `tools/RUNTIME_OPTIMIZATION.md`.
 
-Browser FPS is an observation of the tested browser session, not a physical-phone benchmark. Screenshot pixel metrics do not understand scene semantics or artistic intent. GLB/glTF structural inspection does not render models or prove visual quality, animation quality, or GPU performance. The browser asset preview is not a native engine import test or GPU benchmark. Optimized file size is not proof of lower VRAM use or higher FPS. If required tools are unavailable, do not claim the tests ran.
+Browser FPS is an observation of the tested browser session, not a physical-phone benchmark. Screenshot pixel metrics do not understand scene semantics or artistic intent. GLB/glTF structural inspection does not render models or prove visual quality, animation quality, or GPU performance. The browser asset preview is not a native engine import test or GPU benchmark. Optimized file size is not proof of lower VRAM use or higher FPS. Estimated instancing savings are not measured frame-rate gains. If required tools are unavailable, do not claim the tests ran.
 
 ## Required final report
 State roles used, files inspected/changed, implemented features, tests actually run and results, known limitations, and next recommended task.
