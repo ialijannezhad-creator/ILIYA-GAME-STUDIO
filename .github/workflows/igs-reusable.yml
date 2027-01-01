@@ -1,0 +1,30 @@
+name: IGS Reusable Project Validation
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    name: Validate game project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out game project
+        uses: actions/checkout@v4
+
+      - name: Check out ILIYA GAME STUDIO tools
+        uses: actions/checkout@v4
+        with:
+          repository: ialijannezhad-creator/ILIYA-GAME-STUDIO
+          ref: main
+          path: .igs-studio
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate project
+        run: python .igs-studio/tools/igs.py validate . --strict
