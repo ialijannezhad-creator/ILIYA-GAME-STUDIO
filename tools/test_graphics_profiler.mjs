@@ -61,6 +61,7 @@ test("counts texture maps once and estimates dimensions without claiming exact V
   assert.equal(report.materials.total,2);
   assert.equal(report.textures.maps.normalMaps,2);
   assert.equal(report.textures.maps.roughnessMaps,2);
+  assert.equal(report.textures.estimatedBytes,Math.ceil((256*128*4*4/3)+(64*64*4)));
   assert.ok(report.textures.estimatedBytes>0);
 });
 
@@ -84,6 +85,16 @@ test("mobile budget produces targeted findings without mutating renderer or scen
   assert.ok(report.recommendations.some(item=>item.area==="point-light-shadows"));
   assert.equal(renderer.shadowMap.enabled,true);
   assert.equal(scene.traverse instanceof Function,true);
+});
+
+test("disabled renderer shadows are reported as configured but not active", () => {
+  const scene=makeScene([light("DirectionalLight",2048,2048)]);
+  const renderer=makeRenderer({shadowMap:{enabled:false,type:2}});
+  const report=profileGraphics(scene,renderer,{target:"custom",budget:{maxShadowLights:0,maxShadowMapPixels:0}});
+  assert.equal(report.lights.shadowLights.length,1);
+  assert.equal(report.lights.activeShadowLights.length,0);
+  assert.equal(report.lights.totalShadowMapPixels,0);
+  assert.equal(report.warnings.length,0);
 });
 
 test("custom target requires explicit budgets and rejects invalid budgets", () => {
