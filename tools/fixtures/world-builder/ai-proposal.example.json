@@ -1,0 +1,13 @@
+{
+ "schema_version":1,
+ "name":"Misty Alpine Pass",
+ "seed":41721,
+ "biome":"alpine",
+ "quality":"mobile",
+ "size":{"width":180,"depth":180},
+ "terrain":{"segments":80,"amplitude":12},
+ "route":{"enabled":true,"width":8,"points":[[0.06,0.88],[0.22,0.71],[0.42,0.74],[0.57,0.48],[0.78,0.35],[0.94,0.12]]},
+ "vegetation":{"count":300},
+ "rocks":{"count":170},
+ "water":{"enabled":true}
+}

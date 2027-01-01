@@ -206,3 +206,8 @@ The IGS repository CI checks Python tools (including the GLB/glTF auditor), the 
 ### Procedural World Builder
 
 Use tools/world_builder.py with templates/igs.world.example.json to generate a seeded Three.js environment. It outputs world.generated.mjs, world.generated.json, an orbitable preview.html, and reports. See WORLD_BUILDER.md. The generator currently targets Three.js only.
+
+
+### AI-assisted World Builder
+
+The .github/workflows/igs-ai-world-builder.yml workflow calls GitHub Copilot CLI (automatic model selection) to create a constrained world proposal, validates it with tools/ai_world.py, and generates a Three.js environment. Configure the COPILOT_GITHUB_TOKEN Actions secret first. See tools/AI_WORLD_BUILDER.md. The model proposes parameters; deterministic IGS code creates geometry.

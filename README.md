@@ -176,6 +176,10 @@ The new tools/unity_ci.py runner uses a locally installed and licensed Unity Edi
 Copy templates/igs.unity.example.json into the game project as igs.unity.json. See tools/UNITY_CI.md. The opt-in GameCI workflow tests and builds a checked-in Unity fixture; it requires repository variable IGS_UNITY_CI_ENABLED=true and secret UNITY_LICENSE. It is disabled by default until a valid license file is configured.
 
 
+### AI-assisted World Builder (GitHub Copilot)
+
+The manually triggered .github/workflows/igs-ai-world-builder.yml workflow uses GitHub Copilot CLI to translate a natural-language environment brief into a validated IGS world configuration, then generates and runtime-tests the Three.js scene. Configure the COPILOT_GITHUB_TOKEN Actions secret as described in tools/AI_WORLD_BUILDER.md. Copilot Free uses limited monthly usage and automatic model selection. The AI proposes parameters; deterministic IGS code creates geometry. See [tools/AI_WORLD_BUILDER.md](tools/AI_WORLD_BUILDER.md).
+
 ### Procedural World Builder (Three.js)
 
 The new standard-library tool tools/world_builder.py creates a deterministic 3D environment from a project-owned igs.world.json. It generates a Three.js runtime module, a versioned world descriptor, an orbitable browser preview, and JSON/Markdown reports.

@@ -1,0 +1,133 @@
+name: IGS AI World Builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      brief:
+        description: Describe the world you want the AI to design
+        required: true
+        type: string
+      biome:
+        description: Preferred biome (AI can choose when set to auto)
+        required: true
+        default: auto
+        type: choice
+        options: [auto, forest, desert, alpine, canyon, swamp]
+      quality:
+        description: Geometry budget for the generated world
+        required: true
+        default: mobile
+        type: choice
+        options: [mobile, balanced, high]
+      seed:
+        description: Reproducible world seed
+        required: true
+        default: "41721"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: igs-ai-world-builder
+  cancel-in-progress: false
+
+jobs:
+  generate-world:
+    name: Design with Copilot and generate Three.js world
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out ILIYA GAME STUDIO
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install GitHub Copilot CLI
+        run: npm install --global @github/copilot
+
+      - name: Prepare constrained AI design prompt
+        env:
+          IGS_WORLD_BRIEF: ${{ inputs.brief }}
+          IGS_WORLD_BIOME: ${{ inputs.biome }}
+          IGS_WORLD_QUALITY: ${{ inputs.quality }}
+          IGS_WORLD_SEED: ${{ inputs.seed }}
+        run: |
+          mkdir -p artifacts/igs-ai-world
+          python tools/ai_world.py prompt --output artifacts/igs-ai-world/copilot-prompt.md
+
+      - name: Ask GitHub Copilot to create a world proposal
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          if [ -z "${COPILOT_GITHUB_TOKEN:-}" ]; then
+            echo "::error::Missing COPILOT_GITHUB_TOKEN. Add a fine-grained token with Copilot Requests permission as an Actions secret."
+            exit 1
+          fi
+          copilot -p "$(cat artifacts/igs-ai-world/copilot-prompt.md)" \
+            --model=auto \
+            --allow-tool='write(artifacts/igs-ai-world/ai-world-proposal.json)' \
+            --deny-tool=shell \
+            --no-ask-user \
+            --no-custom-instructions \
+            --no-color
+          test -s artifacts/igs-ai-world/ai-world-proposal.json
+
+      - name: Validate AI proposal and generate Three.js world
+        env:
+          IGS_WORLD_BRIEF: ${{ inputs.brief }}
+          IGS_WORLD_BIOME: ${{ inputs.biome }}
+          IGS_WORLD_QUALITY: ${{ inputs.quality }}
+          IGS_WORLD_SEED: ${{ inputs.seed }}
+        run: |
+          python tools/ai_world.py finalize \
+            --proposal artifacts/igs-ai-world/ai-world-proposal.json \
+            --output-dir artifacts/igs-ai-world
+
+      - name: Check generated module syntax
+        run: node --check artifacts/igs-ai-world/generated/world.generated.mjs
+
+      - name: Install Three.js for runtime smoke test
+        run: npm install --no-save three@0.170.0
+
+      - name: Instantiate AI-designed world with Three.js
+        run: node tools/fixtures/world-builder/smoke.mjs artifacts/igs-ai-world/generated/world.generated.mjs
+
+      - name: Publish world summary
+        if: success()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/igs-ai-world/ai-world-report.json").read_text(encoding="utf-8"))
+          lines = [
+              "## IGS AI World Builder", "",
+              f"- Provider: {report['provider']}",
+              f"- Model selection: {report['model_selection']}",
+              f"- World: {report['world']}",
+              f"- Biome: {report['biome']}",
+              f"- Quality: {report['quality']}",
+              f"- Seed: {report['seed']}", "",
+              "The AI proposed the configuration; IGS generated and runtime-tested the Three.js geometry."
+          ]
+          if report["warnings"]:
+              lines += ["", "### Budget adjustments"] + [f"- {item}" for item in report["warnings"]]
+          Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          PY
+
+      - name: Upload AI-designed world artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-ai-world-${{ github.run_number }}
+          path: artifacts/igs-ai-world/
+          if-no-files-found: ignore
+          retention-days: 7

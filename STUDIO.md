@@ -4,7 +4,7 @@
 Build polished, playable games through disciplined AI-assisted work. Visual quality, game feel, engineering reliability, automation, and target-device performance must be considered together.
 
 ## Roles
-Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, Producer, Automation Engineer, Browser QA Engineer, Visual Performance Analyst, 3D Asset Auditor, 3D Asset Preview Engineer, 3D Asset Optimization Engineer, Runtime Performance Engineer, Graphics Profiling Engineer, Adaptive Quality Engineer, Native Engine Tools Engineer, Godot Build & QA Engineer, Unity Build & QA Engineer, Release Engineer, and World Builder Engineer. Role cards are in `agents/`.
+Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, Producer, Automation Engineer, Browser QA Engineer, Visual Performance Analyst, 3D Asset Auditor, 3D Asset Preview Engineer, 3D Asset Optimization Engineer, Runtime Performance Engineer, Graphics Profiling Engineer, Adaptive Quality Engineer, Native Engine Tools Engineer, Godot Build & QA Engineer, Unity Build & QA Engineer, Release Engineer, and World Builder Engineer, AI World Architect, and Release Engineer. Role cards are in `agents/`.
 
 ## Project rules
 1. Inspect existing files and architecture before editing.
