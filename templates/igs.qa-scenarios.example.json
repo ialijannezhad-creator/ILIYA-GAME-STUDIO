@@ -1,0 +1,1 @@
+{"entry":"index.html","scenarios":[{"name":"Mobile start to gameplay","viewport":{"width":390,"height":844,"isMobile":true,"hasTouch":true},"steps":[{"action":"assertVisible","selector":"[data-testid='start']"},{"action":"click","selector":"[data-testid='start']"},{"action":"assertVisible","selector":"[data-testid='game-hud']"},{"action":"screenshot","name":"gameplay"}]}]}

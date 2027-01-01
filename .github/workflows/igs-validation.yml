@@ -127,7 +127,7 @@ jobs:
           npm install --no-save playwright @gltf-transform/cli@4.5.1 three@0.170.0
           npx playwright install --with-deps chromium
 
-      - name: Test advanced rendering runtime
+      - name: Test scripted scenario QA\n        run: |\n          node --check tools/qa_scenarios.mjs\n          node --test tools/test_qa_scenarios.mjs\n          node tools/qa_scenarios.mjs --project tools/fixtures/qa-scenarios --config igs.qa-scenarios.json --output artifacts/igs-qa-scenarios\n\n      - name: Test advanced rendering runtime
         run: |
           node --test tools/test_rendering_runtime.mjs
           node tools/fixtures/rendering-lab/smoke.mjs
@@ -183,7 +183,7 @@ jobs:
         if: success()
         run: python tools/visual_analyzer.py --input tools/fixtures/web-smoke/artifacts/igs-web-qa --output tools/fixtures/web-smoke/artifacts/igs-web-qa/visual-report.json --allow-warnings
 
-      - name: Upload world-builder evidence
+      - name: Upload scenario QA evidence\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: igs-scenario-qa-evidence\n          path: artifacts/igs-qa-scenarios/\n          if-no-files-found: ignore\n\n      - name: Upload world-builder evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
