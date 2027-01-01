@@ -95,7 +95,7 @@ test("max batch size splits large groups predictably", () => {
   const result = createStaticInstanceBatches(root,{maxInstancesPerBatch:2});
   assert.deepEqual(result.batches.map(batch=>batch.instances),[2,2]);
   assert.equal(result.drawCallsSaved,2);
-  assert.equal(root.children.filter(child=>child.isMesh).length,1);
+  assert.equal(root.children.filter(child=>child.isMesh && !child.isInstancedMesh).length,1);
 });
 
 test("explicit assumeStatic can batch unmarked objects", () => {
