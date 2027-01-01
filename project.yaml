@@ -26,4 +26,6 @@ workflows:
   - qa
   - browser-qa
   - visual-analysis
+  - asset-audit
+  - asset-preview
   - release
