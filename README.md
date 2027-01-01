@@ -218,6 +218,17 @@ The generator supports five biome palettes (forest, desert, alpine, canyon, swam
 
 This is procedural generation, not an integrated generative-AI model. It currently generates Three.js worlds only; it does not author AI meshes/textures or export native Godot/Unity scenes. Visual quality and target-device performance still need review.
 
+### Scripted game-journey QA
+
+The `tools/qa_scenarios.mjs` runner executes repeatable Playwright journeys from a project-owned `igs.qa-scenarios.json`. It supports click/fill/press/wait, visibility/text/URL assertions, screenshots, console/page-error capture and JSON/Markdown reports. It complements `tools/web_qa.mjs`; it does not infer game rules or repair source code.
+
+```bash
+node --test tools/test_qa_scenarios.mjs
+node tools/qa_scenarios.mjs --project /path/to/game --config igs.qa-scenarios.json --output artifacts/qa-scenarios
+```
+
+See [tools/QA_SCENARIOS.md](tools/QA_SCENARIOS.md) and [templates/igs.qa-scenarios.example.json](templates/igs.qa-scenarios.example.json).
+
 ### Release packaging & integrity
 
 The standard-library tools/release_packager.py validates explicitly configured game outputs and creates a ZIP bundle with an embedded manifest, SHA-256 hashes, and attached QA/CI evidence. It supports browser builds, Godot exports, Unity player folders, and APK/AAB files without bundling project caches or requiring an engine installation.
@@ -259,7 +270,7 @@ The reusable workflow always runs static validation. If the game repository cont
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, browser QA config, and release packaging config.
 - `tools/world_builder.py` — deterministic Three.js procedural world generator.
 - `tools/ai_world.py` — validates AI proposals and produces AI-assisted Three.js worlds.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, Unity batch CI runner, release packager, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, scripted scenario QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, Unity batch CI runner, release packager, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection

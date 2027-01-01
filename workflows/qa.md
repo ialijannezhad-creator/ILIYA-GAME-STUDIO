@@ -28,3 +28,4 @@ Test the real build on physical target hardware. Record device, OS, browser/runt
 6. Verify fixes and note remaining risks.
 
 Only report tests actually executed. Mark everything else Not verified.
+\n\n## Scripted user journeys\n\nUse tools/qa_scenarios.mjs with igs.qa-scenarios.json for explicit Playwright user flows, state assertions, screenshots and step-level reports. These scripted checks complement broad browser smoke/performance checks and physical-device QA. See tools/QA_SCENARIOS.md.\n
