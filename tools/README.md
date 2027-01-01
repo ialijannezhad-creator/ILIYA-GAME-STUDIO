@@ -1,6 +1,6 @@
 # IGS Developer Tools
 
-ILIYA GAME STUDIO provides a Python static inspector and a Playwright browser smoke-test runner.
+ILIYA GAME STUDIO provides a Python static inspector, a Playwright browser QA runner, and a screenshot pixel-metrics analyzer.
 
 ## 1. Python project inspector
 
@@ -17,68 +17,60 @@ python -m unittest discover -s tools -p "test_*.py" -v
 
 It checks supported project markers, JSON manifests, local HTML references, relative JavaScript module references, a configured Godot main scene, and Python syntax. It does not execute gameplay or build native projects.
 
-Exit codes: `0` no errors, `1` validation errors (or warnings in strict mode), `2` invalid arguments or project path.
-
-## 2. Browser QA runner
+## 2. Browser QA and performance runner
 
 `tools/web_qa.mjs` uses Playwright to smoke-test browser games, including Three.js and HTML/WebGL projects.
 
-### Requirements
-- Node.js 20 or newer.
-- Playwright and the Chromium browser.
-
-Install:
+Requirements: Node.js 20+, Playwright, and Chromium.
 
 ```bash
 npm install --no-save playwright
 npx playwright install chromium
-```
-
-On GitHub's Ubuntu runner, install system dependencies too:
-
-```bash
-npx playwright install --with-deps chromium
-```
-
-### Run
-Copy `templates/igs.webqa.example.json` to `igs.webqa.json` in your game directory and customize it.
-
-```bash
 node /path/to/ILIYA-GAME-STUDIO/tools/web_qa.mjs --project . --config igs.webqa.json
 ```
 
-To use an already running server:
+Copy `templates/igs.webqa.example.json` into the game project as `igs.webqa.json` and customize its entry/selectors.
+
+The runner reports browser console errors, uncaught exceptions, HTTP failures, required selectors, canvas dimensions, configured click smoke tests, and screenshots. Performance sampling is configured with:
+
+```json
+{
+  "capturePerformance": true,
+  "performanceSampleMs": 2500,
+  "performanceWarningFps": 30
+}
+```
+
+It records average browser-observed FPS, mean/p95/max frame interval, long-frame counts, long tasks if supported, resource transfer estimates, and navigation timing. The numbers describe the tested browser session only.
+
+## 3. Screenshot pixel analyzer
+
+Install the optional dependency:
 
 ```bash
-node tools/web_qa.mjs --project . --config igs.webqa.json --url http://127.0.0.1:4173/
+python -m pip install -r tools/requirements-visual.txt
 ```
 
-Reports and viewport screenshots are saved under `artifacts/igs-web-qa/`. Configuration includes entry path, expected title, canvas requirement, visible selectors, viewport definitions, settle/load timeouts, optional click checks, ignore patterns, and whether failed requests should fail the run.
+Analyze a folder of screenshots:
 
-The runner returns exit code `0` when no error-level findings exist, `1` when browser QA finds errors, and `2` for setup/configuration errors.
-
-## 3. GitHub Actions
-
-The IGS repository CI checks Python tools and Node.js browser-runner utilities. A game repository using the reusable workflow gets static validation by default. Add `igs.webqa.json` to opt into browser QA and screenshot/report artifacts.
-
-Example workflow caller:
-
-```yaml
-name: IGS Validation
-on:
-  push:
-  pull_request:
-
-jobs:
-  validate:
-    uses: ialijannezhad-creator/ILIYA-GAME-STUDIO/.github/workflows/igs-reusable.yml@main
+```bash
+python tools/visual_analyzer.py --input artifacts/igs-web-qa --output artifacts/igs-visual/visual-report.json
 ```
+
+The tool reports dimensions, file size, brightness, grayscale contrast, near-black/near-white ratios, average saturation, edge ratio, and coarse color entropy. Its warnings are heuristics, not AI scene understanding or artistic ratings.
+
+See [VISUAL_ANALYSIS.md](VISUAL_ANALYSIS.md) for interpretation and limitations.
+
+## 4. GitHub Actions
+
+The IGS repository CI checks Python tools, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
 
 ## Evidence and limitations
 
 - Static validation is not runtime validation.
 - Browser smoke tests are not a full game test suite.
-- A canvas element can exist while the rendered game is broken.
-- Desktop Chromium does not emulate a particular Android phone GPU, thermals, browser, or touch latency.
+- A canvas can exist while the rendered game is broken.
+- Desktop Chromium does not emulate a particular Android phone GPU, browser, thermal state, or touch latency.
+- Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.
 - Native Godot and Unity builds require engine-specific test adapters.
 - Review screenshots before sharing them; they may show user data.
