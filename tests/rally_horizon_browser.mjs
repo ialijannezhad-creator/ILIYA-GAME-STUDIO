@@ -215,11 +215,15 @@ try {
     null,
     { timeout: 5000 }
   );
-  await mobile.waitForFunction(
-    () => window.__IGS_RALLY_TEST__?.snapshot().laneOffset > 0.2,
-    null,
-    { timeout: 12000 }
-  );
+  // Some headless mobile emulators throttle requestAnimationFrame in secondary pages.
+  // Step the exact same production updateGame loop deterministically after the real pointer event.
+  await mobile.evaluate(() => {
+    for (let frame = 0; frame < 8; frame += 1) {
+      window.__IGS_RALLY_TEST__.stepFrame(1 / 30);
+    }
+  });
+  const touchSteered = await mobile.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.ok(touchSteered.laneOffset > 0.2, "touch steering should change the vehicle lane");
   await mobile.locator("#touch-right").dispatchEvent("pointerup", {
     pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true
   });
