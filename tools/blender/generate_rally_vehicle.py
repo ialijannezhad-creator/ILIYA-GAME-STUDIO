@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import sys
+from array import array
 from pathlib import Path
 
 
@@ -46,17 +47,9 @@ def main() -> int:
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
-    # Use Cycles CPU for a genuinely headless CI render. EEVEE is GPU-only and
-    # can abort on hosted Linux runners that expose no EGL/OpenGL device.
-    available_engines = {
-        item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items
-    }
-    if "CYCLES" not in available_engines:
-        raise RuntimeError("This Blender build does not include the Cycles render engine.")
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = 16
-    scene.cycles.use_denoising = True
+    # Keep the .blend ready for a user's local render, but create the CI preview
+    # with a small CPU rasterizer below. Some distro Blender builds omit Cycles,
+    # and EEVEE requires an EGL/OpenGL device that hosted runners may not expose.
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "Medium High Contrast"
@@ -226,10 +219,124 @@ def main() -> int:
         world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.11, 0.14, 0.20, 1.0)
         world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.45
 
-    # Render a visual preview first.
+    # Produce a true geometry-derived preview without initializing a GPU render
+    # backend. This deterministic CPU rasterizer projects the exported mesh faces
+    # using the same studio camera, z-buffering triangles and shading material colors.
     preview_path = output_dir / "rally_vehicle_preview.png"
-    scene.render.filepath = str(preview_path)
-    bpy.ops.render.render(write_still=True)
+
+    def write_cpu_preview(objects, destination, width=800, height=533):
+        background = array("f")
+        for y in range(height):
+            blend = y / max(1, height - 1)
+            for x in range(width):
+                glow = max(0.0, 1.0 - math.sqrt(((x - width * 0.28) / (width * 0.9)) ** 2 + ((y - height * 0.86) / (height * 1.2)) ** 2))
+                background.extend((
+                    0.025 + 0.035 * blend + 0.018 * glow,
+                    0.035 + 0.045 * blend + 0.020 * glow,
+                    0.055 + 0.070 * blend + 0.028 * glow,
+                    1.0,
+                ))
+        depth_buffer = [float("inf")] * (width * height)
+
+        eye = Vector((7.8, 8.4, 5.7))
+        target = Vector((0.0, 0.0, 0.95))
+        forward = (target - eye).normalized()
+        right = forward.cross(Vector((0.0, 0.0, 1.0))).normalized()
+        up = right.cross(forward).normalized()
+        focal = 1550.0
+        light_direction = Vector((-0.35, -0.45, 0.82)).normalized()
+
+        def project(point):
+            relative = point - eye
+            depth = relative.dot(forward)
+            if depth <= 0.05:
+                return None
+            screen_x = width * 0.5 + (relative.dot(right) * focal / depth)
+            screen_y = height * 0.48 + (relative.dot(up) * focal / depth)
+            return (screen_x, screen_y, depth)
+
+        # Soft contact shadow under the vehicle silhouette.
+        shadow_x, shadow_y = width * 0.50, height * 0.19
+        shadow_rx, shadow_ry = width * 0.25, height * 0.065
+        for py in range(max(0, int(shadow_y - shadow_ry)), min(height, int(shadow_y + shadow_ry) + 1)):
+            ny = (py + 0.5 - shadow_y) / shadow_ry
+            for px in range(max(0, int(shadow_x - shadow_rx)), min(width, int(shadow_x + shadow_rx) + 1)):
+                nx = (px + 0.5 - shadow_x) / shadow_rx
+                distance = nx * nx + ny * ny
+                if distance <= 1.0:
+                    opacity = (1.0 - distance) * 0.24
+                    offset = (py * width + px) * 4
+                    for channel, floor_value in enumerate((0.006, 0.009, 0.014)):
+                        background[offset + channel] = background[offset + channel] * (1.0 - opacity) + floor_value * opacity
+
+        projected_by_object = {}
+        for obj in objects:
+            if obj.type != "MESH":
+                continue
+            world_matrix = obj.matrix_world
+            points = [project(world_matrix @ vertex.co) for vertex in obj.data.vertices]
+            normal_matrix = world_matrix.to_3x3()
+            projected_by_object[obj.name] = (obj, points, normal_matrix)
+
+        for obj, points, normal_matrix in projected_by_object.values():
+            mesh_materials = list(obj.data.materials)
+            for polygon in obj.data.polygons:
+                indices = list(polygon.vertices)
+                if len(indices) < 3:
+                    continue
+                material_index = polygon.material_index
+                mat = mesh_materials[material_index] if 0 <= material_index < len(mesh_materials) else None
+                base_color = tuple(mat.diffuse_color[:3]) if mat else (0.34, 0.38, 0.43)
+                normal = (normal_matrix @ polygon.normal).normalized()
+                illumination = 0.30 + 0.70 * max(0.0, normal.dot(light_direction))
+                color = tuple(min(1.0, max(0.0, value * illumination)) for value in base_color)
+
+                for fan_index in range(1, len(indices) - 1):
+                    p0 = points[indices[0]]
+                    p1 = points[indices[fan_index]]
+                    p2 = points[indices[fan_index + 1]]
+                    if p0 is None or p1 is None or p2 is None:
+                        continue
+                    x0, y0, z0 = p0
+                    x1, y1, z1 = p1
+                    x2, y2, z2 = p2
+                    denominator = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+                    if abs(denominator) < 1e-7:
+                        continue
+                    min_x = max(0, int(math.floor(min(x0, x1, x2))))
+                    max_x = min(width - 1, int(math.ceil(max(x0, x1, x2))))
+                    min_y = max(0, int(math.floor(min(y0, y1, y2))))
+                    max_y = min(height - 1, int(math.ceil(max(y0, y1, y2))))
+                    for py in range(min_y, max_y + 1):
+                        sample_y = py + 0.5
+                        for px in range(min_x, max_x + 1):
+                            sample_x = px + 0.5
+                            w0 = ((y1 - y2) * (sample_x - x2) + (x2 - x1) * (sample_y - y2)) / denominator
+                            w1 = ((y2 - y0) * (sample_x - x2) + (x0 - x2) * (sample_y - y2)) / denominator
+                            w2 = 1.0 - w0 - w1
+                            if w0 < -1e-6 or w1 < -1e-6 or w2 < -1e-6:
+                                continue
+                            depth = w0 * z0 + w1 * z1 + w2 * z2
+                            pixel_index = py * width + px
+                            if depth >= depth_buffer[pixel_index]:
+                                continue
+                            depth_buffer[pixel_index] = depth
+                            offset = pixel_index * 4
+                            background[offset] = color[0]
+                            background[offset + 1] = color[1]
+                            background[offset + 2] = color[2]
+                            background[offset + 3] = 1.0
+
+        image = bpy.data.images.new("IGS_Rally_Vehicle_CPU_Preview", width=width, height=height, alpha=False)
+        try:
+            image.pixels.foreach_set(background)
+            image.filepath_raw = str(destination)
+            image.file_format = "PNG"
+            image.save()
+        finally:
+            bpy.data.images.remove(image)
+
+    write_cpu_preview(vehicle_objects, preview_path)
 
     # Export only the vehicle objects as a portable GLB, not the preview stage/camera/lights.
     bpy.ops.object.select_all(action="DESELECT")
