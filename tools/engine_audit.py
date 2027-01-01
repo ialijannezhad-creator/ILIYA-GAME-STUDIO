@@ -63,7 +63,7 @@ def audit_godot(root: Path):
     if not project.is_file():
         return findings, {}
     text = project.read_text(encoding="utf-8", errors="replace")
-    main = re.search(r'^\\s*run/main_scene\\s*=\\s*"([^"]+)"', text, re.M)
+    main = re.search(r'^\s*run/main_scene\s*=\s*"([^"]+)"', text, re.M)
     if main:
         check_path(root, main.group(1), project, findings, "GODOT_MAIN_SCENE")
     else:
@@ -72,7 +72,7 @@ def audit_godot(root: Path):
     in_autoload = False
     for line in text.splitlines():
         value = line.strip()
-        section = re.match(r"^\\[([^]]+)\\]$", value)
+        section = re.match(r"^\[([^]]+)\]$", value)
         if section:
             in_autoload = section.group(1).lower() == "autoload"
         elif in_autoload and "=" in value and not value.startswith(";"):
@@ -107,7 +107,7 @@ def audit_unity(root: Path):
     version = root / "ProjectSettings/ProjectVersion.txt"
     if not version.is_file():
         findings.append(Finding("error", "UNITY_VERSION_FILE_MISSING", "ProjectSettings/ProjectVersion.txt was not found."))
-    elif not re.search(r"^m_EditorVersion:\\s*\\S+", version.read_text(encoding="utf-8", errors="replace"), re.M):
+    elif not re.search(r"^m_EditorVersion:\s*\S+", version.read_text(encoding="utf-8", errors="replace"), re.M):
         findings.append(Finding("error", "UNITY_VERSION_INVALID", "m_EditorVersion is missing.", "ProjectSettings/ProjectVersion.txt"))
     if not (root / "Assets").is_dir():
         findings.append(Finding("error", "UNITY_ASSETS_MISSING", "Assets/ directory was not found."))
@@ -130,9 +130,9 @@ def audit_unity(root: Path):
     scenes = []
     if build.is_file():
         content = build.read_text(encoding="utf-8", errors="replace")
-        block = re.search(r"(?ms)^\\s*m_Scenes:\\s*(.*?)(?=^\\S|\\Z)", content)
+        block = re.search(r"(?ms)^\s*m_Scenes:\s*(.*?)(?=^\S|\Z)", content)
         if block:
-            scenes = re.findall(r"(?m)^\\s*path:\\s*(.+?)\\s*$", block.group(1))
+            scenes = re.findall(r"(?m)^\s*path:\s*(.+?)\s*$", block.group(1))
         for raw in scenes:
             raw = raw.strip().strip('"').strip("'")
             target, error = safe_path(root, raw)
@@ -162,7 +162,7 @@ def audit_unity(root: Path):
             scripts += 1
         elif path.name.endswith(".meta"):
             content = path.read_text(encoding="utf-8", errors="replace")
-            match = re.search(r"^guid:\\s*([0-9a-fA-F]{32})\\s*$", content, re.M)
+            match = re.search(r"^guid:\s*([0-9a-fA-F]{32})\s*$", content, re.M)
             if match:
                 guid = match.group(1).lower()
                 if guid in guids:
@@ -206,7 +206,7 @@ def as_markdown(report):
             lines.append("- No structural issues detected.")
         for finding in item["findings"]:
             lines.append("- **" + finding["level"].upper() + " · " + finding["code"] + "** " + finding["message"])
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Static Godot and Unity project audit.")
