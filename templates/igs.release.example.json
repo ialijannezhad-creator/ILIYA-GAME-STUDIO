@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "release": {"name": "My Game", "version": "1.0.0"},
+  "artifacts": [
+    {
+      "id": "web-threejs",
+      "path": "dist/web",
+      "kind": "directory",
+      "engine": "threejs",
+      "target": "browser",
+      "required": true,
+      "include": ["**/*"],
+      "exclude": ["**/*.map", "**/*.log"]
+    },
+    {"id": "godot-linux", "path": "builds/godot/linux", "kind": "directory", "engine": "godot", "target": "linux-x86_64", "required": false},
+    {"id": "unity-windows", "path": "Builds/Windows", "kind": "directory", "engine": "unity", "target": "windows-x86_64", "required": false},
+    {"id": "android-apk", "path": "builds/android/game.apk", "kind": "file", "engine": "godot-or-unity", "target": "android", "required": false}
+  ],
+  "evidence": [
+    {"id": "browser-qa", "path": "artifacts/igs-web-qa/report.json", "required": false, "require_passed": true},
+    {"id": "godot-ci", "path": "artifacts/godot-ci/report.json", "required": false, "require_passed": true},
+    {"id": "unity-ci", "path": "artifacts/unity-ci/report.json", "required": false, "require_passed": true}
+  ]
+}

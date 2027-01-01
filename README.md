@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.14.0**
+**Framework version: 1.15.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -175,6 +175,17 @@ The new tools/unity_ci.py runner uses a locally installed and licensed Unity Edi
 
 Copy templates/igs.unity.example.json into the game project as igs.unity.json. See tools/UNITY_CI.md. The opt-in GameCI workflow tests and builds a checked-in Unity fixture; it requires repository variable IGS_UNITY_CI_ENABLED=true and secret UNITY_LICENSE. It is disabled by default until a valid license file is configured.
 
+### Release packaging & integrity
+
+The standard-library tools/release_packager.py validates explicitly configured game outputs and creates a ZIP bundle with an embedded manifest, SHA-256 hashes, and attached QA/CI evidence. It supports browser builds, Godot exports, Unity player folders, and APK/AAB files without bundling project caches or requiring an engine installation.
+
+Copy templates/igs.release.example.json into the game as igs.release.json, edit its artifact paths, then run:
+
+    python tools/release_packager.py --project /path/to/game --validate-only
+    python tools/release_packager.py --project /path/to/game
+
+The output contains a versioned ZIP, manifest.json, report.json, and report.md. Required missing outputs or failed/unverifiable required evidence block packaging. Optional missing platforms are shown as warnings. SHA-256 confirms packaged file identity; packaging does not prove installation, runtime behavior, visual quality, or physical-device performance. See tools/RELEASE_PACKAGING.md.
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -196,14 +207,14 @@ The reusable workflow always runs static validation. If the game repository cont
 
 ## Production toolkit
 
-- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, adaptive graphics quality, and Godot native build/QA.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, adaptive quality, native Godot build/QA, native Unity build/QA, and static native-engine auditing.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, Godot native CI, Unity native CI, and release.
+- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, adaptive graphics quality, Godot native build/QA, and release packaging.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, adaptive quality, native Godot build/QA, native Unity build/QA, release engineering, and static native-engine auditing.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, Godot native CI, Unity native CI, release packaging, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `tools/engine_audit.py` — static Godot/Unity project audit, with tests and fixtures.
 - `standards/` — coding, mobile performance, and asset pipeline.
-- `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, Unity batch CI runner, fixtures, documentation, and tests.
+- `templates/` — game brief, feature spec, milestone plan, QA/release checklists, browser QA config, and release packaging config.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, Unity batch CI runner, release packager, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection

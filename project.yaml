@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.14.0"
+  version: "1.15.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -35,4 +35,5 @@ workflows:
   - native-engine-audit
   - godot-native-ci
   - unity-native-ci
+  - release-packaging
   - release

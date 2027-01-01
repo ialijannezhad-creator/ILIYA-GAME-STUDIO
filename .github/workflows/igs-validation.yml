@@ -27,6 +27,23 @@ jobs:
       - name: Run Python unit tests
         run: python -m unittest discover -s tools -p "test_*.py" -v
 
+
+      - name: Run release packaging fixture
+        run: |
+          python tools/release_packager.py --project tools/fixtures/release-package --output-dir artifacts/igs-release-self-test
+          python - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          report = json.loads(Path("artifacts/igs-release-self-test/report.json").read_text(encoding="utf-8"))
+          assert report["manifest"]["summary"]["passed"], report
+          assert report["manifest"]["summary"]["file_count"] == 3, report
+          with zipfile.ZipFile(report["archive"]) as bundle:
+              names = set(bundle.namelist())
+              assert "manifest.json" in names
+              assert "web-demo/index.html" in names
+              assert "_evidence/qa-smoke/report.json" in names
+          PY
+
       - name: Run GLB/glTF asset-audit fixture
         run: |
           python tools/asset_audit.py --input tools/fixtures/asset-smoke --output artifacts/igs-asset-audit/report.json --markdown artifacts/igs-asset-audit/report.md --max-triangles 10
@@ -57,6 +74,15 @@ jobs:
 
       - name: Validate repository structure
         run: python tools/igs.py validate .
+
+
+      - name: Upload release packaging self-test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-release-packaging-self-test
+          path: artifacts/igs-release-self-test/
+          if-no-files-found: ignore
 
   browser-tool-tests:
     name: Test browser QA runner

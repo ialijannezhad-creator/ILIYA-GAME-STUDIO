@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "release": {"name": "IGS Release Fixture", "version": "0.1.0"},
+  "artifacts": [
+    {"id": "web-demo", "path": "dist/web", "kind": "directory", "engine": "threejs", "target": "browser", "required": true}
+  ],
+  "evidence": [
+    {"id": "qa-smoke", "path": "evidence/qa/report.json", "required": true, "require_passed": true}
+  ]
+}
