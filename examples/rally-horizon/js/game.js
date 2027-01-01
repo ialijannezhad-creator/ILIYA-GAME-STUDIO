@@ -689,7 +689,7 @@ try {
   ready = true;
   window.__IGS_RALLY_TEST__ = Object.freeze({
     get ready() { return ready; },
-    snapshot: () => ({ state, progress, speed, laneOffset, tokensCollected, checkpoint, vehicleX: vehicle.position.x, coins: profile.coins, selectedVehicle: profile.selectedVehicle, selectedTrack: activeTrack.id, unlockedTracks: [...profile.unlockedTracks], completedTracks: [...profile.completedTracks] }),
+    snapshot: () => ({ state, progress, speed, laneOffset, tokensCollected, checkpoint, vehicleX: vehicle.position.x, coins: profile.coins, selectedVehicle: profile.selectedVehicle, ownedVehicles: [...profile.ownedVehicles], selectedTrack: activeTrack.id, unlockedTracks: [...profile.unlockedTracks], completedTracks: [...profile.completedTracks] }),
     finishStage: () => completeStage()
   });
   setState("ready", "READY TO RACE");
