@@ -4,9 +4,14 @@ const TRACK_RADIUS := 72.0
 const TRACK_WIDTH := 13.0
 const SEGMENTS := 240
 const MAX_SPEED := 34.0
+const CAR_SCENE_PATH := "res://assets/rally_vehicle.glb"
+const MAX_ENGINE_FORCE := 2600.0
+const MAX_BRAKE_FORCE := 62.0
 
 var car: VehicleBody3D
 var camera: Camera3D
+var imported_vehicle: Node3D
+var physics_wheels: Array[VehicleWheel3D] = []
 var speed_label: Label
 var lap_label: Label
 var timer_label: Label
@@ -26,6 +31,7 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	set_process(true)
+	set_physics_process(true)
 
 func _setup_input() -> void:
 	_add_key("accelerate", KEY_W)
@@ -67,7 +73,9 @@ func _build_world() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.glow_enabled = true
+	env.glow_enabled = false
+	env.ambient_light_energy = 0.72
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	world_env.environment = env
 	add_child(world_env)
 
@@ -75,7 +83,9 @@ func _build_world() -> void:
 	sun.rotation_degrees = Vector3(-48, -32, 0)
 	sun.light_energy = 1.25
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 110.0
+	sun.directional_shadow_max_distance = 95.0
+	sun.shadow_bias = 0.035
+	sun.shadow_normal_bias = 1.4
 	add_child(sun)
 
 	var ground := MeshInstance3D.new()
@@ -83,8 +93,16 @@ func _build_world() -> void:
 	ground_mesh.size = Vector2(520, 520)
 	ground.mesh = ground_mesh
 	ground.position.y = -2.2
-	ground.material_override = _mat(Color(0.20, 0.30, 0.20), 1.0)
+	ground.material_override = _surface_mat(Color(0.22, 0.31, 0.20), 0.96, 0.075, 0.0)
 	add_child(ground)
+	var ground_body := StaticBody3D.new()
+	var ground_collision := CollisionShape3D.new()
+	var ground_shape := BoxShape3D.new()
+	ground_shape.size = Vector3(520.0, 0.6, 520.0)
+	ground_collision.shape = ground_shape
+	ground_collision.position.y = -2.5
+	ground_body.add_child(ground_collision)
+	add_child(ground_body)
 
 	_build_road()
 	_build_mountains_and_trees()
@@ -110,9 +128,14 @@ func _build_road() -> void:
 	road_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var road := MeshInstance3D.new()
 	road.mesh = road_mesh
-	road.material_override = _mat(Color(0.105, 0.12, 0.13), 0.94)
+	road.material_override = _surface_mat(Color(0.105, 0.12, 0.13), 0.92, 0.12, 0.0)
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(road)
+	var road_body := StaticBody3D.new()
+	var road_collision := CollisionShape3D.new()
+	road_collision.shape = road_mesh.create_trimesh_shape()
+	road_body.add_child(road_collision)
+	add_child(road_body)
 
 	for edge_sign in [-1.0, 1.0]:
 		var edge := MeshInstance3D.new()
@@ -182,60 +205,103 @@ func _build_mountains_and_trees() -> void:
 
 func _build_car() -> void:
 	car = VehicleBody3D.new()
-	car.mass = 1150.0
-	car.engine_force = 0.0
-	car.brake = 0.0
-	car.steering = 0.0
-	car.position = _track_point(0.0) + Vector3.UP * 1.0
+	car.mass = 1280.0
+	car.linear_damp = 0.04
+	car.angular_damp = 1.35
+	car.center_of_mass = Vector3(0.0, -0.22, 0.0)
+	car.position = _track_point(0.0) + Vector3.UP * 1.05
 	car.rotation.y = atan2(_track_tangent(0.0).x, _track_tangent(0.0).z)
 	add_child(car)
 
 	var chassis_shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3(2.0, 0.65, 4.2)
+	box_shape.size = Vector3(1.95, 0.72, 4.15)
 	chassis_shape.shape = box_shape
-	chassis_shape.position.y = 0.65
+	chassis_shape.position.y = 0.78
 	car.add_child(chassis_shape)
 
-	var body := MeshInstance3D.new()
-	var body_mesh := BoxMesh.new()
-	body_mesh.size = Vector3(2.05, 0.62, 4.25)
-	body.mesh = body_mesh
-	body.position.y = 0.72
-	body.material_override = _mat(Color(0.72, 0.045, 0.065), 0.24, 0.72)
-	car.add_child(body)
+	var model_loaded := false
+	if ResourceLoader.exists(CAR_SCENE_PATH):
+		var packed_model := load(CAR_SCENE_PATH) as PackedScene
+		if packed_model != null:
+			imported_vehicle = packed_model.instantiate() as Node3D
+			if imported_vehicle != null:
+				imported_vehicle.name = "ImportedRallyVehicle"
+				imported_vehicle.position = Vector3(0.0, -0.08, 0.0)
+				car.add_child(imported_vehicle)
+				model_loaded = true
 
-	var cabin := MeshInstance3D.new()
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(1.62, 0.76, 2.0)
-	cabin.mesh = cabin_mesh
-	cabin.position = Vector3(0, 1.34, -0.12)
-	cabin.material_override = _mat(Color(0.045, 0.10, 0.15), 0.14, 0.42)
-	car.add_child(cabin)
+	if not model_loaded:
+		var body := MeshInstance3D.new()
+		var body_mesh := BoxMesh.new()
+		body_mesh.size = Vector3(2.05, 0.62, 4.25)
+		body.mesh = body_mesh
+		body.position.y = 0.72
+		body.material_override = _mat(Color(0.72, 0.045, 0.065), 0.24, 0.72)
+		car.add_child(body)
+		var cabin := MeshInstance3D.new()
+		var cabin_mesh := BoxMesh.new()
+		cabin_mesh.size = Vector3(1.62, 0.76, 2.0)
+		cabin.mesh = cabin_mesh
+		cabin.position = Vector3(0, 1.34, -0.12)
+		cabin.material_override = _mat(Color(0.045, 0.10, 0.15), 0.14, 0.42)
+		car.add_child(cabin)
 
-	for x in [-0.94, 0.94]:
-		for z in [-1.35, 1.35]:
+	for x in [-1.0, 1.0]:
+		for z in [-1.36, 1.36]:
+			var is_front := z < 0.0
 			var wheel := VehicleWheel3D.new()
 			wheel.position = Vector3(x, 0.42, z)
-			wheel.wheel_radius = 0.43
-			wheel.wheel_rest_length = 0.18
-			wheel.suspension_travel = 0.22
-			wheel.suspension_stiffness = 28.0
-			wheel.damping_compression = 0.8
-			wheel.damping_relaxation = 0.9
-			wheel.use_as_traction = z < 0.0
-			wheel.use_as_steering = z < 0.0
-			var wheel_mesh := MeshInstance3D.new()
-			var cylinder := CylinderMesh.new()
-			cylinder.top_radius = 0.43
-			cylinder.bottom_radius = 0.43
-			cylinder.height = 0.30
-			cylinder.radial_segments = 20
-			wheel_mesh.mesh = cylinder
-			wheel_mesh.rotation_degrees.z = 90
-			wheel_mesh.material_override = _mat(Color(0.035, 0.04, 0.045), 0.95)
-			wheel.add_child(wheel_mesh)
+			wheel.wheel_radius = 0.49
+			wheel.wheel_rest_length = 0.22
+			wheel.suspension_travel = 0.27
+			wheel.suspension_stiffness = 32.0
+			wheel.damping_compression = 2.8
+			wheel.damping_relaxation = 3.2
+			wheel.wheel_friction_slip = 2.45 if is_front else 2.65
+			wheel.wheel_roll_influence = 0.12
+			wheel.use_as_traction = true
+			wheel.use_as_steering = is_front
 			car.add_child(wheel)
+			physics_wheels.append(wheel)
+
+			if model_loaded and imported_vehicle != null:
+				var axle_name := "Front" if is_front else "Rear"
+				var side_name := "Left" if x < 0.0 else "Right"
+				_attach_wheel_parts(imported_vehicle, wheel, axle_name, side_name)
+			else:
+				var wheel_mesh := MeshInstance3D.new()
+				var cylinder := CylinderMesh.new()
+				cylinder.top_radius = 0.49
+				cylinder.bottom_radius = 0.49
+				cylinder.height = 0.30
+				cylinder.radial_segments = 24
+				wheel_mesh.mesh = cylinder
+				wheel_mesh.rotation_degrees.z = 90
+				wheel_mesh.material_override = _mat(Color(0.035, 0.04, 0.045), 0.95)
+				wheel.add_child(wheel_mesh)
+
+func _attach_wheel_parts(root: Node3D, wheel: VehicleWheel3D, axle: String, side: String) -> void:
+	var names: Array[String] = [
+		"%s_%s_Tire" % [axle, side],
+		"%s_%s_Alloy_Hub" % [axle, side],
+		"%s_%s_Center_Cap" % [axle, side]
+	]
+	for spoke in range(1, 7):
+		names.append("%s_%s_Spoke_%d" % [axle, side, spoke])
+	for part_name in names:
+		var part := _find_named_node(root, part_name)
+		if part != null and part != wheel:
+			part.reparent(wheel, true)
+
+func _find_named_node(root: Node, target_name: String) -> Node3D:
+	if root.name == target_name and root is Node3D:
+		return root as Node3D
+	for child in root.get_children():
+		var found := _find_named_node(child, target_name)
+		if found != null:
+			return found
+	return null
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
@@ -296,39 +362,47 @@ func _set_touch_action(action: String, pressed: bool) -> void:
 		"steer_left": touch_left = pressed
 		"steer_right": touch_right = pressed
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not is_instance_valid(car):
 		return
 	var gas := Input.is_action_pressed("accelerate") or touch_gas
 	var braking := Input.is_action_pressed("brake") or touch_brake
 	var left := Input.is_action_pressed("steer_left") or touch_left
 	var right := Input.is_action_pressed("steer_right") or touch_right
-	car.engine_force = 1850.0 if gas else 0.0
-	car.brake = 42.0 if braking else (5.0 if not gas else 0.0)
+	var forward_speed := car.linear_velocity.dot(-car.global_transform.basis.z)
+	var speed_ratio := clampf(absf(forward_speed) / 42.0, 0.0, 1.0)
+	var steering_limit := lerpf(0.43, 0.20, speed_ratio)
 	var steer_input := float(right) - float(left)
-	car.steering = lerp(car.steering, steer_input * 0.42, delta * 4.5)
+	car.steering = move_toward(car.steering, steer_input * steering_limit, delta * 2.8)
+	car.engine_force = MAX_ENGINE_FORCE if gas else 0.0
+	car.brake = MAX_BRAKE_FORCE if braking else (1.6 if not gas else 0.0)
 	if Input.is_action_pressed("handbrake"):
-		car.brake = 80.0
+		car.brake = 88.0
 
+func _process(delta: float) -> void:
+	if not is_instance_valid(car):
+		return
 	race_time += delta
 	var forward_speed := absf(car.linear_velocity.dot(-car.global_transform.basis.z))
 	speed_label.text = "%03d KM/H" % int(forward_speed * 3.6)
 	timer_label.text = "%02d:%02d" % [int(race_time) / 60, int(race_time) % 60]
 
-	var local := car.global_position
-	var t := _nearest_track_progress(local)
+	var t := _nearest_track_progress(car.global_position)
 	if t < last_progress - 0.65 and race_time > 4.0:
 		lap += 1
 		lap_label.text = "LAP %d / 3" % mini(lap, 3)
 		if lap > 3:
 			lap = 1
 			race_time = 0.0
-			car.global_position = _track_point(0.0) + Vector3.UP
+			car.global_position = _track_point(0.0) + Vector3.UP * 1.05
+			car.linear_velocity = Vector3.ZERO
+			car.angular_velocity = Vector3.ZERO
 	last_progress = t
 
 	var target := car.global_position + car.global_transform.basis.z * 10.5 + Vector3.UP * 5.2
 	camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-delta * 4.0))
 	camera.look_at(car.global_position + Vector3.UP * 1.0, Vector3.UP)
+	camera.fov = lerpf(68.0, 77.0, clampf(forward_speed / 42.0, 0.0, 1.0))
 
 func _nearest_track_progress(position: Vector3) -> float:
 	var best_t := 0.0
@@ -340,6 +414,37 @@ func _nearest_track_progress(position: Vector3) -> float:
 			best_distance = distance
 			best_t = t
 	return best_t
+
+func _surface_mat(color: Color, roughness: float, noise_frequency: float, metalness: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	material.metallic = metalness
+	material.uv1_scale = Vector3(18.0, 18.0, 1.0)
+	var albedo_noise := FastNoiseLite.new()
+	albedo_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	albedo_noise.frequency = noise_frequency
+	albedo_noise.fractal_octaves = 3
+	var albedo_texture := NoiseTexture2D.new()
+	albedo_texture.noise = albedo_noise
+	albedo_texture.width = 256
+	albedo_texture.height = 256
+	albedo_texture.seamless = true
+	material.albedo_texture = albedo_texture
+	var normal_noise := FastNoiseLite.new()
+	normal_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	normal_noise.frequency = noise_frequency * 1.8
+	normal_noise.fractal_octaves = 4
+	var normal_texture := NoiseTexture2D.new()
+	normal_texture.noise = normal_noise
+	normal_texture.width = 256
+	normal_texture.height = 256
+	normal_texture.seamless = true
+	normal_texture.as_normal_map = true
+	normal_texture.bump_strength = 0.22
+	material.normal_enabled = true
+	material.normal_texture = normal_texture
+	return material
 
 func _mat(color: Color, roughness: float, metalness: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
