@@ -88,24 +88,63 @@ func _build_world() -> void:
 	sun.shadow_normal_bias = 1.4
 	add_child(sun)
 
-	var ground := MeshInstance3D.new()
-	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(520, 520)
-	ground.mesh = ground_mesh
-	ground.position.y = -2.2
-	ground.material_override = _surface_mat(Color(0.22, 0.31, 0.20), 0.96, 0.075, 0.0)
-	add_child(ground)
-	var ground_body := StaticBody3D.new()
-	var ground_collision := CollisionShape3D.new()
-	var ground_shape := BoxShape3D.new()
-	ground_shape.size = Vector3(520.0, 0.6, 520.0)
-	ground_collision.shape = ground_shape
-	ground_collision.position.y = -2.5
-	ground_body.add_child(ground_collision)
-	add_child(ground_body)
-
+	_build_terrain()
 	_build_road()
 	_build_mountains_and_trees()
+
+func _build_terrain() -> void:
+	var terrain_noise := FastNoiseLite.new()
+	terrain_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	terrain_noise.frequency = 0.012
+	terrain_noise.fractal_octaves = 4
+	terrain_noise.fractal_gain = 0.48
+	var detail_noise := FastNoiseLite.new()
+	detail_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	detail_noise.frequency = 0.045
+	detail_noise.fractal_octaves = 3
+
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var resolution := 48
+	var extent := 260.0
+	var step := (extent * 2.0) / float(resolution)
+	for z_index in range(resolution):
+		for x_index in range(resolution):
+			var x0 := -extent + float(x_index) * step
+			var x1 := x0 + step
+			var z0 := -extent + float(z_index) * step
+			var z1 := z0 + step
+			var p00 := Vector3(x0, _terrain_height(terrain_noise, detail_noise, x0, z0), z0)
+			var p10 := Vector3(x1, _terrain_height(terrain_noise, detail_noise, x1, z0), z0)
+			var p01 := Vector3(x0, _terrain_height(terrain_noise, detail_noise, x0, z1), z1)
+			var p11 := Vector3(x1, _terrain_height(terrain_noise, detail_noise, x1, z1), z1)
+			surface.set_uv(Vector2(float(x_index) / 6.0, float(z_index) / 6.0))
+			surface.add_vertex(p00)
+			surface.set_uv(Vector2(float(x_index) / 6.0, float(z_index + 1) / 6.0))
+			surface.add_vertex(p01)
+			surface.set_uv(Vector2(float(x_index + 1) / 6.0, float(z_index) / 6.0))
+			surface.add_vertex(p10)
+			surface.set_uv(Vector2(float(x_index + 1) / 6.0, float(z_index) / 6.0))
+			surface.add_vertex(p10)
+			surface.set_uv(Vector2(float(x_index) / 6.0, float(z_index + 1) / 6.0))
+			surface.add_vertex(p01)
+			surface.set_uv(Vector2(float(x_index + 1) / 6.0, float(z_index + 1) / 6.0))
+			surface.add_vertex(p11)
+	surface.generate_normals()
+	var terrain_mesh := surface.commit()
+	var terrain := MeshInstance3D.new()
+	terrain.name = "PBR_Mountain_Terrain"
+	terrain.mesh = terrain_mesh
+	terrain.material_override = _surface_mat(Color(0.25, 0.34, 0.22), 0.98, 0.035, 0.0)
+	add_child(terrain)
+	var terrain_body := StaticBody3D.new()
+	var terrain_collision := CollisionShape3D.new()
+	terrain_collision.shape = terrain_mesh.create_trimesh_shape()
+	terrain_body.add_child(terrain_collision)
+	add_child(terrain_body)
+
+func _terrain_height(large_noise: FastNoiseLite, detail_noise: FastNoiseLite, x: float, z: float) -> float:
+	return -4.7 + large_noise.get_noise_2d(x, z) * 1.35 + detail_noise.get_noise_2d(x, z) * 0.38
 
 func _build_road() -> void:
 	var vertices := PackedVector3Array()
