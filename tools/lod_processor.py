@@ -27,6 +27,8 @@ def parse_ratios(value: str) -> list[float]:
         raise argparse.ArgumentTypeError("Each LOD ratio must be >= 0.01 and < 1.0.")
     if len(set(ratios)) != len(ratios):
         raise argparse.ArgumentTypeError("LOD ratios must be unique.")
+    if len({round(ratio * 100) for ratio in ratios}) != len(ratios):
+        raise argparse.ArgumentTypeError("LOD ratios must produce unique percentage-based output names.")
     return sorted(ratios, reverse=True)
 
 
