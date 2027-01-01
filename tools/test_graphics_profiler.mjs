@@ -65,6 +65,15 @@ test("counts texture maps once and estimates dimensions without claiming exact V
   assert.ok(report.textures.estimatedBytes>0);
 });
 
+test("marks compressed texture memory unknown rather than guessing", () => {
+  const compressed={isTexture:true,isCompressedTexture:true,uuid:"compressed-1",image:{width:1024,height:1024},mipmaps:[]};
+  const report=profileGraphics(makeScene([mesh({map:compressed})]),makeRenderer());
+  assert.equal(report.textures.unknownDimensions,1);
+  assert.equal(report.textures.details[0].estimatedBytes,null);
+  assert.equal(report.warnings.some(item=>item.metric==="textureDimensions" && item.severity==="info"),true);
+  assert.equal(report.passed,true);
+});
+
 test("inspects enabled and disabled post-processing passes", () => {
   class BloomPass {}
   class FilmPass {}
