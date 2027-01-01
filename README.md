@@ -305,3 +305,16 @@ node --test tools/test_studio_bridge.mjs
 ```
 
 The bridge is an assistant-operated planning protocol, not a live ChatGPT socket or autonomous LLM. It does not edit game source, execute project code or dispatch workflows. See [the bridge guide](tools/STUDIO_BRIDGE.md).
+
+
+## ChatGPT Game Code Studio integration (v1.29.0)
+
+This release adds a provider-neutral orchestration layer inspired by the role-based architecture of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios), while preserving ILIYA GAME STUDIO's existing engine tools, pipelines, and CI.
+
+- [Agent architecture](studio/AGENT_ARCHITECTURE.md): specialist roles, review panel, approval gates, and evidence policy.
+- [ChatGPT bootstrap prompt](prompts/CHATGPT_STUDIO_BOOTSTRAP.md): repository-first instructions for ChatGPT and other capable assistants.
+- [Third-party notices](THIRD_PARTY_NOTICES.md): MIT attribution for adapted upstream material.
+
+**Compatibility note:** this is an assistant-facing workflow and role adapter, not a live ChatGPT API integration or an autonomous 49-agent runtime. Actual parallel subagents, repository access, and code execution depend on the host environment and its connected tools. The architecture is provider-neutral so it can be used with ChatGPT, Claude, or another assistant.
+
+The integration is intentionally incremental: detailed upstream Claude-specific hooks, slash-command runtime, and provider-specific settings are not copied wholesale. They must be redesigned and tested before adoption.
