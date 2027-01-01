@@ -11,7 +11,7 @@ class AssetOptimizerTests(unittest.TestCase):
         path = root / "sample.gltf"
         document = {
             "asset": {"version": "2.0", "generator": "IGS test"},
-            "accessors": [{"count": 3000}, {"count": 9000}],
+            "accessors": [{"count": 30000}, {"count": 90000}],
             "meshes": [{"name": "Dense prop", "primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
             "materials": [], "textures": [], "images": [], "nodes": [], "scenes": [],
             "skins": [], "animations": [], "buffers": [], "bufferViews": []
