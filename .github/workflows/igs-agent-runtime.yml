@@ -1,0 +1,35 @@
+name: IGS Agent Runtime Tests
+
+on:
+  push:
+    paths:
+      - "tools/agent_runtime.py"
+      - "tests/test_agent_runtime.py"
+      - ".github/workflows/igs-agent-runtime.yml"
+      - "studio/agents.registry.json"
+      - "studio/skills.catalog.json"
+  pull_request:
+    paths:
+      - "tools/agent_runtime.py"
+      - "tests/test_agent_runtime.py"
+      - ".github/workflows/igs-agent-runtime.yml"
+      - "studio/agents.registry.json"
+      - "studio/skills.catalog.json"
+
+permissions:
+  contents: read
+
+jobs:
+  agent-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile agent runtime
+        run: python -m py_compile tools/agent_runtime.py
+      - name: Run offline safety tests
+        run: python -m unittest discover -s tests -p "test_agent_runtime.py" -v
+      - name: Verify role and skill registries
+        run: python -c "import json; assert len(json.load(open('studio/agents.registry.json'))['roles']) == 49; assert len(json.load(open('studio/skills.catalog.json'))['skills']) == 75"
