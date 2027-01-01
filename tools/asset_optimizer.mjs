@@ -22,7 +22,7 @@ export function parseArgs(argv) {
   };
   const valueFlags = new Set([
     "--mode", "--input", "--output", "--profile", "--texture-size",
-    "--compression", "--texture-format", "--lod-ratios", "--simplify-error", "--cli"
+    "--compression", "--texture-format", "--lod-ratios", "--simplify-error", "--cli", "--report"
   ]);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -44,6 +44,7 @@ export function parseArgs(argv) {
       case "--lod-ratios": options.lodRatios = value.split(",").map(Number); break;
       case "--simplify-error": options.simplifyError = Number(value); break;
       case "--cli": options.cli = value; break;
+      case "--report": options.report = value; break;
     }
   }
   return options;
@@ -163,6 +164,16 @@ function tempPathFor(outputPath) {
   return stem + ".igs-tmp-" + process.pid + "-" + Date.now() + extension;
 }
 
+async function assertAvailable(outputPath, overwrite) {
+  if (overwrite) return;
+  try {
+    await fs.access(outputPath);
+    throw new Error("Output already exists: " + outputPath + ". Use --overwrite to replace it.");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
+
 async function commitOutput(tempPath, outputPath, overwrite) {
   if (!overwrite) {
     try { await fs.access(outputPath); throw new Error("Output already exists. Use --overwrite to replace it."); }
@@ -189,11 +200,13 @@ async function optimize(options) {
   const settings = resolveOptimizeSettings(options);
   const temporary = tempPathFor(outputPath);
   const args = buildOptimizeArgs(inputPath, temporary, settings);
-  const reportPath = options.report || outputPath + ".igs-optimization.json";
+  const reportPath = path.resolve(options.report || outputPath + ".igs-optimization.json");
   if (options.dryRun) {
     return { mode: "optimize", profile: options.profile, input: inputPath, output: outputPath, settings, command: options.cli + " " + args.map((x) => JSON.stringify(x)).join(" "), dryRun: true };
   }
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
+  await assertAvailable(outputPath, options.overwrite);
+  await assertAvailable(reportPath, options.overwrite);
   try {
     const version = await runCommand(options.cli, ["--version"]);
     const run = await runCommand(options.cli, args);
@@ -234,8 +247,8 @@ async function generateLods(options) {
     throw new Error("LOD ratios must be comma-separated numbers greater than 0 and less than 1 (for example 0.75,0.5,0.25).");
   }
   if (new Set(options.lodRatios).size !== options.lodRatios.length) throw new Error("LOD ratios must be unique.");
-  if (!options.allowAnimatedLod && (features.animations || features.skins || features.morphTargets)) {
-    throw new Error("This asset contains animation, skinning, or morph targets. LOD simplification is blocked by default; inspect a copy and explicitly pass --allow-animated-lod only after confirming your runtime/asset pipeline supports it.");
+  if (new Set(options.lodRatios.map((ratio) => Math.round(ratio * 100))).size !== options.lodRatios.length) {
+    throw new Error("LOD ratios must produce different integer percentage filenames.");
   }
   const outputDir = path.resolve(options.output);
   await fs.mkdir(outputDir, { recursive: true });
@@ -249,15 +262,9 @@ async function generateLods(options) {
     const percent = Math.round(ratio * 100);
     return { ratio, outputPath: path.join(outputDir, stem + ".lod-" + percent + ".glb") };
   });
-  if (!options.overwrite && !options.dryRun) {
-    for (const target of targets) {
-      try {
-        await fs.access(target.outputPath);
-        throw new Error("LOD output already exists: " + target.outputPath + ". Use --overwrite to replace it.");
-      } catch (error) {
-        if (error.code !== "ENOENT") throw error;
-      }
-    }
+  if (!options.dryRun) {
+    for (const target of targets) await assertAvailable(target.outputPath, options.overwrite);
+    await assertAvailable(path.join(outputDir, "igs-lod-report.json"), options.overwrite);
   }
   for (const target of targets) {
     const ratio = target.ratio;
