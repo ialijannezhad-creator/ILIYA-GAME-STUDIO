@@ -8,6 +8,9 @@ on:
       - "tools/asset_pipeline.py"
       - "tools/asset_optimizer.py"
       - "tools/asset_optimizer/**"
+      - "tools/lod_processor.py"
+      - "tools/lod_processor_worker.py"
+      - "tools/lod_processor/**"
       - "tools/asset_preview/**"
       - "tests/**"
       - "assets/game-library/**"
@@ -38,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile asset and game tools
-        run: python -m py_compile tools/ai_game.py tools/asset_audit.py tools/asset_pipeline.py tools/asset_optimizer.py
+        run: python -m py_compile tools/ai_game.py tools/asset_audit.py tools/asset_pipeline.py tools/asset_optimizer.py tools/lod_processor.py tools/lod_processor_worker.py
       - name: Check 3D asset preview module syntax
         run: node --check tools/asset_preview/viewer.mjs
       - name: Run regression tests
