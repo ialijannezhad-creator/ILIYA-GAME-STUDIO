@@ -117,7 +117,6 @@ export function createStaticInstanceBatches(root, options = {}) {
     for (let i = 0; i < meshes.length; i += config.maxInstancesPerBatch) {
       const slice = meshes.slice(i, i + config.maxInstancesPerBatch);
       if (slice.length >= config.minInstances) chunks.push(slice);
-      else if (chunks.length) chunks[chunks.length - 1].push(...slice);
     }
 
     for (const chunk of chunks) {
