@@ -6,14 +6,12 @@ The AI does not create raw 3D meshes or textures in this stage. It reads the cre
 
 ## One-time setup
 
-1. Enable GitHub Copilot Free on the account that owns this repository: https://github.com/features/copilot/plans
-2. Create a fine-grained personal access token: https://github.com/settings/personal-access-tokens/new
-3. Select the personal account as resource owner. Restrict repository access to this repository where available.
-4. Add the account permission named Copilot Requests with Read access. Do not grant repository write, administration, or unrelated permissions.
-5. In this repository, open Settings → Secrets and variables → Actions → New repository secret.
-6. Use the exact secret name COPILOT_GITHUB_TOKEN and paste the token value. Never put the token in a source file, workflow input, issue, prompt, or chat.
+1. Make sure GitHub Copilot is enabled for the account that owns this repository. Copilot Free can be used, subject to its included usage allowance: https://github.com/features/copilot/plans
+2. No personal access token and no Actions secret are required. The workflow uses the short-lived built-in `GITHUB_TOKEN` supplied by GitHub Actions.
+3. The workflow declares `contents: read` and `copilot-requests: write`. Do not add broader repository permissions.
+4. In a personally-owned repository, Copilot CLI usage is billed to the repository owner's Copilot entitlement and is subject to the plan's allowance. If the allowance is exhausted, the AI request may be denied until usage becomes available again.
 
-The workflow runs in a personal repository, so it uses a user-owned fine-grained token with Copilot Requests permission. It does not use the retired GitHub Models inference API.
+The workflow does not use the retired GitHub Models inference API.
 
 ## Run from a phone or browser
 
