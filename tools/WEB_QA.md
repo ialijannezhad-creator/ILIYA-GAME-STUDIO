@@ -49,8 +49,17 @@ The URL must point to the directory root that contains the configured relative e
 - `actions`: optional click smoke tests with a selector and optional `expectVisible` selector.
 - `ignoredConsolePatterns` / `ignoredRequestPatterns`: regular-expression strings for known benign messages.
 - `failOnRequestFailure`: make failed network requests errors instead of warnings.
+- `capturePerformance`: sample requestAnimationFrame timing and browser performance entries; enabled by default.
+- `performanceSampleMs`: duration of each frame-time sample, from 500 to 30000 ms.
+- `performanceWarningFps`: add a warning below this browser-observed FPS threshold; this is not a physical-device pass/fail target.
 
 Use CSS selectors that are stable and specific. A button click is not proof that the full game feature works; the optional expected selector only checks a visible UI response.
+
+## Browser performance sample
+
+When enabled, the report includes average observed FPS, mean/p95/maximum frame interval, counts of frames over 50 ms and 100 ms, long-task count/duration where supported, resource count/transfer bytes, and basic Navigation Timing. The sample runs in each emulated viewport after startup settling.
+
+These figures describe the current browser session only. Headless Chromium, desktop hardware, and mobile viewport emulation do not reproduce a specific Android phone's GPU, power management, browser build, thermal state, or input latency. Resource transfer byte counts may be zero for cached or cross-origin resources.
 
 ## Exit codes
 
