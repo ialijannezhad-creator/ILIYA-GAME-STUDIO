@@ -142,7 +142,7 @@ func _build_mountains_and_trees() -> void:
 			var radius := 175.0 + ring * 45.0 + rng.randf_range(-12.0, 12.0)
 			var height := rng.randf_range(28.0, 55.0)
 			var mountain := MeshInstance3D.new()
-			var cone := ConeMesh.new()
+			var cone := CylinderMesh.new()
 			cone.top_radius = 0.0
 			cone.bottom_radius = rng.randf_range(15.0, 24.0)
 			cone.height = height
