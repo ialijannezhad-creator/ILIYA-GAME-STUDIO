@@ -13,8 +13,9 @@ A free, multi-engine game-development framework for AI-assisted production. It o
 1. Open `prompts/BOOTSTRAP.md`.
 2. Copy its contents into your AI assistant.
 3. Tell the assistant which project/repository to work on and which engine to use.
-4. Start with `/start` for a new game or `/prototype` for a focused playable slice.
-5. Ask it to inspect existing files before editing, make small coherent changes, and report exactly what it tested.
+4. Run `/start` for a new game or `/prototype` for a focused playable slice.
+5. For an existing project, run `/audit` before requesting major edits.
+6. Ask the assistant to inspect existing files, make small coherent changes, and report exactly what it tested.
 
 Example:
 ```text
@@ -22,18 +23,38 @@ Example:
 Game: a third-person off-road racing game.
 Engine: Three.js.
 Target: Android phones and desktop browsers.
-Constraints: mobile-first, stable frame rate, real vehicle handling,
+Constraints: mobile-first, stable frame time, real vehicle handling,
 clear touch controls, and no fake claims about tests.
 ```
 
+## Production toolkit
+
+### Copy-paste prompts
+- `prompts/PROJECT_AUDIT.md` — inspect an existing game before editing.
+- `prompts/FEATURE_IMPLEMENTATION.md` — implement a complete feature in an existing project.
+- `prompts/GRAPHICS_REVIEW.md` — review and improve the rendered scene.
+- `prompts/MOBILE_PERFORMANCE.md` — investigate mobile performance with evidence.
+- `prompts/RELEASE_CHECK.md` — review release readiness.
+
+### Standards and workflows
+- `standards/CODING_STANDARDS.md` — practical engineering rules.
+- `standards/MOBILE_BUDGETS.md` — initial performance guardrails, not device guarantees.
+- `standards/ASSET_PIPELINE.md` — asset tracking, import, and licensing.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, QA, assets, and release.
+
+### GitHub collaboration
+Issue templates for bug reports and feature requests are in `.github/ISSUE_TEMPLATE/`. Pull requests use `.github/PULL_REQUEST_TEMPLATE.md`.
+
 ## Repository map
 - `STUDIO.md` — principles, quality bar, and delivery contract.
-- `project.yaml` — default configuration and engine choices.
+- `project.yaml` — default configuration and supported workflows.
 - `prompts/` — copy-paste instructions for AI assistants.
 - `agents/` — specialist role cards.
 - `workflows/` — repeatable production workflows.
-- `engines/` — practical engine-specific guidance.
-- `templates/` — game brief and QA report templates.
+- `engines/` — Three.js, Godot, and Unity guidance.
+- `standards/` — engineering, mobile performance, and asset rules.
+- `templates/` — briefs, feature specifications, milestones, QA, and release checklists.
+- `.github/` — issue and pull-request templates.
 
 ## Engine selection
 - **Three.js** — standalone HTML/WebGL games and browser distribution.
