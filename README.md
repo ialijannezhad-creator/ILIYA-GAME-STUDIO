@@ -110,7 +110,7 @@ The reusable workflow always runs static validation. If the game repository cont
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, interactive Three.js asset preview, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
