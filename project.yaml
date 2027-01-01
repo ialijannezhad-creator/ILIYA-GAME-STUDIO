@@ -1,0 +1,16 @@
+studio:
+  name: "ILIYA GAME STUDIO"
+  version: "1.0.0"
+  license: "MIT"
+project:
+  default_engine: "web-threejs"
+  supported_engines: ["web-threejs", "godot", "unity"]
+  target_priority: ["android-mobile", "desktop"]
+quality:
+  mobile_first: true
+  evidence_required: true
+  preserve_existing_features: true
+  target_fps_preferred: 60
+  target_fps_minimum: 30
+  report_unverified_results: true
+workflows: ["start", "prototype", "build", "graphics", "physics", "optimize", "qa"]
