@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const root = path.resolve(process.argv[2] || "examples/rally-horizon");
@@ -137,6 +136,7 @@ try {
   assert.ok(mobileState.laneOffset > 0.2, "touch steering should change the vehicle lane");
   assert.ok(mobileState.progress > 0, "mobile race should advance");
 
+  await fs.mkdir(path.resolve("artifacts"), { recursive: true });
   await mobile.screenshot({ path: path.resolve("artifacts/rally-horizon-mobile.png"), fullPage: true });
   assert.deepEqual(failures, [], "browser should not emit page or console errors");
   console.log("Rally Horizon browser smoke passed:");
