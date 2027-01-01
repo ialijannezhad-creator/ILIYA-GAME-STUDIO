@@ -1,0 +1,48 @@
+name: IGS 3D Asset Pipeline
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/blender/**"
+      - "tools/asset_audit.py"
+      - ".github/workflows/igs-3d-asset-pipeline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  generate-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender
+      - name: Generate original rally vehicle assets
+        run: |
+          blender --version
+          blender --background --factory-startup --python tools/blender/generate_rally_vehicle.py -- --output-dir artifacts/igs-3d-pipeline
+      - name: Audit exported GLB
+        run: |
+          python tools/asset_audit.py \
+            --input artifacts/igs-3d-pipeline/rally_vehicle.glb \
+            --output artifacts/igs-3d-pipeline/asset-audit.json \
+            --markdown artifacts/igs-3d-pipeline/asset-audit.md \
+            --max-triangles 100000
+      - name: Verify generated artifacts
+        run: |
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.glb
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.blend
+          test -s artifacts/igs-3d-pipeline/rally_vehicle_preview.png
+          test -s artifacts/igs-3d-pipeline/asset-audit.json
+      - name: Upload 3D model and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-rally-vehicle-3d-assets
+          path: artifacts/igs-3d-pipeline/
+          if-no-files-found: error
+          retention-days: 14
