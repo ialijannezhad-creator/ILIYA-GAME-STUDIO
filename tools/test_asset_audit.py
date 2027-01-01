@@ -91,6 +91,12 @@ class AssetAuditTests(unittest.TestCase):
         self.assertEqual(report["summary"]["max_joints_per_skin"], 5)
         self.assertIn("BUDGET_EXCEEDED", [x["code"] for x in report["issues"]])
 
+    def test_malformed_animation_channel_does_not_crash(self):
+        document = self.base_document()
+        document["animations"] = [{"name": "Broken", "samplers": [], "channels": [None]}]
+        report = inspect_asset(self.write_gltf(document), {})
+        self.assertIn("ANIMATION_REFERENCE_INVALID", [x["code"] for x in report["issues"]])
+
     def test_invalid_json_is_reported(self):
         path = self.root / "broken.gltf"
         path.write_text("{not json", encoding="utf-8")
