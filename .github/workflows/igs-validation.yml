@@ -44,3 +44,19 @@ jobs:
 
       - name: Run browser QA utility tests
         run: node --test tools/web_qa.test.mjs
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run end-to-end browser QA fixture
+        run: node tools/web_qa.mjs --project tools/fixtures/web-smoke --config igs.webqa.json --output artifacts/igs-web-qa
+
+      - name: Upload browser QA test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-browser-qa-self-test
+          path: tools/fixtures/web-smoke/artifacts/igs-web-qa/
+          if-no-files-found: ignore
