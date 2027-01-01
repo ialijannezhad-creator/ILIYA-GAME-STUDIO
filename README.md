@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.18.0**
+**Framework version: 1.20.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -82,6 +82,16 @@ python tools/igs.py serve . --port 8000
 ```
 
 Then open `http://localhost:8000/tools/asset_preview/`. The viewer uses pinned Three.js r170 modules from jsDelivr, so internet access is needed. Model files are read locally in the browser and are not uploaded by the viewer. See [tools/asset_preview/README.md](tools/asset_preview/README.md).
+
+### Advanced Rendering Lab (Three.js)
+
+Open the Advanced Rendering Lab at tools/rendering_lab/index.html to inspect a local GLB under live physically based lighting. Switch Mobile, Balanced and High profiles; tune exposure, roughness, metalness and key-light strength; toggle dynamic shadow maps, atmospheric fog and Unreal Bloom; and export a graphics-profiler JSON report.
+
+The runtime module tools/rendering_lab/rendering_runtime.mjs provides bounded renderer profiles, ACES/sRGB output, a multi-light rig with a shadow-casting directional sun, Standard/Physical material helpers, atmosphere settings and scene-wide PBR adjustment. The optional tools/rendering_lab/postprocessing.mjs adds EffectComposer, UnrealBloomPass and OutputPass.
+
+Serve the repository over HTTP and open http://localhost:8000/tools/rendering_lab/. A local GLB is parsed inside the browser; it is not uploaded. The lab uses Three.js r170 modules from jsDelivr.
+
+This implementation is a Three.js renderer toolkit and live viewer. It does not implement Unity URP/HDRP or Godot Forward+/Compatibility renderer adapters. The profiler is not a substitute for GPU timing or physical-device benchmarking. See tools/RENDERING_LAB.md and templates/rendering-profiles.example.json.
 
 ### AI Character & Animation Studio (Three.js)
 

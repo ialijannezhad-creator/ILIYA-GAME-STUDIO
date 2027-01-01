@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <title>ILIYA GAME STUDIO — Advanced Rendering Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">IGS</span><div><strong>ADVANCED RENDERING LAB</strong><small>PBR · DYNAMIC SHADOWS · ATMOSPHERE · POST FX</small></div></div>
+    <div class="head-meta">Three.js r170 <span>●</span> Live scene</div>
+  </header>
+  <main class="layout">
+    <section class="viewport-column">
+      <div class="viewport-tools">
+        <label class="file-button">Load GLB model<input id="model-file" type="file" accept=".glb,model/gltf-binary"></label>
+        <button id="reset-scene" class="secondary">Reset demo</button>
+        <button id="export-report" class="primary">Export render report</button>
+      </div>
+      <div id="viewport" class="viewport">
+        <div class="viewport-hint">REAL-TIME RENDER VIEW <span>Drag to orbit · Wheel / pinch to zoom</span></div>
+        <div id="loading" class="loading" hidden>Loading GLB…</div>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Initializing WebGL renderer…</div>
+      <div class="metrics">
+        <div><span>Draw calls</span><strong id="metric-draw">—</strong></div>
+        <div><span>Triangles</span><strong id="metric-triangles">—</strong></div>
+        <div><span>Pixel ratio</span><strong id="metric-ratio">—</strong></div>
+        <div><span>Shadow map</span><strong id="metric-shadow">—</strong></div>
+      </div>
+    </section>
+
+    <aside class="controls">
+      <section class="panel">
+        <div class="panel-heading">RENDER QUALITY</div>
+        <label class="field">Graphics profile
+          <select id="profile">
+            <option value="mobile">Mobile — low resource</option>
+            <option value="balanced" selected>Balanced — recommended</option>
+            <option value="high">High — desktop / powerful devices</option>
+          </select>
+        </label>
+        <label class="range-field">Exposure <strong id="exposure-label">1.05</strong>
+          <input id="exposure" type="range" min="0.5" max="2" value="1.05" step="0.05">
+        </label>
+        <label class="toggle"><input id="shadows" type="checkbox" checked> Dynamic shadows</label>
+        <label class="toggle"><input id="fog" type="checkbox" checked> Atmospheric fog</label>
+        <label class="toggle"><input id="bloom" type="checkbox"> Bloom post-effect</label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">PBR MATERIAL CONTROLS</div>
+        <label class="range-field">Roughness <strong id="roughness-label">0.65</strong>
+          <input id="roughness" type="range" min="0" max="1" value="0.65" step="0.01">
+        </label>
+        <label class="range-field">Metalness <strong id="metalness-label">0.15</strong>
+          <input id="metalness" type="range" min="0" max="1" value="0.15" step="0.01">
+        </label>
+        <p class="hint">Material sliders affect compatible materials on the loaded model or demo objects. Original texture maps are preserved.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">LIGHTING</div>
+        <label class="range-field">Key light intensity <strong id="light-label">1.00</strong>
+          <input id="light-intensity" type="range" min="0" max="2" value="1" step="0.05">
+        </label>
+        <p class="hint">The main directional light casts real shadow maps. Shadow quality changes with the selected profile.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">RENDERING FEATURES</div>
+        <div class="feature"><span>Color pipeline</span><strong>sRGB + ACES</strong></div>
+        <div class="feature"><span>Materials</span><strong>MeshStandard / Physical</strong></div>
+        <div class="feature"><span>Shadow filter</span><strong>PCF Soft</strong></div>
+        <div class="feature"><span>Post FX</span><strong>Unreal Bloom</strong></div>
+        <div class="feature"><span>Environment</span><strong>Procedural IBL room</strong></div>
+      </section>
+      <section class="panel note">
+        <strong>Important</strong>
+        <p>Bloom and high-resolution shadows are expensive on low-end phones. Start with Mobile or Balanced on Galaxy A12-class hardware.</p>
+        <p>This lab is a real-time renderer setup and inspector, not a GPU benchmark. Use the profiler report and physical-device testing to judge performance.</p>
+      </section>
+    </aside>
+  </main>
+  <footer>ILIYA GAME STUDIO · ADVANCED RENDERING LAB · LOCAL GLB PREVIEW</footer>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -112,6 +112,9 @@ jobs:
           node --check tools/adaptive_quality.mjs
           node --check tools/character_animation.mjs
           node --check tools/character_studio/app.mjs
+          node --check tools/rendering_lab/rendering_runtime.mjs
+          node --check tools/rendering_lab/postprocessing.mjs
+          node --check tools/rendering_lab/app.mjs
 
       - name: Test asset preview and optimizer utilities
         run: node --test tools/asset_preview/*.test.mjs tools/test_asset_optimizer.mjs
@@ -123,6 +126,11 @@ jobs:
         run: |
           npm install --no-save playwright @gltf-transform/cli@4.5.1 three@0.170.0
           npx playwright install --with-deps chromium
+
+      - name: Test advanced rendering runtime
+        run: |
+          node --test tools/test_rendering_runtime.mjs
+          node tools/fixtures/rendering-lab/smoke.mjs
 
       - name: Test character animation controller and rig audit
         run: |

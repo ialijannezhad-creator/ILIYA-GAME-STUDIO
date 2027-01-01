@@ -1,0 +1,15 @@
+{
+  "schema": "igs.rendering-profiles.v1",
+  "engine": "threejs",
+  "version": "0.170.0",
+  "profiles": {
+    "mobile": {"maxPixelRatio": 1.0, "antialias": false, "shadows": true, "shadowMapSize": 512, "toneMapping": "aces", "exposure": 1.0, "bloom": false, "fog": true},
+    "balanced": {"maxPixelRatio": 1.35, "antialias": true, "shadows": true, "shadowMapSize": 1024, "toneMapping": "aces", "exposure": 1.05, "bloom": false, "fog": true},
+    "high": {"maxPixelRatio": 1.75, "antialias": true, "shadows": true, "shadowMapSize": 2048, "toneMapping": "aces", "exposure": 1.12, "bloom": true, "fog": true}
+  },
+  "notes": [
+    "Start with mobile or balanced on low-end phones.",
+    "Bloom and high-resolution shadows require device testing.",
+    "This template describes the Three.js adapter in IGS v1.20.0."
+  ]
+}
