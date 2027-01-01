@@ -1,0 +1,38 @@
+name: IGS Studio Runtime Tests
+
+on:
+  push:
+    paths:
+      - "studio/**"
+      - "tools/studio_runtime.py"
+      - "tests/test_studio_runtime.py"
+      - ".github/workflows/igs-studio-runtime.yml"
+  pull_request:
+    paths:
+      - "studio/**"
+      - "tools/studio_runtime.py"
+      - "tests/test_studio_runtime.py"
+      - ".github/workflows/igs-studio-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  studio-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile runtime
+        run: python -m py_compile tools/studio_runtime.py
+      - name: Validate registry and catalogs
+        run: |
+          python -c "import json; r=json.load(open('studio/agents.registry.json')); s=json.load(open('studio/skills.catalog.json')); e=json.load(open('studio/engine-adapters.json')); assert len(r['roles']) == 49; assert len(s['skills']) == 75; assert {x['id'] for x in e['engines']} == {'web','godot','unity','unreal'}"
+      - name: Run runtime tests
+        run: python -m unittest discover -s tests -p "test_studio_runtime.py" -v
+      - name: CLI smoke tests
+        run: |
+          python tools/studio_runtime.py route "Godot GDScript player controller" --engine godot --explain
+          python tools/studio_runtime.py qa --project tools/fixtures/godot-native --engine godot
