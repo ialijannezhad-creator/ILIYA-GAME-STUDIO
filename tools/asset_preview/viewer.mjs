@@ -354,8 +354,9 @@ async function initLibraryBrowser() {
     picker.replaceChildren(new Option(approved.length ? "Choose a library asset…" : "No approved assets registered", ""));
     approved.forEach((entry, index) => picker.add(new Option((entry.name || entry.path.split("/").pop()) + " · " + (entry.intended_role || "3D asset"), String(index))));
     picker.disabled = approved.length === 0;
-    loadButton.disabled = approved.length === 0;
+    loadButton.disabled = true;
     count.textContent = "Library: " + approved.length + " approved";
+    picker.addEventListener("change", () => { loadButton.disabled = picker.value === ""; });
     loadButton.addEventListener("click", () => {
       const entry = approved[Number(picker.value)];
       if (entry) loadLibraryAsset(entry);
