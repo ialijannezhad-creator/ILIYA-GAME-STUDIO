@@ -52,17 +52,24 @@ jobs:
           node --check tools/web_qa.mjs
           node --check tools/asset_preview/viewer.mjs
           node --check tools/asset_preview/path_utils.mjs
+          node --check tools/asset_optimizer.mjs
 
-      - name: Test asset preview path utilities
-        run: node --test tools/asset_preview/*.test.mjs
+      - name: Test asset preview and optimizer utilities
+        run: node --test tools/asset_preview/*.test.mjs tools/test_asset_optimizer.mjs
 
       - name: Run browser QA utility tests
         run: node --test tools/web_qa.test.mjs
 
-      - name: Install Playwright and Chromium
+      - name: Install browser QA and asset optimization dependencies
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright @gltf-transform/cli@4.5.1
           npx playwright install --with-deps chromium
+
+      - name: Run real GLB optimization fixture
+        run: |
+          node tools/asset_optimizer.mjs --mode optimize --cli ./node_modules/.bin/gltf-transform --input tools/fixtures/asset-optimize/triangle.gltf --output artifacts/igs-optimized/triangle.mobile.glb --profile mobile
+          python tools/asset_audit.py --input artifacts/igs-optimized --output artifacts/igs-optimized/asset-audit.json
+          python -c "import json; r=json.load(open('artifacts/igs-optimized/asset-audit.json', encoding='utf-8')); assert r['files_scanned'] == 1 and r['errors'] == 0, r"
 
       - name: Run end-to-end browser QA fixture
         run: node tools/web_qa.mjs --project tools/fixtures/web-smoke --config igs.webqa.json --output artifacts/igs-web-qa
@@ -73,6 +80,14 @@ jobs:
       - name: Analyze browser QA screenshots
         if: success()
         run: python tools/visual_analyzer.py --input tools/fixtures/web-smoke/artifacts/igs-web-qa --output tools/fixtures/web-smoke/artifacts/igs-web-qa/visual-report.json --allow-warnings
+
+      - name: Upload optimizer test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-asset-optimization-self-test
+          path: artifacts/igs-optimized/
+          if-no-files-found: ignore
 
       - name: Upload browser QA test evidence
         if: always()
