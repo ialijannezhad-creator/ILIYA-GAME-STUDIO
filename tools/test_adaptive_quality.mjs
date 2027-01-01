@@ -69,7 +69,7 @@ test("cooldown blocks immediate repeated downgrades",()=>{
   const result=addFrames(instance,Array(8).fill(30));
   assert.equal(instance.currentProfile.id,"low");
   assert.equal(result.profileId,"low");
-  addFrames(instance,Array(8).fill(30),result.lastWindow?.sampleCount || 0);
+  addFrames(instance,Array(8).fill(30),240);
   assert.equal(instance.currentProfile.id,"low");
   assert.equal(instance.getSnapshot().lastDecision,"cooldown");
 });
@@ -80,7 +80,7 @@ test("pause ignores samples and resume starts a clean window",()=>{
   addFrames(instance,Array(20).fill(40));
   assert.equal(instance.currentProfile.id,"balanced");
   instance.resume();
-  addFrames(instance,Array(8).fill(30));
+  addFrames(instance,Array(8).fill(30),800);
   assert.equal(instance.currentProfile.id,"low");
 });
 
