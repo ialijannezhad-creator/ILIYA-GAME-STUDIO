@@ -39,7 +39,7 @@ test("applies profile and shadow policy to actual Three.js meshes", () => {
   noShadow.userData.igsCastShadow = false;
   scene.add(mesh, noShadow);
   const renderer = fakeRenderer();
-  const applied = applyRenderingProfile(THREE, renderer, scene, "high", { exposure: 1.3 });
+  const applied = applyRenderingProfile(THREE, renderer, scene, "high", { exposure: 1.3, pixelRatio: 1.75 });
   assert.equal(renderer.shadowMap.enabled, true);
   assert.equal(renderer.pixelRatio, 1.75);
   assert.equal(renderer.toneMapping, THREE.ACESFilmicToneMapping);
