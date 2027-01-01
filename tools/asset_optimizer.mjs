@@ -89,7 +89,7 @@ export function validateInputOutput(input, output) {
   const outputPath = path.resolve(output);
   if (inputPath === outputPath) throw new Error("Input and output must be different. Original assets are never overwritten in place.");
   if (!SUPPORTED.has(path.extname(inputPath).toLowerCase())) throw new Error("Input must be a .glb or .gltf file.");
-  if (!SUPPORTED.has(path.extname(outputPath).toLowerCase())) throw new Error("Output must end in .glb or .gltf.");
+  if (path.extname(outputPath).toLowerCase() !== ".glb") throw new Error("Output must be a .glb file so external buffers and textures are packed into a single portable asset.");
   return { inputPath, outputPath };
 }
 
@@ -124,6 +124,14 @@ export function parseAssetFeatures(buffer, extension) {
     for (const primitive of mesh.primitives || []) morphTargets += Array.isArray(primitive.targets) ? primitive.targets.length : 0;
   }
   return { animations, skins, morphTargets };
+}
+
+export function validateLodFeatures(features, allowAnimated = false) {
+  const protectedFeatures = features.animations || features.skins || features.morphTargets;
+  if (protectedFeatures && !allowAnimated) {
+    throw new Error("This asset contains animation, skinning, or morph targets. LOD simplification is blocked by default; inspect a copy and explicitly pass --allow-animated-lod only after confirming your runtime/asset pipeline supports it.");
+  }
+  return true;
 }
 
 export function buildLodArgs(input, output, ratio, error) {
@@ -221,6 +229,7 @@ async function generateLods(options) {
   const inputStat = await fs.stat(inputPath);
   if (!inputStat.isFile()) throw new Error("Input must be a file.");
   const features = parseAssetFeatures(await fs.readFile(inputPath), extension);
+  validateLodFeatures(features, options.allowAnimatedLod);
   if (!options.lodRatios.length || options.lodRatios.some((ratio) => !Number.isFinite(ratio) || ratio <= 0 || ratio >= 1)) {
     throw new Error("LOD ratios must be comma-separated numbers greater than 0 and less than 1 (for example 0.75,0.5,0.25).");
   }
@@ -236,9 +245,23 @@ async function generateLods(options) {
     assetFeatures: features, outputs: [],
     warning: "LOD files are independent simplified variants. Runtime distance-based switching, cross-fading, collision variants, and visual silhouette checks are not generated."
   };
-  for (const ratio of options.lodRatios) {
+  const targets = options.lodRatios.map((ratio) => {
     const percent = Math.round(ratio * 100);
-    const outputPath = path.join(outputDir, stem + ".lod-" + percent + extension);
+    return { ratio, outputPath: path.join(outputDir, stem + ".lod-" + percent + ".glb") };
+  });
+  if (!options.overwrite && !options.dryRun) {
+    for (const target of targets) {
+      try {
+        await fs.access(target.outputPath);
+        throw new Error("LOD output already exists: " + target.outputPath + ". Use --overwrite to replace it.");
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+  }
+  for (const target of targets) {
+    const ratio = target.ratio;
+    const outputPath = target.outputPath;
     const temp = tempPathFor(outputPath);
     const args = buildLodArgs(inputPath, temp, ratio, options.simplifyError);
     if (options.dryRun) {
@@ -265,7 +288,7 @@ function help() {
   return [
     "IGS Asset Optimizer — GLB/glTF optimization workflow",
     "",
-    "Optimize:",
+    "Optimize (output is a single-file GLB):",
     "  node tools/asset_optimizer.mjs --mode optimize --input model.glb --output build/model.mobile.glb --profile mobile",
     "  node tools/asset_optimizer.mjs --mode optimize --input model.glb --output build/model.glb --profile balanced --overwrite",
     "",
