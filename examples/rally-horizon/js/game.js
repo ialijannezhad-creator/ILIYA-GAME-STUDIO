@@ -295,8 +295,9 @@ function createPickupsAndHazards() {
   });
   const rockGeometry = new THREE.DodecahedronGeometry(0.95, 0);
   const rockMaterial = makeMaterial("#706e63", 0.97);
-  for (let i = 0; i < 17; i += 1) {
-    const distance = 95 + i * 78;
+  const tokenCount = 17;
+  for (let i = 0; i < tokenCount; i += 1) {
+    const distance = 95 + i * ((stageLength - 190) / (tokenCount - 1));
     const lane = [-4.8, -1.5, 2.0, 4.8][Math.floor(seeded(i + 4) * 4)];
     const token = new THREE.Mesh(tokenGeometry, tokenMaterial);
     token.position.set(centerX(distance) + lane, 1.35, -distance);
@@ -305,8 +306,9 @@ function createPickupsAndHazards() {
     worldRoot.add(token);
     tokenObjects.push({ mesh: token, distance, lane, collected: false });
   }
-  for (let i = 0; i < 13; i += 1) {
-    const distance = 150 + i * 103;
+  const obstacleCount = 13;
+  for (let i = 0; i < obstacleCount; i += 1) {
+    const distance = 150 + i * ((stageLength - 300) / (obstacleCount - 1));
     const lane = seeded(i + 80) > 0.5 ? 4.4 : -4.4;
     const rock = new THREE.Mesh(rockGeometry, rockMaterial);
     rock.position.set(centerX(distance) + lane, 0.68, -distance);
