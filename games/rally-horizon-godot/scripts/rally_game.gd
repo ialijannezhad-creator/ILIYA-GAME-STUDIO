@@ -238,15 +238,15 @@ func _build_roadside_barriers() -> void:
 	barrier_body.collision_mask = 1
 	var barrier_offset := TRACK_WIDTH * 0.5 + 2.05
 	for side_sign: float in [-1.0, 1.0]:
-		for i in range(SEGMENTS):
+		for i in range(0, SEGMENTS, 4):
 			var t0 := float(i) / float(SEGMENTS)
-			var t1 := float(i + 1) / float(SEGMENTS)
+			var t1 := float(mini(i + 4, SEGMENTS)) / float(SEGMENTS)
 			var p0 := _track_point(t0)
 			var p1 := _track_point(t1)
 			var tangent := (p1 - p0).normalized()
 			var side := Vector3(-tangent.z, 0.0, tangent.x).normalized()
 			var midpoint := (p0 + p1) * 0.5 + side * side_sign * barrier_offset
-			var length := Vector2(p1.x - p0.x, p1.z - p0.z).length() + 0.38
+			var length := Vector2(p1.x - p0.x, p1.z - p0.z).length() + 0.75
 			var collider := CollisionShape3D.new()
 			var shape := BoxShape3D.new()
 			shape.size = Vector3(0.38, 0.92, length)
@@ -462,10 +462,9 @@ func _add_animated_wheel_visual(wheel: VehicleWheel3D) -> void:
 	pivot.add_child(rim)
 
 func _hide_static_model_wheels(root: Node3D) -> void:
-	var wheel_positions: Array[Vector3] = []
-	for x in [-1.0, 1.0]:
-		for z in [-1.36, 1.36]:
-			wheel_positions.append(Vector3(x, 0.05, z))
+	# The audited GLB contains 20 generic Cylinder* mesh nodes and no animation
+	# tracks. They are the baked wheel assembly; hide them and use the four
+	# physics-driven animated wheel assemblies instead.
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
@@ -473,12 +472,8 @@ func _hide_static_model_wheels(root: Node3D) -> void:
 			stack.append(child)
 		if node is MeshInstance3D:
 			var mesh_node := node as MeshInstance3D
-			var local_position := root.to_local(mesh_node.global_position)
 			if mesh_node.name.begins_with("Cylinder"):
-				for wheel_position in wheel_positions:
-					if Vector2(local_position.x - wheel_position.x, local_position.z - wheel_position.z).length() < 0.82 and absf(local_position.y - wheel_position.y) < 0.62:
-						mesh_node.visible = false
-						break
+				mesh_node.visible = false
 
 func _attach_wheel_parts(root: Node3D, wheel: VehicleWheel3D, axle: String, side: String) -> void:
 	var names: Array[String] = [
