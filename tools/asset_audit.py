@@ -213,6 +213,15 @@ def inspect_asset(path: Path, budgets: dict[str, float | int]) -> dict[str, Any]
         if isinstance(declared, int) and isinstance(info.get("bytes"), int) and declared > info["bytes"]:
             issue(issues, "error", "BUFFER_TOO_SHORT", f"buffer[{i}] declares {declared} bytes but its resource has {info['bytes']}.")
 
+    for i, view in enumerate(arrays["bufferViews"]):
+        if not isinstance(view, dict):
+            issue(issues, "error", "BUFFERVIEW_INVALID", f"bufferViews[{i}] must be an object.")
+            continue
+        if not valid_index(arrays["buffers"], view.get("buffer")):
+            issue(issues, "error", "BUFFERVIEW_BUFFER_INVALID", f"bufferViews[{i}] references an invalid buffer.")
+        if not isinstance(view.get("byteLength"), int) or view.get("byteLength", -1) < 0:
+            issue(issues, "error", "BUFFERVIEW_LENGTH_INVALID", f"bufferViews[{i}].byteLength must be a non-negative integer.")
+
     image_resources: list[dict[str, Any]] = []
     for i, image in enumerate(arrays["images"]):
         if not isinstance(image, dict):
@@ -262,6 +271,9 @@ def inspect_asset(path: Path, budgets: dict[str, float | int]) -> dict[str, Any]
             if not isinstance(attributes, dict):
                 attributes = {}
                 issue(issues, "error", "ATTRIBUTES_INVALID", f"Mesh {mesh_i} primitive {primitive_i} attributes must be an object.")
+            for attribute_name, attribute_index in attributes.items():
+                if not valid_index(arrays["accessors"], attribute_index):
+                    issue(issues, "error", "ATTRIBUTE_ACCESSOR_INVALID", f"Mesh {mesh_i} primitive {primitive_i} attribute {attribute_name} references an invalid accessor.")
             pos_index = attributes.get("POSITION")
             vertex_count = 0
             if not valid_index(arrays["accessors"], pos_index):
@@ -338,11 +350,19 @@ def inspect_asset(path: Path, budgets: dict[str, float | int]) -> dict[str, Any]
         channels = animation.get("channels", [])
         paths: dict[str, int] = {}
         valid_channels = 0
+        samplers = animation.get("samplers", [])
+        if not isinstance(samplers, list):
+            issue(issues, "error", "ANIMATION_SAMPLERS_INVALID", f"animations[{i}].samplers must be an array.")
+            samplers = []
+        for sampler_i, sampler in enumerate(samplers):
+            if not isinstance(sampler, dict) or not valid_index(arrays["accessors"], sampler.get("input")) or not valid_index(arrays["accessors"], sampler.get("output")):
+                issue(issues, "error", "ANIMATION_SAMPLER_ACCESSOR_INVALID", f"animations[{i}].samplers[{sampler_i}] references an invalid input/output accessor.")
         for channel in channels if isinstance(channels, list) else []:
             target = channel.get("target", {}) if isinstance(channel, dict) else {}
             target_path = target.get("path", "unknown") if isinstance(target, dict) else "unknown"
             paths[target_path] = paths.get(target_path, 0) + 1
-            if valid_index(arrays["nodes"], target.get("node")) and valid_index(animation.get("samplers", []), channel.get("sampler")):
+            sampler_index = channel.get("sampler") if isinstance(channel, dict) else None
+            if isinstance(target, dict) and valid_index(arrays["nodes"], target.get("node")) and valid_index(samplers, sampler_index):
                 valid_channels += 1
             else:
                 issue(issues, "error", "ANIMATION_REFERENCE_INVALID", f"animations[{i}] contains a channel with an invalid node or sampler reference.")
@@ -362,6 +382,10 @@ def inspect_asset(path: Path, budgets: dict[str, float | int]) -> dict[str, Any]
         for joint in joints:
             if not valid_index(arrays["nodes"], joint):
                 issue(issues, "error", "SKIN_JOINT_INVALID", f"skins[{i}] contains an invalid joint node index.")
+        if "skeleton" in skin and not valid_index(arrays["nodes"], skin.get("skeleton")):
+            issue(issues, "error", "SKIN_SKELETON_INVALID", f"skins[{i}] references an invalid skeleton node.")
+        if "inverseBindMatrices" in skin and not valid_index(arrays["accessors"], skin.get("inverseBindMatrices")):
+            issue(issues, "error", "SKIN_BIND_ACCESSOR_INVALID", f"skins[{i}] references an invalid inverseBindMatrices accessor.")
         joint_counts.append(len(joints))
     max_joints = max(joint_counts, default=0)
 
@@ -375,6 +399,17 @@ def inspect_asset(path: Path, budgets: dict[str, float | int]) -> dict[str, Any]
         for child in node.get("children", []) if isinstance(node.get("children", []), list) else []:
             if not valid_index(arrays["nodes"], child):
                 issue(issues, "error", "NODE_CHILD_INVALID", f"nodes[{i}] contains an invalid child node index.")
+
+    for scene_i, scene in enumerate(arrays["scenes"]):
+        roots = scene.get("nodes", []) if isinstance(scene, dict) else []
+        if not isinstance(roots, list):
+            issue(issues, "error", "SCENE_NODES_INVALID", f"scenes[{scene_i}].nodes must be an array.")
+            continue
+        for node_index in roots:
+            if not valid_index(arrays["nodes"], node_index):
+                issue(issues, "error", "SCENE_NODE_INVALID", f"scenes[{scene_i}] contains an invalid root node.")
+    if "scene" in document and not valid_index(arrays["scenes"], document.get("scene")):
+        issue(issues, "error", "DEFAULT_SCENE_INVALID", "The default scene index is invalid.")
 
     texture_bytes = sum(r.get("bytes", 0) for r in image_resources if isinstance(r.get("bytes"), int))
     texture_dimensions_list = [
