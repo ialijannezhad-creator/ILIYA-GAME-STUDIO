@@ -287,6 +287,7 @@ async function loadAsset(rootPath, files, fileBytes) {
   } catch (error) {
     if (generation !== loadGeneration) return;
     setProgress(null);
+    document.querySelector(".empty-state").hidden = false;
     status("Could not load model: " + (error?.message || error), "error");
   }
 }
@@ -359,6 +360,10 @@ $("showAxes").addEventListener("change", (event) => { axesHelper.visible = event
 $("showSkeleton").addEventListener("change", (event) => setSkeleton(event.target.checked));
 $("wireframe").addEventListener("change", (event) => setWireframe(event.target.checked));
 materialSelect.addEventListener("change", () => {
+  if (materialSelect.value === "") {
+    materialDetails.textContent = "Choose a material to inspect its properties.";
+    return;
+  }
   const material = activeMaterials[Number(materialSelect.value)];
   if (material) materialDescription(material, Number(materialSelect.value));
 });
