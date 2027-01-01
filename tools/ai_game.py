@@ -240,7 +240,7 @@ def prepare_project(project_dir: Path, brief: str, genre: str, quality: str) -> 
         "actions": [],
         "ignoredConsolePatterns": [],
         "ignoredRequestPatterns": [],
-        "failOnRequestFailure": False,
+        "failOnRequestFailure": True,
         "capturePerformance": True,
         "performanceSampleMs": 1500,
         "performanceWarningFps": 20,
