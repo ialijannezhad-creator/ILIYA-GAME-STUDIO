@@ -26,5 +26,30 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate project
+      - name: Validate project structure
         run: python .igs-studio/tools/igs.py validate . --strict
+
+      - name: Set up Node.js for optional browser QA
+        if: hashFiles('igs.webqa.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright
+        if: hashFiles('igs.webqa.json') != ''
+        working-directory: .igs-studio
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run browser smoke tests
+        if: hashFiles('igs.webqa.json') != ''
+        run: node .igs-studio/tools/web_qa.mjs --project . --config igs.webqa.json --output artifacts/igs-web-qa
+
+      - name: Upload browser QA report and screenshots
+        if: always() && hashFiles('igs.webqa.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-browser-qa
+          path: artifacts/igs-web-qa/
+          if-no-files-found: ignore
