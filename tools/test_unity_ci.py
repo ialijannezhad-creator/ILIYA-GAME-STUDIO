@@ -58,7 +58,7 @@ class UnityCITests(unittest.TestCase):
         with patch.object(unity_ci.subprocess, "run", side_effect=fake):
             report = unity_ci.run_pipeline(self.root, "fake-unity", output_dir=self.output)
         self.assertTrue(report["summary"]["passed"], report)
-        self.assertEqual(report["summary"]["passed_stages"], 2)
+        self.assertEqual(report["summary"]["passed_stages"], 3)
         self.assertIn("-accept-apiupdate", calls[0])
         self.assertIn("-runTests", calls[1])
         self.assertEqual(report["stages"][-1]["test_summary"]["total"], 1)
