@@ -32,8 +32,8 @@ function readProfile() {
     if (!stored || typeof stored !== "object") return fresh;
     return {
       coins: Number.isFinite(stored.coins) ? Math.max(0, Math.floor(stored.coins)) : fresh.coins,
-      ownedVehicles: Array.isArray(stored.ownedVehicles) ? [...new Set(stored.ownedVehicles.filter(id => VEHICLES.some(car => car.id === id)))] : fresh.ownedVehicles,
-      unlockedTracks: Array.isArray(stored.unlockedTracks) ? [...new Set(stored.unlockedTracks.filter(id => TRACKS.some(track => track.id === id)))] : fresh.unlockedTracks,
+      ownedVehicles: ["trailfox", ...new Set((Array.isArray(stored.ownedVehicles) ? stored.ownedVehicles : fresh.ownedVehicles).filter(id => VEHICLES.some(car => car.id === id)))],
+      unlockedTracks: ["highland-run", ...new Set((Array.isArray(stored.unlockedTracks) ? stored.unlockedTracks : fresh.unlockedTracks).filter(id => TRACKS.some(track => track.id === id)))],
       selectedVehicle: VEHICLES.some(car => car.id === stored.selectedVehicle) ? stored.selectedVehicle : fresh.selectedVehicle,
       selectedTrack: TRACKS.some(track => track.id === stored.selectedTrack) ? stored.selectedTrack : fresh.selectedTrack,
       completedTracks: Array.isArray(stored.completedTracks) ? [...new Set(stored.completedTracks.filter(id => TRACKS.some(track => track.id === id)))] : []
@@ -400,7 +400,7 @@ function chooseVehicle(vehicleId) {
 }
 function chooseTrack(trackId) {
   const track = TRACKS.find(item => item.id === trackId);
-  if (!track || !profile.unlockedTracks.includes(trackId) || state !== "ready") return;
+  if (!track || !profile.unlockedTracks.includes(trackId) || (state !== "ready" && state !== "finished")) return;
   profile.selectedTrack = trackId;
   activeTrack = track;
   saveProfile();
