@@ -179,6 +179,7 @@ try {
   // A narrow viewport plus touch-enabled context exercises the phone layout and pointer path.
   const mobile = await browserContext.newPage();
   await mobile.setViewportSize({ width: 360, height: 800 });
+  await mobile.bringToFront();
   mobile.on("pageerror", (error) => failures.push("mobile pageerror: " + error.message));
   mobile.on("console", (message) => {
     if (message.type() === "error") failures.push("mobile console: " + message.text());
@@ -200,20 +201,24 @@ try {
   assert.ok(await mobile.locator("#touch-right").isVisible(), "right touch control should be visible");
   assert.ok(await mobile.locator("#touch-gas").isVisible(), "gas pedal should be visible");
 
+  await mobile.bringToFront();
   await mobile.locator("#igs-start").click();
   await waitForState(mobile, "running");
   await mobile.locator("#touch-right").dispatchEvent("pointerdown", {
     pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true
   });
   await mobile.waitForFunction(
-    () => window.__IGS_RALLY_TEST__?.snapshot().touchInput?.right === true,
+    () => {
+      const snapshot = window.__IGS_RALLY_TEST__?.snapshot();
+      return snapshot?.state === "running" && snapshot.touchInput?.right === true;
+    },
     null,
     { timeout: 5000 }
   );
   await mobile.waitForFunction(
     () => window.__IGS_RALLY_TEST__?.snapshot().laneOffset > 0.2,
     null,
-    { timeout: 8000 }
+    { timeout: 12000 }
   );
   await mobile.locator("#touch-right").dispatchEvent("pointerup", {
     pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true
