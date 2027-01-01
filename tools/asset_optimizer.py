@@ -93,7 +93,7 @@ def markdown_report(report: dict[str, Any]) -> str:
              f"- **Profile:** {report['profile']}",
              f"- **Files analyzed:** {report['files_analyzed']}", ""]
     for asset in report["assets"]:
-        summary = asset["summary"]
+        summary = asset.get("summary", {})
         lines += [f"## {Path(asset['file']).name}", "",
                   f"- Estimated triangles: {summary.get('triangles_estimated', 0):,}",
                   f"- Primitives / materials: {summary.get('primitives', 0)} / {summary.get('materials', 0)}",
