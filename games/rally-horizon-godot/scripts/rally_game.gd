@@ -24,6 +24,8 @@ var touch_brake := false
 var touch_left := false
 var touch_right := false
 var active_screen_touches: Dictionary = {}
+var off_track_time := 0.0
+var recovery_cooldown := 0.0
 
 func _ready() -> void:
 	_setup_input()
@@ -66,25 +68,29 @@ func _build_world() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.13, 0.28, 0.43)
-	sky_mat.sky_horizon_color = Color(0.72, 0.79, 0.78)
-	sky_mat.ground_bottom_color = Color(0.12, 0.16, 0.13)
-	sky_mat.ground_horizon_color = Color(0.45, 0.51, 0.43)
+	sky_mat.sky_top_color = Color(0.055, 0.13, 0.25)
+	sky_mat.sky_horizon_color = Color(0.88, 0.57, 0.36)
+	sky_mat.ground_bottom_color = Color(0.075, 0.09, 0.10)
+	sky_mat.ground_horizon_color = Color(0.34, 0.30, 0.25)
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.glow_enabled = false
-	env.ambient_light_energy = 0.72
+	env.glow_enabled = true
+	env.glow_intensity = 0.28
+	env.glow_strength = 0.55
+	env.ambient_light_energy = 0.82
+	env.tonemap_exposure = 1.05
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.25
+	sun.rotation_degrees = Vector3(-34, -28, 0)
+	sun.light_color = Color(1.0, 0.86, 0.70)
+	sun.light_energy = 1.45
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 95.0
+	sun.directional_shadow_max_distance = 115.0
 	sun.shadow_bias = 0.035
 	sun.shadow_normal_bias = 1.4
 	add_child(sun)
@@ -145,61 +151,88 @@ func _build_terrain() -> void:
 	add_child(terrain_body)
 
 func _terrain_height(large_noise: FastNoiseLite, detail_noise: FastNoiseLite, x: float, z: float) -> float:
-	return -4.7 + large_noise.get_noise_2d(x, z) * 1.35 + detail_noise.get_noise_2d(x, z) * 0.38
+	return -5.2 + large_noise.get_noise_2d(x, z) * 0.72 + detail_noise.get_noise_2d(x, z) * 0.20
 
 func _build_road() -> void:
-	var vertices := PackedVector3Array()
-	var indices := PackedInt32Array()
-	for i in range(SEGMENTS + 1):
-		var t := float(i) / float(SEGMENTS)
-		var center := _track_point(t)
-		var tangent := _track_tangent(t)
-		var side := Vector3(-tangent.z, 0, tangent.x).normalized()
-		vertices.append(center + side * TRACK_WIDTH * 0.5)
-		vertices.append(center - side * TRACK_WIDTH * 0.5)
-		if i < SEGMENTS:
-			var base := i * 2
-			indices.append_array(PackedInt32Array([base, base + 2, base + 1, base + 1, base + 2, base + 3]))
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var road_mesh := ArrayMesh.new()
-	road_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var road := MeshInstance3D.new()
-	road.mesh = road_mesh
-	var road_material := _surface_mat(Color(0.105, 0.12, 0.13), 0.92, 0.12, 0.0)
-	road_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	road.material_override = road_material
-	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(road)
-	var road_body := StaticBody3D.new()
-	var road_collision := CollisionShape3D.new()
-	road_collision.shape = road_mesh.create_trimesh_shape()
-	road_body.add_child(road_collision)
-	add_child(road_body)
-
-	var edge_mesh := BoxMesh.new()
-	edge_mesh.size = Vector3(0.22, 0.08, 1.0)
-	var edge_batch := MultiMesh.new()
-	edge_batch.transform_format = MultiMesh.TRANSFORM_3D
-	edge_batch.mesh = edge_mesh
-	edge_batch.instance_count = int(ceil(float(SEGMENTS) / 5.0)) * 2
+	_create_track_strip(TRACK_WIDTH + 4.2, _surface_mat(Color(0.34, 0.29, 0.20), 1.0, 0.16), "GravelShoulders")
+	_create_track_strip(TRACK_WIDTH, _surface_mat(Color(0.105, 0.105, 0.11), 0.94, 0.20), "AsphaltRoad")
+	_create_track_strip(TRACK_WIDTH - 1.0, _surface_mat(Color(0.14, 0.14, 0.145), 0.91, 0.32), "RoadCenter")
+	var marker_mesh := BoxMesh.new()
+	marker_mesh.size = Vector3(0.42, 0.16, 1.45)
+	var marker_batch := MultiMesh.new()
+	marker_batch.transform_format = MultiMesh.TRANSFORM_3D
+	marker_batch.mesh = marker_mesh
+	marker_batch.instance_count = int(ceil(float(SEGMENTS) / 4.0)) * 2
 	var marker_index := 0
 	for edge_sign: float in [-1.0, 1.0]:
-		for i in range(0, SEGMENTS, 5):
+		for i in range(0, SEGMENTS, 4):
 			var t := float(i) / float(SEGMENTS)
 			var center := _track_point(t)
 			var tangent := _track_tangent(t)
-			var side := Vector3(-tangent.z, 0, tangent.x).normalized()
-			var position: Vector3 = center + side * edge_sign * (TRACK_WIDTH * 0.5 - 0.5) + Vector3.UP * 0.08
-			var yaw := atan2(tangent.x, tangent.z)
-			edge_batch.set_instance_transform(marker_index, Transform3D(Basis(Vector3.UP, yaw), position))
+			var side := Vector3(-tangent.z, 0.0, tangent.x).normalized()
+			var position := center + side * edge_sign * (TRACK_WIDTH * 0.5 + 0.35) + Vector3.UP * 0.12
+			marker_batch.set_instance_transform(marker_index, Transform3D(Basis(Vector3.UP, atan2(tangent.x, tangent.z)), position))
 			marker_index += 1
-	var edge_instance := MultiMeshInstance3D.new()
-	edge_instance.multimesh = edge_batch
-	edge_instance.material_override = _mat(Color(0.88, 0.78, 0.55), 0.7)
-	add_child(edge_instance)
+	var marker_instance := MultiMeshInstance3D.new()
+	marker_instance.multimesh = marker_batch
+	marker_instance.material_override = _mat(Color(0.92, 0.83, 0.65), 0.78)
+	add_child(marker_instance)
+	var rail_mesh := BoxMesh.new()
+	rail_mesh.size = Vector3(0.28, 0.62, 2.2)
+	var rail_batch := MultiMesh.new()
+	rail_batch.transform_format = MultiMesh.TRANSFORM_3D
+	rail_batch.mesh = rail_mesh
+	rail_batch.instance_count = int(ceil(float(SEGMENTS) / 3.0)) * 2
+	var rail_index := 0
+	for edge_sign: float in [-1.0, 1.0]:
+		for i in range(0, SEGMENTS, 3):
+			var t := float(i) / float(SEGMENTS)
+			var center := _track_point(t)
+			var tangent := _track_tangent(t)
+			var side := Vector3(-tangent.z, 0.0, tangent.x).normalized()
+			var position := center + side * edge_sign * (TRACK_WIDTH * 0.5 + 2.05) + Vector3.UP * 0.62
+			rail_batch.set_instance_transform(rail_index, Transform3D(Basis(Vector3.UP, atan2(tangent.x, tangent.z)), position))
+			rail_index += 1
+	var rails := MultiMeshInstance3D.new()
+	rails.multimesh = rail_batch
+	rails.material_override = _mat(Color(0.48, 0.53, 0.56), 0.42, 0.62)
+	add_child(rails)
+
+func _create_track_strip(full_width: float, material: Material, strip_name: String) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(SEGMENTS):
+		var t0 := float(i) / float(SEGMENTS)
+		var t1 := float(i + 1) / float(SEGMENTS)
+		var center0 := _track_point(t0) + Vector3.UP * 0.055
+		var center1 := _track_point(t1) + Vector3.UP * 0.055
+		var tangent0 := _track_tangent(t0)
+		var tangent1 := _track_tangent(t1)
+		var side0 := Vector3(-tangent0.z, 0.0, tangent0.x).normalized()
+		var side1 := Vector3(-tangent1.z, 0.0, tangent1.x).normalized()
+		var left0 := center0 + side0 * full_width * 0.5
+		var right0 := center0 - side0 * full_width * 0.5
+		var left1 := center1 + side1 * full_width * 0.5
+		var right1 := center1 - side1 * full_width * 0.5
+		surface.set_uv(Vector2(0.0, t0 * 36.0)); surface.add_vertex(left0)
+		surface.set_uv(Vector2(0.0, t1 * 36.0)); surface.add_vertex(left1)
+		surface.set_uv(Vector2(1.0, t0 * 36.0)); surface.add_vertex(right0)
+		surface.set_uv(Vector2(1.0, t0 * 36.0)); surface.add_vertex(right0)
+		surface.set_uv(Vector2(0.0, t1 * 36.0)); surface.add_vertex(left1)
+		surface.set_uv(Vector2(1.0, t1 * 36.0)); surface.add_vertex(right1)
+	surface.generate_normals()
+	var mesh := surface.commit()
+	var road := MeshInstance3D.new()
+	road.name = strip_name
+	road.mesh = mesh
+	road.material_override = material
+	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(road)
+	var body := StaticBody3D.new()
+	var collision := CollisionShape3D.new()
+	collision.shape = mesh.create_trimesh_shape()
+	body.add_child(collision)
+	add_child(body)
 
 func _build_mountains_and_trees() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -379,11 +412,15 @@ func _find_named_node(root: Node, target_name: String) -> Node3D:
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.fov = 76.0
+	camera.name = "CinematicChaseCamera"
+	camera.fov = 70.0
 	camera.current = true
-	camera.position = car.global_position + Vector3(0, 4.8, -10.5)
+	var behind := car.global_transform * Vector3(0.0, 5.0, 12.5)
 	add_child(camera)
-	camera.look_at(car.global_position + Vector3.UP * 1.0, Vector3.UP)
+	camera.global_position = behind
+	camera.look_at(car.global_position + Vector3.UP * 1.15, Vector3.UP)
+	camera.near = 0.12
+	camera.far = 650.0
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -491,6 +528,17 @@ func _process(delta: float) -> void:
 	timer_label.text = "%02d:%02d" % [int(race_time) / 60, int(race_time) % 60]
 
 	var t := _nearest_track_progress(car.global_position)
+	var nearest_point := _track_point(t)
+	var lateral_distance := Vector2(car.global_position.x - nearest_point.x, car.global_position.z - nearest_point.z).length()
+	recovery_cooldown = maxf(0.0, recovery_cooldown - delta)
+	if lateral_distance > TRACK_WIDTH * 0.5 + 10.0 or car.global_position.y < -8.0:
+		off_track_time += delta
+	else:
+		off_track_time = 0.0
+	if off_track_time > 1.25 and recovery_cooldown <= 0.0:
+		_recover_car(t)
+		off_track_time = 0.0
+		recovery_cooldown = 1.5
 	if t < last_progress - 0.65 and race_time > 4.0:
 		lap += 1
 		lap_label.text = "LAP %d / 3" % mini(lap, 3)
@@ -504,10 +552,20 @@ func _process(delta: float) -> void:
 			car.angular_velocity = Vector3.ZERO
 	last_progress = t
 
-	var target := car.global_position + car.global_transform.basis.z * 10.5 + Vector3.UP * 4.4
-	camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-delta * 4.0))
-	camera.look_at(car.global_position + Vector3.UP * 1.0, Vector3.UP)
-	camera.fov = lerpf(72.0, 80.0, clampf(forward_speed / 42.0, 0.0, 1.0))
+	var target := car.global_transform * Vector3(0.0, 5.2, 13.2)
+	var look_target := car.global_position + Vector3.UP * 1.15
+	camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-delta * 3.2))
+	camera.look_at(look_target, Vector3.UP)
+	camera.fov = lerpf(68.0, 78.0, clampf(forward_speed / 42.0, 0.0, 1.0))
+
+func _recover_car(progress: float) -> void:
+	var point := _track_point(progress)
+	var tangent := _track_tangent(progress)
+	car.global_position = point + Vector3.UP * 1.05
+	car.global_rotation = Vector3(0.0, atan2(-tangent.x, -tangent.z), 0.0)
+	car.linear_velocity = Vector3.ZERO
+	car.angular_velocity = Vector3.ZERO
+	car.sleeping = false
 
 func _nearest_track_progress(position: Vector3) -> float:
 	var best_t := 0.0
