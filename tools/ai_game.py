@@ -189,12 +189,12 @@ def validate_game_html(source: str, project_dir: Path | None = None) -> dict[str
         "cookie access": r"document\s*\.\s*cookie",
     }
     for label, pattern in forbidden_patterns.items():
-        if re.search(pattern, source, re.IGNORECASE):
+        if re.search(pattern, runtime_source, re.IGNORECASE):
             raise GameCreatorError("Generated game contains forbidden " + label + ".")
 
     if inspector.external_scripts:
         raise GameCreatorError("External script tags are not allowed: " + ", ".join(inspector.external_scripts))
-    external_urls = re.findall(r"https?://[^\s\"'<>)]*", source, flags=re.IGNORECASE)
+    external_urls = re.findall(r"https?://[^\s\"'<>)]*", runtime_source, flags=re.IGNORECASE)
     for url in external_urls:
         if not url.startswith("https://cdn.jsdelivr.net/npm/three@0.170.0/"):
             raise GameCreatorError("Unexpected external URL in generated game: " + url[:160])
@@ -273,7 +273,7 @@ def prepare_project(project_dir: Path, brief: str, genre: str, quality: str) -> 
         "Use the on-screen touch controls on mobile. The game also provides keyboard controls on desktop; see the in-game help.", "",
         "## Evidence", "",
         "A passing browser smoke test does not prove game balance, artistic quality, or performance on a physical Android device.", "",
-        "The game uses procedural Three.js geometry. It does not include custom GLB models, PBR texture packs, professional skeletal animation, generated voice, or a native Android package.", "",
+        "Imported GLB/glTF assets, if any, are listed in assets/ASSET_MANIFEST.md. Original model generation, automatic rigging, missing animation clips, generated audio and native Android packaging are not part of this workflow.", "",
     ]
     (project_dir / "README.md").write_text("\n".join(readme), encoding="utf-8")
     return {"status": "passed", "project": str(project_dir), "validation": metadata, "qa_config": "igs.webqa.json"}
@@ -351,6 +351,9 @@ def package_project(project_dir: Path, qa_report_path: Path, output_dir: Path) -
         for item in qa_files:
             if item.is_file():
                 info = zipfile.ZipInfo("evidence/browser-qa/" + item.name, date_time=(2020, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                folder = "asset-audit" if item.parent.name == "asset-audit" else "browser-qa"
+                info = zipfile.ZipInfo("evidence/" + folder + "/" + item.name, date_time=(2020, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 bundle.writestr(info, item.read_bytes())
     report["archive"] = {"path": str(archive), "bytes": archive.stat().st_size, "sha256": _sha256(archive)}
