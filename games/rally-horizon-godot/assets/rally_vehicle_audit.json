@@ -1,0 +1,683 @@
+{
+  "tool": "ILIYA GAME STUDIO Asset Auditor",
+  "tool_version": "1.0.0",
+  "files_scanned": 1,
+  "errors": 0,
+  "warnings": 0,
+  "budgets": {
+    "max_triangles": 100000
+  },
+  "assets": [
+    {
+      "file": "artifacts/igs-3d-pipeline/rally_vehicle.glb",
+      "format": "glb",
+      "asset_version": "2.0",
+      "generator": "Khronos glTF Blender I/O v5.0.21",
+      "summary": {
+        "nodes": 82,
+        "meshes": 82,
+        "primitives": 82,
+        "vertices_estimated": 36916,
+        "triangles_estimated": 22328,
+        "accessors": 256,
+        "accessor_elements_total": 122148,
+        "materials": 8,
+        "textures": 0,
+        "images": 0,
+        "texture_slots": 0,
+        "texture_bytes_known": 0,
+        "external_resource_bytes_known": 1204112,
+        "animations": 0,
+        "animation_channels": 0,
+        "skins": 0,
+        "max_joints_per_skin": 0
+      },
+      "meshes": [
+        {
+          "index": 0,
+          "name": "Cube",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 1,
+          "name": "Cube.001",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 2,
+          "name": "Cube.002",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 3,
+          "name": "Cube.003",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 4,
+          "name": "Cube.004",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 5,
+          "name": "Cube.005",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 6,
+          "name": "Cube.006",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 7,
+          "name": "Cube.007",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 8,
+          "name": "Cube.008",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 9,
+          "name": "Cube.009",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 10,
+          "name": "Cube.010",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 11,
+          "name": "Cube.011",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 12,
+          "name": "Cube.012",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 13,
+          "name": "Cube.013",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 14,
+          "name": "Cube.014",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 15,
+          "name": "Cube.015",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 16,
+          "name": "Cube.016",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 17,
+          "name": "Cube.017",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 18,
+          "name": "Cube.018",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 19,
+          "name": "Cube.019",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 20,
+          "name": "Cylinder",
+          "primitives": 1,
+          "vertices": 526,
+          "triangles": 380
+        },
+        {
+          "index": 21,
+          "name": "Cylinder.001",
+          "primitives": 1,
+          "vertices": 526,
+          "triangles": 380
+        },
+        {
+          "index": 22,
+          "name": "Cylinder.002",
+          "primitives": 1,
+          "vertices": 526,
+          "triangles": 380
+        },
+        {
+          "index": 23,
+          "name": "Cylinder.003",
+          "primitives": 1,
+          "vertices": 526,
+          "triangles": 380
+        },
+        {
+          "index": 24,
+          "name": "Cube.020",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 25,
+          "name": "Cube.021",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 26,
+          "name": "Cube.022",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 27,
+          "name": "Cube.023",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 28,
+          "name": "Cylinder.004",
+          "primitives": 1,
+          "vertices": 910,
+          "triangles": 764
+        },
+        {
+          "index": 29,
+          "name": "Cylinder.005",
+          "primitives": 1,
+          "vertices": 784,
+          "triangles": 636
+        },
+        {
+          "index": 30,
+          "name": "Cylinder.006",
+          "primitives": 1,
+          "vertices": 628,
+          "triangles": 508
+        },
+        {
+          "index": 31,
+          "name": "Cube.024",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 32,
+          "name": "Cube.025",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 33,
+          "name": "Cube.026",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 34,
+          "name": "Cube.027",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 35,
+          "name": "Cube.028",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 36,
+          "name": "Cube.029",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 37,
+          "name": "Cylinder.007",
+          "primitives": 1,
+          "vertices": 910,
+          "triangles": 764
+        },
+        {
+          "index": 38,
+          "name": "Cylinder.008",
+          "primitives": 1,
+          "vertices": 784,
+          "triangles": 636
+        },
+        {
+          "index": 39,
+          "name": "Cylinder.009",
+          "primitives": 1,
+          "vertices": 628,
+          "triangles": 508
+        },
+        {
+          "index": 40,
+          "name": "Cube.030",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 41,
+          "name": "Cube.031",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 42,
+          "name": "Cube.032",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 43,
+          "name": "Cube.033",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 44,
+          "name": "Cube.034",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 45,
+          "name": "Cube.035",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 46,
+          "name": "Cylinder.010",
+          "primitives": 1,
+          "vertices": 910,
+          "triangles": 764
+        },
+        {
+          "index": 47,
+          "name": "Cylinder.011",
+          "primitives": 1,
+          "vertices": 784,
+          "triangles": 636
+        },
+        {
+          "index": 48,
+          "name": "Cylinder.012",
+          "primitives": 1,
+          "vertices": 628,
+          "triangles": 508
+        },
+        {
+          "index": 49,
+          "name": "Cube.036",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 50,
+          "name": "Cube.037",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 51,
+          "name": "Cube.038",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 52,
+          "name": "Cube.039",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 53,
+          "name": "Cube.040",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 54,
+          "name": "Cube.041",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 55,
+          "name": "Cylinder.013",
+          "primitives": 1,
+          "vertices": 910,
+          "triangles": 764
+        },
+        {
+          "index": 56,
+          "name": "Cylinder.014",
+          "primitives": 1,
+          "vertices": 784,
+          "triangles": 636
+        },
+        {
+          "index": 57,
+          "name": "Cylinder.015",
+          "primitives": 1,
+          "vertices": 628,
+          "triangles": 508
+        },
+        {
+          "index": 58,
+          "name": "Cube.042",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 59,
+          "name": "Cube.043",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 60,
+          "name": "Cube.044",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 61,
+          "name": "Cube.045",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 62,
+          "name": "Cube.046",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 63,
+          "name": "Cube.047",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 64,
+          "name": "Cube.048",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 65,
+          "name": "Cube.049",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 66,
+          "name": "Cube.050",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 67,
+          "name": "Cube.051",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 68,
+          "name": "Cube.052",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 69,
+          "name": "Cube.053",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 70,
+          "name": "Cube.054",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 71,
+          "name": "Cube.055",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 72,
+          "name": "Cube.056",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 73,
+          "name": "Cube.057",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 74,
+          "name": "Cube.058",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 75,
+          "name": "Cube.059",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 76,
+          "name": "Cube.060",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 77,
+          "name": "Cylinder.016",
+          "primitives": 1,
+          "vertices": 430,
+          "triangles": 380
+        },
+        {
+          "index": 78,
+          "name": "Cylinder.017",
+          "primitives": 1,
+          "vertices": 428,
+          "triangles": 380
+        },
+        {
+          "index": 79,
+          "name": "Cube.061",
+          "primitives": 1,
+          "vertices": 384,
+          "triangles": 188
+        },
+        {
+          "index": 80,
+          "name": "Cylinder.018",
+          "primitives": 1,
+          "vertices": 430,
+          "triangles": 380
+        },
+        {
+          "index": 81,
+          "name": "Cylinder.019",
+          "primitives": 1,
+          "vertices": 428,
+          "triangles": 380
+        }
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "IGS_Graphite_Trim",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        },
+        {
+          "index": 1,
+          "name": "IGS_Sunset_Orange_Paint",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        },
+        {
+          "index": 2,
+          "name": "IGS_Brushed_Aluminum",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        },
+        {
+          "index": 3,
+          "name": "IGS_Tinted_Glass",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        },
+        {
+          "index": 4,
+          "name": "IGS_Rally_Accent",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        },
+        {
+          "index": 5,
+          "name": "IGS_LED_Headlights",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        },
+        {
+          "index": 6,
+          "name": "IGS_Tire_Rubber",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        },
+        {
+          "index": 7,
+          "name": "IGS_Rear_Lamps",
+          "texture_slots": 0,
+          "alpha_mode": "OPAQUE",
+          "double_sided": true
+        }
+      ],
+      "animations": [],
+      "texture_dimensions": [],
+      "resources": [
+        {
+          "label": "buffer[0]",
+          "uri": null,
+          "status": "glb-binary-chunk",
+          "bytes": 1204112
+        }
+      ],
+      "budget_warnings": [],
+      "issues": []
+    }
+  ]
+}
