@@ -28,12 +28,19 @@ These are conversational labels, not guaranteed executable commands:
 - `/assets` — import, validate, and document project assets.
 - `/automation` — create repeatable tests, scripts, or CI checks.
 - `/qa` — test, reproduce, classify, and report defects.
+- `/browser-qa` — run configured Playwright smoke tests for browser builds.
 - `/release` — review a release candidate and its evidence.
 
 ## Developer utility
-When the environment has Python 3.10+, use `python tools/igs.py doctor <project>` to inspect available tools and `python tools/igs.py validate <project>` for static checks. Run unit tests with `python -m unittest discover -s tools -p "test_*.py" -v`.
+When Python 3.10+ is available, use `python tools/igs.py validate <project>` for static checks. Run Python tests with `python -m unittest discover -s tools -p "test_*.py" -v`.
 
-The validator does not run gameplay or prove visual quality/performance. If Python or shell access is unavailable, do not claim the checks ran; use the static review workflow and state the limitation.
+For browser builds, use Node.js 20+, Playwright, and Chromium. Copy `templates/igs.webqa.example.json` to the game project as `igs.webqa.json`, customize its selectors, and run:
+
+```bash
+node tools/web_qa.mjs --project <game-folder> --config igs.webqa.json
+```
+
+The browser runner checks smoke-level behavior and captures screenshots. It does not prove full gameplay correctness or physical Android performance. If required tools are unavailable, do not claim the tests ran.
 
 ## Required final report
 State roles used, files inspected/changed, implemented features, tests actually run and results, known limitations, and next recommended task.
