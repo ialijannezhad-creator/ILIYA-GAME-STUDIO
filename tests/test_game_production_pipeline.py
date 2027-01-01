@@ -80,8 +80,14 @@ class GameProductionPipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             report = create_production_package(sample(), Path(tmp) / "games")
             destination = Path(report["destination"])
-            self.assertEqual(report["status"], "prepared")
-            self.assertEqual(report["implementation_status"], "pending-copilot-agent")
+            self.assertEqual(report["status"], "prototype-integrated")
+            self.assertEqual(report["implementation_status"], "playable-template-integrated")
+            self.assertIn("index.html", report["integrated_example_files"])
+            self.assertIn("js/game.js", report["integrated_example_files"])
+            self.assertNotIn("game-implementation", report["pending_stages"])
+            self.assertTrue((destination / "project" / "index.html").is_file())
+            self.assertTrue((destination / "project" / "js" / "game.js").is_file())
+            self.assertTrue((destination / "project" / "css" / "style.css").is_file())
             self.assertTrue((destination / "project" / "igs.webqa.json").is_file())
             self.assertTrue((destination / "project" / "package.json").is_file())
             self.assertTrue((destination / "project" / "assets" / "asset-manifest.json").is_file())
@@ -134,9 +140,11 @@ class GameProductionPipelineTests(unittest.TestCase):
                 create_production_package(sample(), workspace)
             self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep")
 
-    def test_report_does_not_claim_gameplay_or_qa_is_complete(self):
+    def test_generic_scaffold_does_not_claim_gameplay_or_qa_is_complete(self):
         with tempfile.TemporaryDirectory() as tmp:
-            report = create_production_package(sample(), Path(tmp))
+            report = create_production_package(sample(title="Generic Prototype"), Path(tmp))
+            self.assertEqual(report["status"], "prepared")
+            self.assertEqual(report["implementation_status"], "pending-copilot-agent")
             self.assertIn("game-implementation", report["pending_stages"])
             package_readme = (Path(report["destination"]) / "README.md").read_text(encoding="utf-8")
             self.assertIn("not yet a completed or playable game", package_readme)
