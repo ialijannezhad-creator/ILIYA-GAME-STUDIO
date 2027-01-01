@@ -1,5 +1,7 @@
 # ILIYA GAME STUDIO
 
+**Framework version: 1.4.0**
+
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
 **Supported engines:** Three.js (browser), Godot, and Unity.  
@@ -50,7 +52,9 @@ This is a browser smoke test, not proof of correct gameplay, visual quality, or 
 
 ## GitHub Actions
 
-This repository runs Python and Node.js utility tests on pushes and pull requests. Game repositories can call the reusable validation workflow:
+This repository runs Python and Node.js utility tests on pushes and pull requests. CI also launches a small HTML test fixture in Chromium to verify the browser runner end-to-end and uploads its screenshots/reports as an artifact.
+
+Game repositories can call the reusable validation workflow:
 
 ```yaml
 name: IGS Validation
@@ -73,7 +77,7 @@ The reusable workflow always runs static validation. It also runs browser QA whe
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — local CLI, browser QA runner, documentation, and unit tests.
+- `tools/` — local CLI, browser QA runner, fixture, documentation, and unit tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
@@ -84,7 +88,7 @@ Choose one engine per game: **Three.js** for browser/WebGL games, **Godot** for 
 
 - Inspect before editing and preserve working features.
 - Prefer complete, playable systems over decorative mockups.
-- Separate static checks, unit tests, runtime tests, visual inspection, and device performance measurements.
+- Separate static checks, unit tests, browser smoke tests, feature tests, visual inspection, and device performance measurements.
 - Never claim a build, test, benchmark, or visual inspection happened unless it did.
 - Optimize for actual target hardware.
 - Use original or properly licensed assets and audio.
