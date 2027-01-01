@@ -244,7 +244,6 @@ async function loadAsset(rootPath, files, fileBytes) {
   const generation = ++loadGeneration;
   status("Loading model and referenced resources…");
   setProgress(0);
-  $("loadModel").disabled = true;
   safeDisposeCurrent();
   uploadedFiles = new Map(files.map((file) => [normalizeAssetPath(file.webkitRelativePath || file.name), file]));
   const manager = new THREE.LoadingManager();
@@ -282,10 +281,9 @@ async function loadAsset(rootPath, files, fileBytes) {
     renderStats(collectStats(currentRoot, gltf, fileBytes));
     if ($("showSkeleton").checked) setSkeleton(true);
     setProgress(null);
-    $("loadModel").disabled = false;
     const warningText = unresolved.length ? " Missing local resources: " + [...new Set(unresolved)].join(", ") : "";
     status("Loaded " + rootPath + "." + warningText, unresolved.length ? "warning" : "success");
-    $(".empty-state").hidden = true;
+    document.querySelector(".empty-state").hidden = true;
   } catch (error) {
     if (generation !== loadGeneration) return;
     setProgress(null);
