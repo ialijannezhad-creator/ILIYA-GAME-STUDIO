@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.25.0"
+  version: "1.26.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
