@@ -73,6 +73,21 @@ test("animated, transparent and child-bearing meshes are skipped", () => {
   assert.equal(result.skipped["has-children"], 1);
 });
 
+test("custom shadow materials and render hooks are excluded", () => {
+  const root = new THREE.Group();
+  const geometry = new THREE.BoxGeometry();
+  const material = new THREE.MeshStandardMaterial();
+  const a = makeMesh("custom-depth",geometry,material,[0,0,0]);
+  const b = makeMesh("custom-hook",geometry,material,[1,0,0]);
+  a.customDepthMaterial = new THREE.MeshDepthMaterial();
+  b.onBeforeRender = () => {};
+  root.add(a,b);
+  const result = createStaticInstanceBatches(root);
+  assert.equal(result.batchCount,0);
+  assert.equal(result.skipped["custom-shadow-material"],1);
+  assert.equal(result.skipped["custom-render-hook"],1);
+});
+
 test("different parents or materials do not share a batch", () => {
   const root = new THREE.Group();
   const geometry = new THREE.BoxGeometry();
