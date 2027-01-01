@@ -178,7 +178,7 @@ Copy templates/igs.unity.example.json into the game project as igs.unity.json. S
 
 ### AI-assisted World Builder (GitHub Copilot)
 
-The manually triggered .github/workflows/igs-ai-world-builder.yml workflow uses GitHub Copilot CLI to translate a natural-language environment brief into a validated IGS world configuration, then generates and runtime-tests the Three.js scene. Configure the COPILOT_GITHUB_TOKEN Actions secret as described in tools/AI_WORLD_BUILDER.md. Copilot Free uses limited monthly usage and automatic model selection. The AI proposes parameters; deterministic IGS code creates geometry. See [tools/AI_WORLD_BUILDER.md](tools/AI_WORLD_BUILDER.md).
+The manually triggered .github/workflows/igs-ai-world-builder.yml workflow uses GitHub Copilot CLI to translate a natural-language environment brief into a validated IGS world configuration, then generates and runtime-tests the Three.js scene. It authenticates with the built-in GitHub Actions GITHUB_TOKEN and needs no personal token or repository secret. The workflow grants contents: read and copilot-requests: write. Copilot usage is billed to the repository owner's Copilot entitlement and is subject to the plan's allowance; model selection is automatic. The AI proposes parameters; deterministic IGS code creates geometry. See [tools/AI_WORLD_BUILDER.md](tools/AI_WORLD_BUILDER.md).
 
 ### Procedural World Builder (Three.js)
 
