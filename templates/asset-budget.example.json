@@ -1,0 +1,10 @@
+{
+  "description": "Illustrative per-asset budgets. Tune these to the target game, camera, materials, and device.",
+  "maxTriangles": 25000,
+  "maxTextureMB": 16,
+  "maxJoints": 64,
+  "notes": [
+    "These are project policy values, not universal mobile performance guarantees.",
+    "External image bytes are counted when the referenced file exists; embedded buffer-view image sizes may be unknown."
+  ]
+}
