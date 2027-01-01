@@ -26,10 +26,14 @@ These are conversational labels, not guaranteed executable commands:
 - `/physics` — implement and validate gameplay physics.
 - `/optimize` — profile bottlenecks and improve performance.
 - `/assets` — import, validate, and document project assets.
+- `/automation` — create repeatable tests, scripts, or CI checks.
 - `/qa` — test, reproduce, classify, and report defects.
 - `/release` — review a release candidate and its evidence.
 
-For detailed task prompts, use the matching file in `prompts/`. For quality requirements, use `standards/`.
+## Developer utility
+When the environment has Python 3.10+, use `python tools/igs.py doctor <project>` to inspect available tools and `python tools/igs.py validate <project>` for static checks. Run unit tests with `python -m unittest discover -s tools -p "test_*.py" -v`.
+
+The validator does not run gameplay or prove visual quality/performance. If Python or shell access is unavailable, do not claim the checks ran; use the static review workflow and state the limitation.
 
 ## Required final report
 State roles used, files inspected/changed, implemented features, tests actually run and results, known limitations, and next recommended task.
