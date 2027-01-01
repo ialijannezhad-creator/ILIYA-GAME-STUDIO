@@ -8,6 +8,22 @@ import re
 import sys
 from pathlib import Path
 
+REQUIRED_MCP_TOOLS = {
+    "igs-producer-director": {
+        "igs_toolchain_status", "igs_project_audit", "igs_asset_audit",
+        "igs_generate_demo_vehicle", "igs_web_qa", "igs_godot_validate",
+        "igs_unity_validate", "igs_unreal_automation_test",
+    },
+    "igs-3d-art-pipeline": {"igs_toolchain_status", "igs_asset_audit", "igs_generate_demo_vehicle"},
+    "igs-technical-director": {"igs_toolchain_status", "igs_project_audit"},
+    "igs-rendering-specialist": {"igs_toolchain_status", "igs_asset_audit", "igs_web_qa"},
+    "igs-qa-performance-engineer": {
+        "igs_toolchain_status", "igs_project_audit", "igs_asset_audit",
+        "igs_web_qa", "igs_godot_validate", "igs_unity_validate",
+        "igs_unreal_automation_test",
+    },
+}
+
 EXPECTED_AGENTS = {
     "igs-producer-director",
     "igs-game-designer",
@@ -81,6 +97,24 @@ def validate_repo(root: Path) -> list[str]:
                 errors.append(f"{path}: producer-director must have agent delegation")
             if agent_id != "igs-producer-director" and "agent" in tools:
                 errors.append(f"{path}: only producer-director may delegate")
+            if agent_id in REQUIRED_MCP_TOOLS:
+                required_names = {
+                    f"igs-production-toolchain/{name}"
+                    for name in REQUIRED_MCP_TOOLS[agent_id]
+                }
+                missing_tools = required_names - tools
+                if missing_tools:
+                    errors.append(f"{path}: missing MCP tools {sorted(missing_tools)}")
+                source = path.read_text(encoding="utf-8").split("---", 2)[1]
+                for required_text in (
+                    "mcp-servers:",
+                    "igs-production-toolchain:",
+                    "type: local",
+                    "command: python3",
+                    'args: ["tools/igs_mcp_server.py"]',
+                ):
+                    if required_text not in source:
+                        errors.append(f"{path}: missing MCP configuration item {required_text!r}")
         except (OSError, ValueError) as exc:
             errors.append(str(exc))
     instructions = root / ".github" / "copilot-instructions.md"
@@ -89,6 +123,15 @@ def validate_repo(root: Path) -> list[str]:
     guide = root / "tools" / "COPILOT_TEAM.md"
     if not guide.is_file():
         errors.append("missing tools/COPILOT_TEAM.md")
+    for required_file in (
+        root / "tools" / "igs_mcp_server.py",
+        root / "tools" / "IGS_MCP_TOOLCHAIN.md",
+        root / "tools" / "blender" / "generate_rally_vehicle.py",
+        root / "tests" / "test_igs_mcp_server.py",
+        root / ".github" / "workflows" / "igs-3d-asset-pipeline.yml",
+    ):
+        if not required_file.is_file():
+            errors.append(f"missing production toolchain file: {required_file.relative_to(root)}")
     return errors
 
 
