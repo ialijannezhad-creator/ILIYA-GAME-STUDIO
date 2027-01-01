@@ -75,7 +75,15 @@ def main() -> int:
         return 0
     output_dir.mkdir(parents=True, exist_ok=True)
     completed = subprocess.run(command, check=False)
-    return completed.returncode
+    if completed.returncode:
+        return completed.returncode
+    expected = [output_dir / output_name(source, ratio) for ratio in args.ratios]
+    expected.append(output_dir / f"{source.stem}_lod_report.json")
+    missing = [str(path) for path in expected if not path.is_file() or path.stat().st_size == 0]
+    if missing:
+        print("Blender exited without producing all expected outputs: " + ", ".join(missing), file=sys.stderr)
+        return 4
+    return 0
 
 
 if __name__ == "__main__":
