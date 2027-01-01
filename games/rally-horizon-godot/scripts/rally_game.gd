@@ -129,8 +129,8 @@ func _build_road() -> void:
 			marker.mesh = edge_mesh
 			marker.material_override = edge.material_override
 			marker.position = center + side * edge_sign * (TRACK_WIDTH * 0.5 - 0.5) + Vector3.UP * 0.08
-			marker.look_at(marker.position + tangent, Vector3.UP)
 			add_child(marker)
+			marker.look_at(marker.position + tangent, Vector3.UP)
 		edge.queue_free()
 
 func _build_mountains_and_trees() -> void:
