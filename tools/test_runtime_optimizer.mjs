@@ -93,8 +93,30 @@ test("max batch size splits large groups predictably", () => {
   const material = new THREE.MeshStandardMaterial();
   for (let i=0; i<5; i++) root.add(makeMesh("m"+i,geometry,material,[i,0,0]));
   const result = createStaticInstanceBatches(root,{maxInstancesPerBatch:2});
-  assert.deepEqual(result.batches.map(batch=>batch.instances),[2,3]);
-  assert.equal(result.drawCallsSaved,3);
+  assert.deepEqual(result.batches.map(batch=>batch.instances),[2,2]);
+  assert.equal(result.drawCallsSaved,2);
+  assert.equal(root.children.filter(child=>child.isMesh).length,1);
+});
+
+test("explicit assumeStatic can batch unmarked objects", () => {
+  const root = new THREE.Group();
+  const geometry = new THREE.BoxGeometry();
+  const material = new THREE.MeshStandardMaterial();
+  root.add(new THREE.Mesh(geometry,material),new THREE.Mesh(geometry,material));
+  const result = createStaticInstanceBatches(root,{assumeStatic:true});
+  assert.equal(result.batchCount,1);
+  assert.equal(result.meshesBatched,2);
+});
+
+test("morph targets are excluded from static instancing", () => {
+  const root = new THREE.Group();
+  const geometry = new THREE.BoxGeometry();
+  geometry.morphAttributes.position = [new THREE.Float32BufferAttribute(new Array(geometry.attributes.position.count*3).fill(0),3)];
+  const material = new THREE.MeshStandardMaterial();
+  root.add(makeMesh("morph",geometry,material,[0,0,0]),makeMesh("morph2",geometry,material,[2,0,0]));
+  const result = createStaticInstanceBatches(root);
+  assert.equal(result.batchCount,0);
+  assert.equal(result.skipped["morph-targets"],2);
 });
 
 test("LOD selection uses thresholds and hysteresis", () => {
