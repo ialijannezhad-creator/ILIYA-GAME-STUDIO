@@ -48,7 +48,13 @@ jobs:
           node-version: "20"
 
       - name: Check JavaScript syntax
-        run: node --check tools/web_qa.mjs
+        run: |
+          node --check tools/web_qa.mjs
+          node --check tools/asset_preview/viewer.mjs
+          node --check tools/asset_preview/path_utils.mjs
+
+      - name: Test asset preview path utilities
+        run: node --test tools/asset_preview/path_utils.test.mjs
 
       - name: Run browser QA utility tests
         run: node --test tools/web_qa.test.mjs
