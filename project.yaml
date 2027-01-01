@@ -1,10 +1,10 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.29.0"
+  version: "1.30.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
-  supported_engines: ["web-threejs", "godot", "unity"]
+  supported_engines: ["web-threejs", "godot", "unity", "unreal"]
   target_priority: ["android-mobile", "desktop"]
 quality:
   mobile_first: true
@@ -47,4 +47,9 @@ workflows:
   - game-director
   - chat-to-studio-bridge
   - chatgpt-studio-orchestration
+  - specialist-agent-registry
+  - skill-workflow-catalog
+  - task-management
+  - multi-engine-qa
+  - unreal-native-audit
   - release
