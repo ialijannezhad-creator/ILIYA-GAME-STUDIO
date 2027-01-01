@@ -143,7 +143,7 @@ def build_prompt(brief: str, genre: str, quality: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def validate_game_html(source: str) -> dict[str, Any]:
+def validate_game_html(source: str, project_dir: Path | None = None) -> dict[str, Any]:
     encoded = source.encode("utf-8")
     if len(encoded) > MAX_HTML_BYTES:
         raise GameCreatorError(f"Generated index.html exceeds {MAX_HTML_BYTES} bytes.")
@@ -163,6 +163,15 @@ def validate_game_html(source: str) -> dict[str, Any]:
     if not title:
         raise GameCreatorError("Generated HTML needs a non-empty document title.")
 
+    module_files = []
+    if project_dir is not None and (project_dir / "js").is_dir():
+        module_files = sorted(
+            item for item in (project_dir / "js").rglob("*")
+            if item.is_file() and item.suffix.lower() in {".js", ".mjs"}
+        )
+    module_source = "\n".join(item.read_text(encoding="utf-8") for item in module_files)
+    runtime_source = source + "\n" + module_source
+
     required_patterns = {
         "pinned Three.js import": r"https://cdn\.jsdelivr\.net/npm/three@0\.170\.0/build/three\.module\.js",
         "Three.js WebGL renderer": r"THREE\.WebGLRenderer",
@@ -171,7 +180,7 @@ def validate_game_html(source: str) -> dict[str, Any]:
         "continuous game loop": r"(?:requestAnimationFrame|setAnimationLoop)\s*\(",
     }
     for label, pattern in required_patterns.items():
-        if not re.search(pattern, source, re.IGNORECASE):
+        if not re.search(pattern, runtime_source, re.IGNORECASE):
             raise GameCreatorError("Generated game is missing " + label + ".")
 
     forbidden_patterns = {
@@ -198,6 +207,7 @@ def validate_game_html(source: str) -> dict[str, Any]:
         "has_webgl_renderer": True,
         "has_3d_meshes": True,
         "has_game_loop": True,
+        "local_module_count": len(module_files),
     }
 
 
@@ -215,7 +225,7 @@ def prepare_project(project_dir: Path, brief: str, genre: str, quality: str) -> 
         source = index_file.read_text(encoding="utf-8")
     except FileNotFoundError as exc:
         raise GameCreatorError("Copilot did not create the expected project/index.html file.") from exc
-    metadata = validate_game_html(source)
+    metadata = validate_game_html(source, project_dir)
     qa_config = {
         "entry": "index.html",
         "expectedTitleContains": metadata["title"],
@@ -289,11 +299,12 @@ def package_project(project_dir: Path, qa_report_path: Path, output_dir: Path) -
     if not isinstance(findings, list):
         raise GameCreatorError("Browser QA findings must be an array.")
     errors = [item for item in findings if isinstance(item, dict) and item.get("level") == "error"]
-    project_files = [project_dir / name for name in ("index.html", "README.md", "igs.webqa.json", "game-spec.json")]
-    for item in project_files:
+    required_project_files = [project_dir / name for name in ("index.html", "README.md", "igs.webqa.json", "game-spec.json")]
+    for item in required_project_files:
         if not item.is_file():
             raise GameCreatorError("Required project file is missing: " + str(item))
-    validation = validate_game_html((project_dir / "index.html").read_text(encoding="utf-8"))
+    project_files = sorted(item for item in project_dir.rglob("*") if item.is_file())
+    validation = validate_game_html((project_dir / "index.html").read_text(encoding="utf-8"), project_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {
         "status": "failed" if errors else "passed",
@@ -304,10 +315,10 @@ def package_project(project_dir: Path, qa_report_path: Path, output_dir: Path) -
         "project_title": validation["title"],
         "qa": {"status": "failed" if errors else "passed", "error_count": len(errors), "finding_count": len(findings)},
         "validation": validation,
-        "files": [{"path": item.name, "bytes": item.stat().st_size, "sha256": _sha256(item)} for item in project_files],
+        "files": [{"path": item.relative_to(project_dir).as_posix(), "bytes": item.stat().st_size, "sha256": _sha256(item)} for item in project_files],
         "limitations": [
-            "Generated models are procedural Three.js geometry, not AI-authored GLB assets.",
-            "No professional skeletal character rigging, custom PBR texture generation, voice, or native mobile package is included.",
+            "Original GLB generation, automatic rigging, missing animation-clip synthesis, and custom PBR texture authoring are not provided by this workflow.",
+            "Approved imported assets are included as local project files and receive structural auditing; visual correctness still requires manual review.",
             "Playwright CI does not reproduce a specific phone GPU, thermal profile, or touch latency.",
             "Review the generated game and test it on the intended physical device before release.",
         ],
@@ -327,9 +338,11 @@ def package_project(project_dir: Path, qa_report_path: Path, output_dir: Path) -
     }
     qa_files = [qa_report_path, qa_report_path.with_name("report.md")]
     qa_files.extend(sorted(qa_report_path.parent.glob("*.png")))
+    qa_files.extend(item for item in (output_dir / "asset-audit" / "report.json", output_dir / "asset-audit" / "report.md") if item.is_file())
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
         for item in project_files:
-            info = zipfile.ZipInfo("project/" + item.name, date_time=(2020, 1, 1, 0, 0, 0))
+            relative_name = item.relative_to(project_dir).as_posix()
+            info = zipfile.ZipInfo("project/" + relative_name, date_time=(2020, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             bundle.writestr(info, item.read_bytes())
         info = zipfile.ZipInfo("manifest.json", date_time=(2020, 1, 1, 0, 0, 0))
