@@ -27,6 +27,11 @@ jobs:
       - name: Run Python unit tests
         run: python -m unittest discover -s tools -p "test_*.py" -v
 
+      - name: Run GLB/glTF asset-audit fixture
+        run: |
+          python tools/asset_audit.py --input tools/fixtures/asset-smoke --output artifacts/igs-asset-audit/report.json --markdown artifacts/igs-asset-audit/report.md --max-triangles 10
+          python -c "import json; r=json.load(open('artifacts/igs-asset-audit/report.json', encoding='utf-8')); assert r['files_scanned'] == 1 and r['errors'] == 0, r"
+
       - name: Validate repository structure
         run: python tools/igs.py validate .
 
