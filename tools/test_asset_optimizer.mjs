@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   PROFILES, parseArgs, resolveOptimizeSettings, buildOptimizeArgs,
-  validateInputOutput, parseAssetFeatures, buildLodArgs
+  validateInputOutput, parseAssetFeatures, buildLodArgs, validateLodFeatures
 } from "./asset_optimizer.mjs";
 
 test("mobile profile keeps scene structure and uses mobile texture budget", () => {
@@ -43,6 +43,14 @@ test("optimizer refuses in-place source overwrite", () => {
 test("optimizer only accepts glb and gltf output extensions", () => {
   assert.throws(() => validateInputOutput("assets/hero.obj","build/hero.glb"), /Input/);
   assert.throws(() => validateInputOutput("assets/hero.glb","build/hero.obj"), /Output/);
+  assert.throws(() => validateInputOutput("assets/hero.gltf","build/hero.gltf"), /single-file GLB/);
+});
+
+test("LOD blocks animated, skinned, and morph-target assets without explicit override", () => {
+  assert.throws(() => validateLodFeatures({animations:1,skins:0,morphTargets:0}), /blocked by default/);
+  assert.throws(() => validateLodFeatures({animations:0,skins:1,morphTargets:0}), /blocked by default/);
+  assert.throws(() => validateLodFeatures({animations:0,skins:0,morphTargets:2}), /blocked by default/);
+  assert.equal(validateLodFeatures({animations:1,skins:0,morphTargets:0}, true), true);
 });
 
 test("LOD command uses explicit ratio and error threshold", () => {
