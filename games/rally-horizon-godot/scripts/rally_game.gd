@@ -183,13 +183,13 @@ func _build_road() -> void:
 	edge_batch.mesh = edge_mesh
 	edge_batch.instance_count = int(ceil(float(SEGMENTS) / 5.0)) * 2
 	var marker_index := 0
-	for edge_sign in [-1.0, 1.0]:
+	for edge_sign: float in [-1.0, 1.0]:
 		for i in range(0, SEGMENTS, 5):
 			var t := float(i) / float(SEGMENTS)
 			var center := _track_point(t)
 			var tangent := _track_tangent(t)
 			var side := Vector3(-tangent.z, 0, tangent.x).normalized()
-			var position := center + side * edge_sign * (TRACK_WIDTH * 0.5 - 0.5) + Vector3.UP * 0.08
+			var position: Vector3 = center + side * edge_sign * (TRACK_WIDTH * 0.5 - 0.5) + Vector3.UP * 0.08
 			var yaw := atan2(tangent.x, tangent.z)
 			edge_batch.set_instance_transform(marker_index, Transform3D(Basis(Vector3.UP, yaw), position))
 			marker_index += 1
