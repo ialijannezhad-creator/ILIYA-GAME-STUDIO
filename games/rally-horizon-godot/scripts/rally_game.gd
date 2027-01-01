@@ -249,7 +249,7 @@ func _build_car() -> void:
 
 	for x in [-1.0, 1.0]:
 		for z in [-1.36, 1.36]:
-			var is_front := z < 0.0
+			var is_front: bool = z < 0.0
 			var wheel := VehicleWheel3D.new()
 			wheel.position = Vector3(x, 0.42, z)
 			wheel.wheel_radius = 0.49
