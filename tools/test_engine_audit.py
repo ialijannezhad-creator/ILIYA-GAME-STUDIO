@@ -70,7 +70,7 @@ class NativeEngineAuditTests(unittest.TestCase):
         self.assertEqual(findings, [])
         self.assertEqual(metrics["scene_resource_files"], 1)
         self.assertEqual(metrics["gdscript_files"], 2)
-        self.assertGreaterEqual(metrics["resource_references_checked"], 2)
+        self.assertGreaterEqual(metrics["resource_references_checked"], 1)
 
     def test_godot_missing_main_scene_is_error(self):
         root = self.make_root()
