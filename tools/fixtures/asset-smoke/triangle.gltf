@@ -1,0 +1,44 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ILIYA GAME STUDIO CI fixture"
+  },
+  "accessors": [
+    {
+      "componentType": 5126,
+      "count": 3,
+      "type": "VEC3"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "CI Triangle",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0
+          },
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "materials": [],
+  "textures": [],
+  "images": [],
+  "animations": [],
+  "skins": []
+}
