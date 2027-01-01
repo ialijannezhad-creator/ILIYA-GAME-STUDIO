@@ -30,6 +30,7 @@ workflows:
   - asset-preview
   - asset-optimization
   - asset-production-intake
+  - asset-library-browser
   - runtime-optimization
   - graphics-profiling
   - adaptive-quality
