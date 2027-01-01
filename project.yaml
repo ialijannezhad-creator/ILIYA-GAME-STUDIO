@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.37.0"
+  version: "1.38.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -22,6 +22,8 @@ workflows:
   - blender-procedural-asset-pipeline
   - multi-engine-game-production-pipeline
   - playable-rally-horizon-vertical-slice
+  - rally-championship-progression
+  - persistent-vehicle-garage
   - bounded-tool-execution
   - specialist-agent-routing
   - task-management
