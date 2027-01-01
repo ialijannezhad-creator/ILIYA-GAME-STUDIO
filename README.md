@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.36.0**
+**Framework version: 1.37.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -109,3 +109,25 @@ The new [Game Production Pipeline](tools/game_production_pipeline.py) turns a st
 - CI tests the pipeline and uploads a sample production package through [IGS Game Production Pipeline](.github/workflows/igs-game-production-pipeline.yml).
 
 **Important:** the pipeline prepares the project and routes work; it does not automatically call an LLM or claim to have built the finished playable game. The Producer Director and specialists must implement the actual gameplay and complete the evidence-backed QA checklist.
+
+
+## Playable Rally Horizon Vertical Slice (1.37.0)
+
+The sample Rally Horizon brief now generates a real Three.js playable prototype instead of an empty browser scaffold.
+
+- Third-person arcade driving on a winding highland road.
+- Procedural vehicle, road, trees, rocks and collectible route tokens.
+- Keyboard and touch steering, acceleration/braking, collision slowdown, checkpoints, stage finish, pause/resume and restart.
+- The production pipeline copies the curated sample into `games/rally-horizon/project/` while preserving the generic scaffold behavior for other briefs and engines.
+- Playwright integration tests exercise desktop gameplay and the mobile touch-control path.
+- The [Rally Horizon CI workflow](.github/workflows/igs-rally-horizon-playable.yml) builds the production package, runs browser tests and uploads the game with QA evidence.
+
+Run locally:
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace games
+node tests/rally_horizon_browser.mjs games/rally-horizon/project
+```
+
+**Evidence boundary:** this is a playable vertical slice, not a finished commercial game. CI browser tests do not replace visual review or performance testing on a physical Android phone.
