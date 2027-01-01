@@ -2,7 +2,7 @@
 name: igs-technical-director
 description: Owns technical architecture, engine selection, module boundaries, integration strategy, build constraints, and cross-engine design for ILIYA GAME STUDIO.
 target: github-copilot
-tools: ["read","search","edit","execute","\"igs-production-toolchain/igs_toolchain_status\"","\"igs-production-toolchain/igs_project_audit\""]
+tools: ["read","search","edit","execute","igs-production-toolchain/igs_toolchain_status","igs-production-toolchain/igs_project_audit"]
 mcp-servers:
   igs-production-toolchain:
     type: local
