@@ -61,7 +61,8 @@ class UnityCITests(unittest.TestCase):
         self.assertEqual(report["summary"]["passed_stages"], 3)
         self.assertIn("-accept-apiupdate", calls[0])
         self.assertIn("-runTests", calls[1])
-        self.assertEqual(report["stages"][-1]["test_summary"]["total"], 1)
+        editmode = next(stage for stage in report["stages"] if stage["name"] == "editmode-tests")
+        self.assertEqual(editmode["test_summary"]["total"], 1)
 
     def test_test_runner_nonzero_exit_fails_pipeline(self):
         calls, fake = self.fake_editor(fail_on="tests")
