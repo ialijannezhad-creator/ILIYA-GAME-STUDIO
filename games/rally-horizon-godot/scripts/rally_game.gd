@@ -82,8 +82,7 @@ func _build_world() -> void:
 	var ground_mesh := PlaneMesh.new()
 	ground_mesh.size = Vector2(520, 520)
 	ground.mesh = ground_mesh
-	ground.rotation_degrees.x = -90
-	ground.position.y = -2.2
+		ground.position.y = -2.2
 	ground.material_override = _mat(Color(0.20, 0.30, 0.20), 1.0)
 	add_child(ground)
 
@@ -143,7 +142,7 @@ func _build_mountains_and_trees() -> void:
 			var radius := 175.0 + ring * 45.0 + rng.randf_range(-12.0, 12.0)
 			var height := rng.randf_range(28.0, 55.0)
 			var mountain := MeshInstance3D.new()
-			var cone := CylinderMesh.new()
+			var cone := ConeMesh.new()
 			cone.top_radius = 0.0
 			cone.bottom_radius = rng.randf_range(15.0, 24.0)
 			cone.height = height
@@ -225,7 +224,7 @@ func _build_car() -> void:
 			wheel.damping_compression = 0.8
 			wheel.damping_relaxation = 0.9
 			wheel.use_as_traction = z < 0.0
-			wheel.use_as_steering = z > 0.0
+			wheel.use_as_steering = z < 0.0
 			var wheel_mesh := MeshInstance3D.new()
 			var cylinder := CylinderMesh.new()
 			cylinder.top_radius = 0.43
