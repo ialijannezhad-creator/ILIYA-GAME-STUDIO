@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.22.0**
+**Framework version: 1.23.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -294,3 +294,14 @@ Choose one engine per game: **Three.js** for browser/WebGL games, **Godot** for 
 
 ## License
 MIT. See [LICENSE](LICENSE).
+
+
+### Chat-to-Studio Bridge (v1.23.0)
+Turn a game idea into a validated intake, engine-specific workflow route, specialist task graph, acceptance criteria and approval gates:
+
+```bash
+node tools/studio_bridge.mjs --project /path/to/game --goal "Build a mobile 3D racing game" --engine web-threejs --platform android-mobile --feature "touch controls" --feature "garage"
+node --test tools/test_studio_bridge.mjs
+```
+
+The bridge is an assistant-operated planning protocol, not a live ChatGPT socket or autonomous LLM. It does not edit game source, execute project code or dispatch workflows. See [the bridge guide](tools/STUDIO_BRIDGE.md).

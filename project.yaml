@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.22.0"
+  version: "1.23.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -43,4 +43,5 @@ workflows:
   - advanced-rendering
   - scenario-qa
   - game-director
+  - chat-to-studio-bridge
   - release

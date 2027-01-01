@@ -131,6 +131,9 @@ jobs:
         run: |
           node --check tools/game_director.mjs
           node --test tools/test_game_director.mjs
+          node --check tools/studio_bridge.mjs
+          node --test tools/test_studio_bridge.mjs
+          node tools/studio_bridge.mjs --project tools/fixtures/studio-bridge/threejs --goal "Build a mobile 3D racing vertical slice" --engine web-threejs --platform android-mobile --feature "touch controls" --output artifacts/igs-studio-bridge
           node tools/game_director.mjs --project tools/fixtures/game-director/threejs --goal "Validate mobile game readiness" --output artifacts/igs-game-director
           node --check tools/qa_scenarios.mjs
           node --test tools/test_qa_scenarios.mjs
@@ -191,6 +194,14 @@ jobs:
       - name: Analyze browser QA screenshots
         if: success()
         run: python tools/visual_analyzer.py --input tools/fixtures/web-smoke/artifacts/igs-web-qa --output tools/fixtures/web-smoke/artifacts/igs-web-qa/visual-report.json --allow-warnings
+
+      - name: Upload Chat-to-Studio Bridge evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-studio-bridge-evidence
+          path: artifacts/igs-studio-bridge/
+          if-no-files-found: ignore
 
       - name: Upload Game Director evidence
         if: always()

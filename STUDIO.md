@@ -32,3 +32,7 @@ A feature is done only when its intended behavior is implemented, integrated, te
 
 ## Quality gates
 Gameplay must be responsive; visuals coherent; audio purposeful; performance measured on target hardware where possible; QA defects reproducible and classified. A release must pass `templates/release-checklist.md`, with unexecuted checks marked Not verified. Release bundles must include only declared outputs and real evidence; target-platform install/launch checks remain separate.
+
+
+## Chat-to-Studio Bridge (v1.23.0)
+Use `tools/studio_bridge.mjs` to validate a game brief and produce an engine-specific workflow route, specialist task graph, acceptance criteria and approval gates. The CLI is deterministic and does not call an LLM or connect this repository to the current ChatGPT session. An assistant can operate GitHub separately using the plan; actual builds require configured engine runners. See `tools/STUDIO_BRIDGE.md`, `agents/studio-orchestrator.md`, `workflows/chat-to-studio-bridge.md` and `prompts/CHAT_TO_STUDIO_BRIDGE.md`.
