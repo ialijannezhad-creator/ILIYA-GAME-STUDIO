@@ -392,6 +392,7 @@ $("exportReport").addEventListener("click", () => {
 });
 $("saveScreenshot").addEventListener("click", () => {
   if (!currentRoot) return status("Load a model before saving a screenshot.", "warning");
+  renderer.render(scene, camera);
   renderer.domElement.toBlob((blob) => {
     if (!blob) return status("Screenshot capture failed.", "error");
     const url = URL.createObjectURL(blob);
