@@ -12,6 +12,9 @@ var car: VehicleBody3D
 var camera: Camera3D
 var imported_vehicle: Node3D
 var physics_wheels: Array[VehicleWheel3D] = []
+var wheel_visual_pivots: Array[Node3D] = []
+var smoothed_throttle := 0.0
+var smoothed_steering := 0.0
 var speed_label: Label
 var lap_label: Label
 var timer_label: Label
@@ -57,7 +60,7 @@ func _add_key(action: String, keycode: Key) -> void:
 func _track_point(t: float) -> Vector3:
 	var a := t * TAU
 	var r := TRACK_RADIUS + sin(a * 3.0) * 9.0
-	return Vector3(cos(a) * r, sin(a * 2.0) * 2.0, sin(a) * r * 0.78)
+	return Vector3(cos(a) * r, 0.45 + sin(a * 2.0) * 0.42, sin(a) * r * 0.78)
 
 func _track_tangent(t: float) -> Vector3:
 	return (_track_point(t + 0.001) - _track_point(t - 0.001)).normalized()
@@ -151,13 +154,14 @@ func _build_terrain() -> void:
 	add_child(terrain_body)
 
 func _terrain_height(large_noise: FastNoiseLite, detail_noise: FastNoiseLite, x: float, z: float) -> float:
-	return -5.2 + large_noise.get_noise_2d(x, z) * 0.72 + detail_noise.get_noise_2d(x, z) * 0.20
+	return -0.15 + large_noise.get_noise_2d(x, z) * 0.42 + detail_noise.get_noise_2d(x, z) * 0.12
 
 func _build_road() -> void:
 	_create_track_strip(TRACK_WIDTH + 4.2, _surface_mat(Color(0.34, 0.29, 0.20), 1.0, 0.16), "GravelShoulders")
 	_create_track_strip(TRACK_WIDTH, _surface_mat(Color(0.105, 0.105, 0.11), 0.94, 0.20), "AsphaltRoad")
 	_create_track_strip(TRACK_WIDTH - 1.0, _surface_mat(Color(0.14, 0.14, 0.145), 0.91, 0.32), "RoadCenter")
 	_build_road_collision_deck()
+	_build_roadside_barriers()
 	var marker_mesh := BoxMesh.new()
 	marker_mesh.size = Vector3(0.42, 0.16, 1.45)
 	var marker_batch := MultiMesh.new()
@@ -225,6 +229,32 @@ func _build_road_collision_deck() -> void:
 		slab.rotation.y = atan2(tangent.x, tangent.z)
 		deck.add_child(slab)
 	add_child(deck)
+
+
+func _build_roadside_barriers() -> void:
+	var barrier_body := StaticBody3D.new()
+	barrier_body.name = "RoadsideSafetyBarrierCollision"
+	barrier_body.collision_layer = 1
+	barrier_body.collision_mask = 1
+	var barrier_offset := TRACK_WIDTH * 0.5 + 2.05
+	for side_sign: float in [-1.0, 1.0]:
+		for i in range(SEGMENTS):
+			var t0 := float(i) / float(SEGMENTS)
+			var t1 := float(i + 1) / float(SEGMENTS)
+			var p0 := _track_point(t0)
+			var p1 := _track_point(t1)
+			var tangent := (p1 - p0).normalized()
+			var side := Vector3(-tangent.z, 0.0, tangent.x).normalized()
+			var midpoint := (p0 + p1) * 0.5 + side * side_sign * barrier_offset
+			var length := Vector2(p1.x - p0.x, p1.z - p0.z).length() + 0.38
+			var collider := CollisionShape3D.new()
+			var shape := BoxShape3D.new()
+			shape.size = Vector3(0.38, 0.92, length)
+			collider.shape = shape
+			collider.position = midpoint + Vector3.UP * 0.46
+			collider.rotation.y = atan2(tangent.x, tangent.z)
+			barrier_body.add_child(collider)
+	add_child(barrier_body)
 
 func _create_track_strip(full_width: float, material: Material, strip_name: String) -> void:
 	var surface := SurfaceTool.new()
@@ -339,10 +369,10 @@ func _build_car() -> void:
 	car = VehicleBody3D.new()
 	car.mass = 1280.0
 	car.linear_damp = 0.04
-	car.angular_damp = 1.35
+	car.angular_damp = 2.0
 	car.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	car.center_of_mass = Vector3(0.0, -0.22, 0.0)
-	car.position = _track_point(0.0) + Vector3.UP * 0.72
+	car.position = _track_point(0.0) + Vector3.UP * 0.86
 	# VehicleBody3D faces local -Z; align that forward axis with the track tangent.
 	var start_tangent := _track_tangent(0.0)
 	car.rotation.y = atan2(-start_tangent.x, -start_tangent.z)
@@ -393,28 +423,62 @@ func _build_car() -> void:
 			wheel.suspension_stiffness = 32.0
 			wheel.damping_compression = 2.8
 			wheel.damping_relaxation = 3.2
-			wheel.wheel_friction_slip = 2.45 if is_front else 2.65
-			wheel.wheel_roll_influence = 0.12
+			wheel.wheel_friction_slip = 1.75 if is_front else 1.95
+			wheel.wheel_roll_influence = 0.08
 			wheel.use_as_traction = true
 			wheel.use_as_steering = is_front
 			car.add_child(wheel)
 			physics_wheels.append(wheel)
 
-			if model_loaded and imported_vehicle != null:
-				var axle_name := "Front" if is_front else "Rear"
-				var side_name := "Left" if x < 0.0 else "Right"
-				_attach_wheel_parts(imported_vehicle, wheel, axle_name, side_name)
-			else:
-				var wheel_mesh := MeshInstance3D.new()
-				var cylinder := CylinderMesh.new()
-				cylinder.top_radius = 0.49
-				cylinder.bottom_radius = 0.49
-				cylinder.height = 0.30
-				cylinder.radial_segments = 24
-				wheel_mesh.mesh = cylinder
-				wheel_mesh.rotation_degrees.z = 90
-				wheel_mesh.material_override = _mat(Color(0.035, 0.04, 0.045), 0.95)
-				wheel.add_child(wheel_mesh)
+			_add_animated_wheel_visual(wheel)
+	if model_loaded and imported_vehicle != null:
+		_hide_static_model_wheels(imported_vehicle)
+
+
+func _add_animated_wheel_visual(wheel: VehicleWheel3D) -> void:
+	var pivot := Node3D.new()
+	pivot.name = "AnimatedWheelVisual"
+	wheel.add_child(pivot)
+	wheel_visual_pivots.append(pivot)
+	var tire := MeshInstance3D.new()
+	var tire_mesh := CylinderMesh.new()
+	tire_mesh.top_radius = 0.47
+	tire_mesh.bottom_radius = 0.47
+	tire_mesh.height = 0.32
+	tire_mesh.radial_segments = 28
+	tire.mesh = tire_mesh
+	tire.rotation_degrees.z = 90.0
+	tire.material_override = _mat(Color(0.025, 0.028, 0.032), 0.96)
+	pivot.add_child(tire)
+	var rim := MeshInstance3D.new()
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = 0.265
+	rim_mesh.bottom_radius = 0.265
+	rim_mesh.height = 0.335
+	rim_mesh.radial_segments = 24
+	rim.mesh = rim_mesh
+	rim.rotation_degrees.z = 90.0
+	rim.material_override = _mat(Color(0.42, 0.46, 0.49), 0.32, 0.78)
+	pivot.add_child(rim)
+
+func _hide_static_model_wheels(root: Node3D) -> void:
+	var wheel_positions: Array[Vector3] = []
+	for x in [-1.0, 1.0]:
+		for z in [-1.36, 1.36]:
+			wheel_positions.append(Vector3(x, 0.05, z))
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+		if node is MeshInstance3D:
+			var mesh_node := node as MeshInstance3D
+			var local_position := root.to_local(mesh_node.global_position)
+			if mesh_node.name.begins_with("Cylinder"):
+				for wheel_position in wheel_positions:
+					if Vector2(local_position.x - wheel_position.x, local_position.z - wheel_position.z).length() < 0.82 and absf(local_position.y - wheel_position.y) < 0.62:
+						mesh_node.visible = false
+						break
 
 func _attach_wheel_parts(root: Node3D, wheel: VehicleWheel3D, axle: String, side: String) -> void:
 	var names: Array[String] = [
@@ -539,13 +603,15 @@ func _physics_process(delta: float) -> void:
 	var right := Input.is_action_pressed("steer_right") or touch_right
 	var forward_speed := car.linear_velocity.dot(-car.global_transform.basis.z)
 	var speed_ratio := clampf(absf(forward_speed) / 42.0, 0.0, 1.0)
-	var steering_limit := lerpf(0.43, 0.20, speed_ratio)
+	var steering_limit := lerpf(0.38, 0.16, speed_ratio)
 	var steer_input := float(right) - float(left)
-	car.steering = move_toward(car.steering, steer_input * steering_limit, delta * 2.8)
-	car.engine_force = MAX_ENGINE_FORCE if gas else 0.0
-	car.brake = MAX_BRAKE_FORCE if braking else (1.6 if not gas else 0.0)
+	smoothed_steering = move_toward(smoothed_steering, steer_input, delta * 3.8)
+	car.steering = smoothed_steering * steering_limit
+	smoothed_throttle = move_toward(smoothed_throttle, 1.0 if gas else 0.0, delta * (2.2 if gas else 4.5))
+	car.engine_force = MAX_ENGINE_FORCE * smoothed_throttle
+	car.brake = MAX_BRAKE_FORCE if braking else (2.0 if smoothed_throttle < 0.05 else 0.0)
 	if Input.is_action_pressed("handbrake"):
-		car.brake = 88.0
+		car.brake = 72.0
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(car):
@@ -553,17 +619,20 @@ func _process(delta: float) -> void:
 	race_time += delta
 	var forward_speed := absf(car.linear_velocity.dot(-car.global_transform.basis.z))
 	speed_label.text = "%03d KM/H" % int(forward_speed * 3.6)
+	for i in range(mini(physics_wheels.size(), wheel_visual_pivots.size())):
+		var rpm := physics_wheels[i].get_rpm()
+		wheel_visual_pivots[i].rotate_x(-rpm * TAU / 60.0 * delta)
 	timer_label.text = "%02d:%02d" % [int(race_time) / 60, int(race_time) % 60]
 
 	var t := _nearest_track_progress(car.global_position)
 	var nearest_point := _track_point(t)
 	var lateral_distance := Vector2(car.global_position.x - nearest_point.x, car.global_position.z - nearest_point.z).length()
 	recovery_cooldown = maxf(0.0, recovery_cooldown - delta)
-	if lateral_distance > TRACK_WIDTH * 0.5 + 10.0 or car.global_position.y < -8.0:
+	if lateral_distance > TRACK_WIDTH * 0.5 + 8.0 or car.global_position.y < -10.0:
 		off_track_time += delta
 	else:
 		off_track_time = 0.0
-	if off_track_time > 1.25 and recovery_cooldown <= 0.0:
+	if off_track_time > 2.0 and recovery_cooldown <= 0.0:
 		_recover_car(t)
 		off_track_time = 0.0
 		recovery_cooldown = 1.5
@@ -589,7 +658,7 @@ func _process(delta: float) -> void:
 func _recover_car(progress: float) -> void:
 	var point := _track_point(progress)
 	var tangent := _track_tangent(progress)
-	car.global_position = point + Vector3.UP * 1.05
+	car.global_position = point + Vector3.UP * 0.95
 	car.global_rotation = Vector3(0.0, atan2(-tangent.x, -tangent.z), 0.0)
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO
