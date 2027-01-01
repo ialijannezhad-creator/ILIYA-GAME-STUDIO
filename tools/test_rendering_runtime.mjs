@@ -5,7 +5,7 @@ import {
   RENDERING_PROFILES, getRenderingProfile, createRendererOptions,
   applyRenderingProfile, createLightingRig, createPBRMaterial,
   applyAtmosphere, applyPBRToScene, getRenderingCapabilities
-} from "./rendering_runtime.mjs";
+} from "./rendering_lab/rendering_runtime.mjs";
 
 function fakeRenderer() {
   return {
