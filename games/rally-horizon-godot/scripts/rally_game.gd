@@ -247,6 +247,7 @@ func _build_car() -> void:
 	car.mass = 1280.0
 	car.linear_damp = 0.04
 	car.angular_damp = 1.35
+	car.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	car.center_of_mass = Vector3(0.0, -0.22, 0.0)
 	car.position = _track_point(0.0) + Vector3.UP * 1.05
 	car.rotation.y = atan2(_track_tangent(0.0).x, _track_tangent(0.0).z)
