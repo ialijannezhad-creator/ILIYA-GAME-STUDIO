@@ -77,7 +77,7 @@ def audit_godot(root: Path):
             in_autoload = section.group(1).lower() == "autoload"
         elif in_autoload and "=" in value and not value.startswith(";"):
             rhs = value.split("=", 1)[1].strip()
-            match = re.search(r'"(res://[^"]+)"', rhs)
+            match = re.search(r'"\*?(res://[^"]+)"', rhs)
             if match:
                 check_path(root, match.group(1), project, findings, "GODOT_AUTOLOAD")
 
