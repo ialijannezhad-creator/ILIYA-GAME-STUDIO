@@ -47,6 +47,27 @@ Each agent has a narrower allow-list. There is intentionally no generic shell, a
 
 GitHub documents MCP servers in custom-agent profiles and repository settings. MCP-enabled tools may be called autonomously without a separate approval prompt, so this project keeps the exposed operations narrow and allow-listed. The IGS MCP server is configured only for the named custom agents; it is not a global server for every repository session.
 
+## Prepare a game production package
+
+The production director can call `igs_plan_game_production` with a title, concept, genre, engine, core loop, platforms, target devices and features. It creates a new folder under the selected workspace's `games/<slug>/` directory with:
+
+- `production/game-brief.json` and `game-brief.md` — validated production brief.
+- `production/task-graph.json` — dependency-aware tasks assigned to the IGS specialist agents.
+- `production/acceptance-checklist.json` — observable checks, initially marked pending.
+- `production/COPILOT_BUILD_TASK.md` — task contract for the Producer Director to implement the actual game.
+- `project/` — the selected engine's starter structure and CI configuration.
+- `project/assets/asset-manifest.json` — provenance registry for imported/generated assets.
+
+The tool refuses to overwrite an existing project folder. It marks the package as `prepared`; game implementation, asset production, integration, engine validation, QA, packaging and device review remain pending. The Producer Director must read the generated build task and then delegate actual implementation.
+
+A deterministic CLI example:
+
+```bash
+python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace games
+```
+
+The CI example runs this pipeline and uploads the package without claiming a finished game: see `.github/workflows/igs-game-production-pipeline.yml`.
+
 ## Generate a real 3D artifact from GitHub Actions
 
 The workflow `.github/workflows/igs-3d-asset-pipeline.yml` installs Blender on an ephemeral Ubuntu runner, executes the fixed generator, audits the exported GLB and uploads:
@@ -72,8 +93,9 @@ An engine adapter or MCP tool does not install a proprietary editor, acquire a l
 ## Manual validation
 
 ```bash
-python -m py_compile tools/igs_mcp_server.py tools/blender/generate_rally_vehicle.py
+python -m py_compile tools/igs_mcp_server.py tools/blender/generate_rally_vehicle.py tools/game_production_pipeline.py
 python -m unittest discover -s tests -p "test_igs_mcp_server.py" -v
+python -m unittest discover -s tests -p "test_game_production_pipeline.py" -v
 python tools/igs_mcp_server.py
 ```
 
