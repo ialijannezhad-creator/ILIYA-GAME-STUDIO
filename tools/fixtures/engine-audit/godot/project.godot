@@ -1,0 +1,4 @@
+[application]
+run/main_scene="res://Scenes/Main.tscn"
+[autoload]
+Settings="*res://Scripts/settings.gd"
