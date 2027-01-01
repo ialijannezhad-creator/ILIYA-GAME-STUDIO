@@ -91,6 +91,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -119,6 +124,18 @@ jobs:
 
       - name: Test runtime LOD and instancing optimizer
         run: node --test tools/test_runtime_optimizer.mjs
+
+      - name: Generate and smoke-test procedural Three.js world
+        run: |
+          python tools/world_builder.py --config templates/igs.world.example.json --output-dir artifacts/igs-world-builder
+          node --check artifacts/igs-world-builder/world.generated.mjs
+          node tools/fixtures/world-builder/smoke.mjs artifacts/igs-world-builder/world.generated.mjs
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/igs-world-builder/report.json").read_text(encoding="utf-8"))
+          assert report["status"] == "passed" and report["biome"] == "canyon", report
+          PY
 
       - name: Run runtime optimization smoke fixture
         run: node tools/fixtures/runtime-optimizer/smoke.mjs
@@ -150,6 +167,14 @@ jobs:
       - name: Analyze browser QA screenshots
         if: success()
         run: python tools/visual_analyzer.py --input tools/fixtures/web-smoke/artifacts/igs-web-qa --output tools/fixtures/web-smoke/artifacts/igs-web-qa/visual-report.json --allow-warnings
+
+      - name: Upload world-builder evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-world-builder-self-test
+          path: artifacts/igs-world-builder/
+          if-no-files-found: ignore
 
       - name: Upload optimizer test evidence
         if: always()

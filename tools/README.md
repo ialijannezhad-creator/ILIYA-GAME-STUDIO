@@ -201,3 +201,8 @@ The IGS repository CI checks Python tools (including the GLB/glTF auditor), the 
 - GLB/glTF structural estimates do not validate rendered appearance, animation quality, GPU cost, or real-device performance.
 - Native Godot and Unity builds, script compilation, editor import, and runtime QA still require engine-specific execution adapters; the native-engine audit is static only.
 - Review screenshots before sharing them; they may show user data.
+
+
+### Procedural World Builder
+
+Use tools/world_builder.py with templates/igs.world.example.json to generate a seeded Three.js environment. It outputs world.generated.mjs, world.generated.json, an orbitable preview.html, and reports. See WORLD_BUILDER.md. The generator currently targets Three.js only.

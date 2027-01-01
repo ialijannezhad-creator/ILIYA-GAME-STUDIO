@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "name": "Redstone Canyon",
+  "seed": 41721,
+  "biome": "canyon",
+  "quality": "mobile",
+  "size": {"width": 180, "depth": 180},
+  "terrain": {"segments": 72, "amplitude": 10},
+  "route": {
+    "enabled": true,
+    "width": 7,
+    "points": [[0.08,0.82],[0.25,0.64],[0.42,0.69],[0.61,0.42],[0.82,0.18]]
+  },
+  "vegetation": {"count": 320},
+  "rocks": {"count": 140},
+  "water": {"enabled": false}
+}

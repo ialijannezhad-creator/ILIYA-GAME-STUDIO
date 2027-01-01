@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.15.0**
+**Framework version: 1.16.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -175,6 +175,19 @@ The new tools/unity_ci.py runner uses a locally installed and licensed Unity Edi
 
 Copy templates/igs.unity.example.json into the game project as igs.unity.json. See tools/UNITY_CI.md. The opt-in GameCI workflow tests and builds a checked-in Unity fixture; it requires repository variable IGS_UNITY_CI_ENABLED=true and secret UNITY_LICENSE. It is disabled by default until a valid license file is configured.
 
+
+### Procedural World Builder (Three.js)
+
+The new standard-library tool tools/world_builder.py creates a deterministic 3D environment from a project-owned igs.world.json. It generates a Three.js runtime module, a versioned world descriptor, an orbitable browser preview, and JSON/Markdown reports.
+
+Copy templates/igs.world.example.json into a game as igs.world.json, customize it, and run:
+
+    python tools/world_builder.py --config /path/to/game/igs.world.json --output-dir /path/to/game/generated/world
+
+The generator supports five biome palettes (forest, desert, alpine, canyon, swamp), seeded height-deformed terrain, smoothed route ribbons, InstancedMesh vegetation and rocks, and optional shallow water patches. Integrate the generated factory with the game's existing Three.js namespace. See tools/WORLD_BUILDER.md, workflows/world-building.md, and prompts/WORLD_BUILDER.md.
+
+This is procedural generation, not an integrated generative-AI model. It currently generates Three.js worlds only; it does not author AI meshes/textures or export native Godot/Unity scenes. Visual quality and target-device performance still need review.
+
 ### Release packaging & integrity
 
 The standard-library tools/release_packager.py validates explicitly configured game outputs and creates a ZIP bundle with an embedded manifest, SHA-256 hashes, and attached QA/CI evidence. It supports browser builds, Godot exports, Unity player folders, and APK/AAB files without bundling project caches or requiring an engine installation.
@@ -214,6 +227,7 @@ The reusable workflow always runs static validation. If the game repository cont
 - `tools/engine_audit.py` — static Godot/Unity project audit, with tests and fixtures.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, browser QA config, and release packaging config.
+- `tools/world_builder.py` — deterministic Three.js procedural world generator.
 - `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, Unity batch CI runner, release packager, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
