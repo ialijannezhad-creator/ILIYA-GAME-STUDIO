@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Prepare a structured IGS production package from a validated game brief.
 
-This creates a production plan and engine scaffold. It does not call an LLM or
-claim that a scaffold is already a finished or playable game.
+Most engine targets create a production plan and starter scaffold. The Rally Horizon sample also integrates a curated playable vertical slice. This tool does not call an LLM or claim that a prototype is production-complete.
 """
 from __future__ import annotations
 
@@ -16,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ENGINES = {"web-threejs", "godot", "unity", "unreal"}
 GENRES = {"racing", "platformer", "exploration", "puzzle", "adventure", "simulation", "arcade"}
 PLATFORMS = {"android-mobile", "desktop", "web", "ios", "console"}
