@@ -26,7 +26,7 @@ if(report.textures.count!==1 || report.renderer.drawingBufferPixels!==540*1170) 
 const frames=createFrameTimeSampler({targetFps:60});
 [14,16,18,22,13,17].forEach(value=>frames.recordDuration(value));
 const frameStats=frames.snapshot();
-if(frameStats.sampleCount!==6 || frameStats.overBudgetFrames!==2) throw new Error("Frame-time sampler failed.");
+if(frameStats.sampleCount!==6 || frameStats.overBudgetFrames!==3) throw new Error("Frame-time sampler failed.");
 console.log(JSON.stringify({
   target:report.target,
   lights:report.lights.counts,
