@@ -43,7 +43,7 @@ test("optimizer refuses in-place source overwrite", () => {
 test("optimizer requires single-file GLB output", () => {
   assert.throws(() => validateInputOutput("assets/hero.obj","build/hero.glb"), /Input/);
   assert.throws(() => validateInputOutput("assets/hero.glb","build/hero.obj"), /Output/);
-  assert.throws(() => validateInputOutput("assets/hero.gltf","build/hero.gltf"), /single-file GLB/);
+  assert.throws(() => validateInputOutput("assets/hero.gltf","build/hero.gltf"), /\.glb file/);
 });
 
 test("LOD blocks animated, skinned, and morph-target assets without explicit override", () => {
