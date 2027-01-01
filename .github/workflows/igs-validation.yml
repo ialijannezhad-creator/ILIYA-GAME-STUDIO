@@ -55,6 +55,7 @@ jobs:
           node --check tools/asset_optimizer.mjs
           node --check tools/runtime_optimizer.mjs
           node --check tools/graphics_profiler.mjs
+          node --check tools/adaptive_quality.mjs
 
       - name: Test asset preview and optimizer utilities
         run: node --test tools/asset_preview/*.test.mjs tools/test_asset_optimizer.mjs
@@ -78,6 +79,12 @@ jobs:
 
       - name: Run graphics profiler smoke fixture
         run: node tools/fixtures/graphics-profiler/smoke.mjs
+
+      - name: Test adaptive graphics quality controller
+        run: node --test tools/test_adaptive_quality.mjs
+
+      - name: Run adaptive quality smoke fixture
+        run: node tools/fixtures/adaptive-quality/smoke.mjs
 
       - name: Run real GLB optimization fixture
         run: |
