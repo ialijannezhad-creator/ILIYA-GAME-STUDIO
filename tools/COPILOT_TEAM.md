@@ -57,3 +57,9 @@ Official setup entry points:
 The IGS MCP server gives selected agents bounded access to toolchain detection, project/asset audits, Blender procedural asset generation, browser QA, and native Godot/Unity/Unreal test launchers. Each agent has its own tool allow-list. The MCP server does not provide arbitrary shell or arbitrary script execution.
 
 See [tools/IGS_MCP_TOOLCHAIN.md](IGS_MCP_TOOLCHAIN.md) for setup, requirements, limitations, and the Blender Actions workflow.
+
+## New-game production workflow
+
+For a new game brief, start the producer-director agent and ask it to create a production package with the `igs_plan_game_production` MCP tool. The tool writes a new project under `games/<slug>/`, with a validated brief, task graph, engine scaffold, asset manifest, acceptance checklist and a Copilot build task. The Producer Director must then read that task, delegate to the relevant specialist agents, implement a playable vertical slice, and run the selected engine's QA.
+
+The planning tool deliberately marks the result as **prepared, not playable**. It does not call an LLM or pretend that project scaffolding is finished game implementation. See [IGS MCP Production Toolchain](IGS_MCP_TOOLCHAIN.md) and [the example Rally Horizon brief](../examples/game-production-rally.json).
