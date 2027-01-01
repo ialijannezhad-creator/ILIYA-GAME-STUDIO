@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { normalizeAssetPath, localPathFromPreviewUrl } from "./path_utils.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +24,7 @@ let renderer, scene, camera, controls, currentRoot = null, mixer = null;
 let currentAnimations = [], skeletonHelper = null, gridHelper = null, axesHelper = null;
 let activeMaterials = [], uploadedFiles = new Map(), selectedRootPath = "";
 let loadGeneration = 0, generatedUrls = new Map(), currentStats = null;
+let dracoLoader = null;
 const clock = new THREE.Clock();
 
 function status(message, kind = "info") {
@@ -51,6 +54,8 @@ function clearGeneratedUrls() {
   generatedUrls.clear();
 }
 function initViewer() {
+  dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/");
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d1422);
   camera = new THREE.PerspectiveCamera(45, 1, 0.01, 10000);
@@ -264,6 +269,8 @@ async function loadAsset(rootPath, files, fileBytes) {
     if (generation === loadGeneration && total) setProgress((loaded / total) * 100);
   };
   const loader = new GLTFLoader(manager);
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.setDRACOLoader(dracoLoader);
   const encodedPath = normalizeAssetPath(rootPath).split("/").map(encodeURIComponent).join("/");
   try {
     const gltf = await loader.loadAsync(BASE_URL + encodedPath);
@@ -408,4 +415,9 @@ $("saveScreenshot").addEventListener("click", () => {
 });
 
 initViewer();
+window.addEventListener("beforeunload", () => {
+  dracoLoader?.dispose();
+  controls?.dispose();
+  renderer?.dispose();
+});
 status("Ready. Load a GLB file or choose a folder containing a GLTF model.");
