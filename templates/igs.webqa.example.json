@@ -24,5 +24,8 @@
   "actions": [],
   "ignoredConsolePatterns": [],
   "ignoredRequestPatterns": [],
-  "failOnRequestFailure": false
+  "failOnRequestFailure": false,
+  "capturePerformance": true,
+  "performanceSampleMs": 2500,
+  "performanceWarningFps": 30
 }
