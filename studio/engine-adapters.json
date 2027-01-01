@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "engines": [
+    {
+      "id": "web",
+      "label": "Web / Three.js",
+      "project_markers": [
+        "index.html",
+        "package.json"
+      ],
+      "audit": "static-html-js",
+      "tests": [
+        "html-reference-check",
+        "javascript-syntax",
+        "playwright-optional"
+      ],
+      "build": "npm run build (if defined)",
+      "status": "defined-adapter"
+    },
+    {
+      "id": "godot",
+      "label": "Godot",
+      "project_markers": [
+        "project.godot"
+      ],
+      "audit": "tools/engine_audit.py --engine godot",
+      "tests": [
+        "project-structure",
+        "godot-headless-optional",
+        "export-validation-optional"
+      ],
+      "build": "godot --headless --path PROJECT --editor --quit (when installed)",
+      "status": "defined-adapter"
+    },
+    {
+      "id": "unity",
+      "label": "Unity",
+      "project_markers": [
+        "ProjectSettings/ProjectVersion.txt",
+        "Assets"
+      ],
+      "audit": "tools/engine_audit.py --engine unity",
+      "tests": [
+        "project-structure",
+        "unity-batchmode-optional",
+        "editmode-tests-optional"
+      ],
+      "build": "Unity -batchmode -quit -projectPath PROJECT -buildTarget TARGET (when installed)",
+      "status": "defined-adapter"
+    },
+    {
+      "id": "unreal",
+      "label": "Unreal Engine",
+      "project_markers": [
+        "*.uproject"
+      ],
+      "audit": "uproject-and-source-structure",
+      "tests": [
+        "project-descriptor",
+        "source-layout",
+        "unreal-automation-optional"
+      ],
+      "build": "UnrealBuildTool / RunUAT (when installed)",
+      "status": "defined-adapter"
+    }
+  ]
+}
