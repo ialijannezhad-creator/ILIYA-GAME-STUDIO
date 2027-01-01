@@ -74,9 +74,23 @@ It checks container integrity, local resource references and path traversal, acc
 
 See [ASSET_AUDIT.md](ASSET_AUDIT.md) for supported metrics and limitations.
 
-## 5. GitHub Actions
+## 5. Interactive GLB / glTF preview
 
-The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
+Open `tools/asset_preview/index.html` through an HTTP server, not as a `file://` URL:
+
+```bash
+python tools/igs.py serve . --port 8000
+```
+
+Visit `http://localhost:8000/tools/asset_preview/`. The Three.js r170 viewer loads GLB files directly or accepts a complete asset folder for GLTF sidecar resources. It includes orbit/zoom, geometry statistics, material inspection, animation controls, skeleton and wireframe overlays, screenshot capture, and JSON report export.
+
+The viewer loads Three.js from jsDelivr and therefore needs internet access. Local model files remain in the browser session; they are not uploaded. This is a visual inspection aid, not a native engine importer or physical-device performance test.
+
+See [asset_preview/README.md](asset_preview/README.md).
+
+## 6. GitHub Actions
+
+The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
 
 ## Evidence and limitations
 
@@ -84,6 +98,7 @@ The IGS repository CI checks Python tools (including the GLB/glTF auditor), the 
 - Browser smoke tests are not a full game test suite.
 - A canvas can exist while the rendered game is broken.
 - Desktop Chromium does not emulate a particular Android phone GPU, browser, thermal state, or touch latency.
-- Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.\n- GLB/glTF structural estimates do not validate rendered appearance, animation quality, GPU cost, or real-device performance.
+- Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.
+- GLB/glTF structural estimates do not validate rendered appearance, animation quality, GPU cost, or real-device performance.
 - Native Godot and Unity builds require engine-specific test adapters.
 - Review screenshots before sharing them; they may show user data.
