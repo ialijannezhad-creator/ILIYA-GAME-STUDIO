@@ -42,6 +42,19 @@ test("matchesIgnored safely handles invalid regular expressions", () => {
   assert.equal(matchesIgnored("anything",["["]),false);
 });
 
+test("performance metrics are enabled with bounded defaults", () => {
+  const config = validateConfig({entry:"index.html"});
+  assert.equal(config.capturePerformance,true);
+  assert.equal(config.performanceSampleMs,2500);
+  assert.equal(config.performanceWarningFps,30);
+});
+
+test("performance settings reject unsafe or invalid values", () => {
+  assert.throws(() => validateConfig({performanceSampleMs:100}),/performanceSampleMs/);
+  assert.throws(() => validateConfig({performanceWarningFps:0}),/performanceWarningFps/);
+  assert.throws(() => validateConfig({capturePerformance:"yes"}),/capturePerformance/);
+});
+
 test("static server serves a file and blocks traversal", async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(),"igs-webqa-"));
   t.after(() => fs.rm(root,{recursive:true,force:true}));
