@@ -26,6 +26,11 @@ jobs:
         run: |
           blender --version
           blender --background --factory-startup --python tools/blender/generate_rally_vehicle.py -- --output-dir artifacts/igs-3d-pipeline
+      - name: Verify Blender generated all source assets
+        run: |
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.glb
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.blend
+          test -s artifacts/igs-3d-pipeline/rally_vehicle_preview.png
       - name: Audit exported GLB
         run: |
           python tools/asset_audit.py \
@@ -33,7 +38,7 @@ jobs:
             --output artifacts/igs-3d-pipeline/asset-audit.json \
             --markdown artifacts/igs-3d-pipeline/asset-audit.md \
             --max-triangles 100000
-      - name: Verify generated artifacts
+      - name: Verify audited asset package
         run: |
           test -s artifacts/igs-3d-pipeline/rally_vehicle.glb
           test -s artifacts/igs-3d-pipeline/rally_vehicle.blend
