@@ -587,6 +587,10 @@ function rebuildVehicle() {
   }
   wheels = [];
   createVehicle();
+  if (state === "ready" || state === "finished") {
+    vehicle.position.set(0, 0, 0);
+    vehicle.rotation.y = 0.48;
+  }
 }
 function disposeWorld() {
   for (const node of worldRoot.children) {
@@ -666,6 +670,22 @@ function continueChampionship() {
 function setState(next, message) {
   state = next;
   root.dataset.state = next;
+  const inRaceScene = next === "running" || next === "paused";
+  worldRoot.visible = inRaceScene;
+  showroomRoot.visible = !inRaceScene;
+  if (inRaceScene) {
+    scene.background = new THREE.Color(activeTrack.sky);
+    scene.fog = new THREE.Fog(activeTrack.sky, 95, 420);
+    if (motionBlurPass) motionBlurPass.uniforms.uAmount.value = 0;
+  } else {
+    scene.background = new THREE.Color("#172a35");
+    scene.fog = null;
+    vehicle.position.set(0, 0, 0);
+    vehicle.rotation.set(0, 0.48, 0);
+    camera.position.set(7.4, 4.9, 8.5);
+    camera.lookAt(0, 1.0, 0);
+    if (motionBlurPass) motionBlurPass.uniforms.uAmount.value = 0;
+  }
   statusText.dataset.state = next;
   statusText.textContent = message;
   document.querySelector("#igs-state-running").hidden = next !== "running";
@@ -729,43 +749,49 @@ function bindHold(id, key) {
 function createScene() {
   stageLength = activeTrack.length;
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(activeTrack.sky);
-  scene.fog = new THREE.Fog(activeTrack.sky, 95, 420);
+  scene.background = new THREE.Color("#172a35");
   worldRoot = new THREE.Group();
   scene.add(worldRoot);
-  camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 650);
-  camera.position.set(0, 6.3, 11.8);
+  camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 650);
+  camera.position.set(7.4, 4.9, 8.5);
 
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.25 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.2 : 1.8));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.info.autoReset = true;
   root.prepend(renderer.domElement);
 
-  const hemi = new THREE.HemisphereLight("#e6f5ed", "#53614e", 1.7);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight("#fff1cf", 2.5);
-  sun.position.set(-26, 38, 18);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -34;
-  sun.shadow.camera.right = 34;
-  sun.shadow.camera.top = 45;
-  sun.shadow.camera.bottom = -30;
-  sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 100;
-  sun.shadow.bias = -0.00025;
-  scene.add(sun);
-  scene.add(sun.target);
+  hemiLight = new THREE.HemisphereLight("#e6f5ed", "#53614e", 1.55);
+  scene.add(hemiLight);
+  sunLight = new THREE.DirectionalLight("#fff1cf", 2.7);
+  sunLight.position.set(-26, 38, 18);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.camera.left = -34;
+  sunLight.shadow.camera.right = 34;
+  sunLight.shadow.camera.top = 45;
+  sunLight.shadow.camera.bottom = -30;
+  sunLight.shadow.camera.near = 1;
+  sunLight.shadow.camera.far = 100;
+  sunLight.shadow.bias = -0.00025;
+  sunLight.shadow.normalBias = 0.025;
+  sunLight.target.position.set(0, 0, -2);
+  scene.add(sunLight);
+  scene.add(sunLight.target);
 
   createTrack();
   createPickupsAndHazards();
   createVehicle();
-  camera.lookAt(0, 1, -10);
+  createShowroom();
+  createPostProcessing();
+  worldRoot.visible = false;
+  showroomRoot.visible = true;
+  camera.lookAt(0, 1, 0);
 }
 
 function updateHud(force = false) {
@@ -813,7 +839,31 @@ function updateGame(dt) {
   const slope = pathSlope(progress);
   vehicle.position.set(x, 0.035 + Math.sin(elapsed * 13) * 0.025, -progress);
   vehicle.rotation.y = -Math.atan(slope) - steering * 0.055;
-  for (const wheel of wheels) wheel.rotation.x -= speed * dt * 1.6;
+  const rigs = vehicle.userData.wheelRigs || [];
+  for (const rig of rigs) {
+    rig.spin.rotation.x -= speed * dt * 1.85;
+    rig.pivot.position.y = rig.baseY + Math.sin(elapsed * 15 + rig.phase) * (0.012 + speed * 0.00065);
+    rig.pivot.rotation.y = rig.front ? -steering * 0.24 : 0;
+  }
+  if (vehicleBody) {
+    vehicleBody.position.y = 0.018 + Math.sin(elapsed * 15) * (0.012 + speed * 0.00055);
+    vehicleBody.rotation.z = THREE.MathUtils.damp(vehicleBody.rotation.z, -steering * 0.035, 5, dt);
+    vehicleBody.rotation.x = THREE.MathUtils.damp(vehicleBody.rotation.x, brake ? 0.025 : -0.006, 4, dt);
+  }
+
+  // Keep dynamic cast shadows centered around the moving rally car.
+  if (sunLight) {
+    sunLight.position.set(x - 22, 34, -progress + 21);
+    sunLight.target.position.set(x, 0, -progress - 3);
+    sunLight.target.updateMatrixWorld();
+    sunLight.intensity = 2.55 + Math.sin(elapsed * 0.035) * 0.22;
+    hemiLight.intensity = 1.48 + Math.sin(elapsed * 0.035) * 0.08;
+  }
+  if (motionBlurPass && QUALITY_PRESETS[qualityLevel].blur) {
+    motionBlurPass.uniforms.uAmount.value = THREE.MathUtils.clamp((speed - 18) / 48, 0, 1) * (qualityLevel === "ultra" ? 0.026 : 0.014);
+    motionBlurPass.uniforms.uDirection.value.set(steering * 0.12, 1.0).normalize();
+  }
+  if (bloomPass) bloomPass.strength = QUALITY_PRESETS[qualityLevel].bloom + Math.max(0, speed - 30) * 0.002;
 
   for (const item of tokenObjects) {
     if (item.collected) continue;
@@ -852,11 +902,22 @@ function updateGame(dt) {
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
-  if (state === "running") updateGame(dt);
-  renderer.render(scene, camera);
+  if (state === "running") {
+    updateGame(dt);
+  } else if (vehicle && (state === "ready" || state === "finished")) {
+    vehicle.rotation.y += dt * 0.16;
+    if (vehicleBody) vehicleBody.position.y = 0.018 + Math.sin(elapsed * 1.7) * 0.018;
+    for (const rig of vehicle.userData.wheelRigs || []) rig.spin.rotation.x += dt * 0.08;
+  }
+  if (composer && qualityLevel !== "performance") composer.render();
+  else renderer.render(scene, camera);
 }
 
 function bindInterface() {
+  qualityButton.addEventListener("click", () => {
+    const index = QUALITY_LEVELS.indexOf(qualityLevel);
+    applyQuality(QUALITY_LEVELS[(index + 1) % QUALITY_LEVELS.length]);
+  });
   startButton.addEventListener("click", () => {
     if (state === "ready" || state === "finished") resetStage(true);
   });
@@ -901,8 +962,7 @@ function bindInterface() {
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.25 : 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    applyQuality(qualityLevel);
   });
 }
 
@@ -914,7 +974,13 @@ try {
   ready = true;
   window.__IGS_RALLY_TEST__ = Object.freeze({
     get ready() { return ready; },
-    snapshot: () => ({ state, progress, speed, laneOffset, tokensCollected, checkpoint, vehicleX: vehicle.position.x, coins: profile.coins, selectedVehicle: profile.selectedVehicle, ownedVehicles: [...profile.ownedVehicles], selectedTrack: activeTrack.id, unlockedTracks: [...profile.unlockedTracks], completedTracks: [...profile.completedTracks] }),
+    snapshot: () => ({
+      state, progress, speed, laneOffset, tokensCollected, checkpoint, vehicleX: vehicle.position.x,
+      coins: profile.coins, selectedVehicle: profile.selectedVehicle, ownedVehicles: [...profile.ownedVehicles],
+      selectedTrack: activeTrack.id, unlockedTracks: [...profile.unlockedTracks], completedTracks: [...profile.completedTracks],
+      quality: qualityLevel, postProcessing: Boolean(composer), dynamicShadows: Boolean(sunLight?.castShadow),
+      animatedWheels: vehicle.userData.wheelRigs?.length === 4, vehicleModel: selectedCar().id
+    }),
     finishStage: () => completeStage()
   });
   setState("ready", "READY TO RACE");
