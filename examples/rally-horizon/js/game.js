@@ -997,7 +997,10 @@ try {
       modelClass: vehicle.userData.modelClass, modelParts: vehicle.userData.meshPartCount,
       shadowMapSize: sunLight?.shadow.mapSize.x || 0
     }),
-    finishStage: () => completeStage()
+    finishStage: () => completeStage(),
+    stepFrame: (delta = 1 / 60) => {
+      if (state === "running") updateGame(Math.min(Math.max(delta, 0), 0.05));
+    }
   });
   setState("ready", "READY TO RACE");
   animate();
