@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "target": "mobile",
+  "budgets": {
+    "maxDrawCalls": 140,
+    "maxTriangles": 500000,
+    "maxLights": 8,
+    "maxShadowLights": 2,
+    "maxShadowMapPixels": 8388608,
+    "maxPixelRatio": 1.5,
+    "maxPostProcessingPasses": 3,
+    "maxTextures": 100,
+    "maxEstimatedTextureMiB": 256
+  },
+  "frameSampling": {
+    "targetFps": 60,
+    "maxSamples": 240
+  },
+  "notes": [
+    "Budgets are project-specific starting points, not universal device limits.",
+    "Texture memory is approximate and is not GPU VRAM telemetry.",
+    "CPU frame intervals are not isolated GPU execution time."
+  ]
+}
