@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.4.0**
+**Framework version: 1.5.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -29,9 +29,11 @@ python tools/igs.py report /path/to/game --output igs-report.md
 python -m unittest discover -s tools -p "test_*.py" -v
 ```
 
-### Browser QA for web games
+### Browser QA and performance sampling
 
-The Playwright-based `tools/web_qa.mjs` runner opens HTML/Three.js builds at configured viewport sizes, checks browser console errors and uncaught exceptions, detects HTTP/network failures, checks required selectors and optional canvas dimensions/actions, and creates screenshots plus JSON/Markdown reports.
+The Playwright-based `tools/web_qa.mjs` runner opens HTML/Three.js builds at configured viewport sizes, checks browser console errors and failed requests, verifies required selectors and optional canvas dimensions/actions, captures screenshots, and measures browser frame intervals.
+
+The performance sample reports average observed FPS, mean/p95/maximum frame intervals, frames over 50/100 ms, long tasks where supported, resource counts/transfer bytes, and basic navigation timing. It does not emulate a specific phone GPU or thermal profile.
 
 Install Node.js 20+, Playwright, and Chromium:
 
@@ -40,19 +42,28 @@ npm install --no-save playwright
 npx playwright install chromium
 ```
 
-Copy `templates/igs.webqa.example.json` into the game project as `igs.webqa.json`, customize its entry and selectors, then run:
+Copy `templates/igs.webqa.example.json` into the game project as `igs.webqa.json`, customize entry and selectors, and run:
 
 ```bash
 node /path/to/ILIYA-GAME-STUDIO/tools/web_qa.mjs --project . --config igs.webqa.json
 ```
 
-The report is written to `artifacts/igs-web-qa/`. See [tools/WEB_QA.md](tools/WEB_QA.md) for configuration and limitations.
+Reports are written to `artifacts/igs-web-qa/`. See [tools/WEB_QA.md](tools/WEB_QA.md).
 
-This is a browser smoke test, not proof of correct gameplay, visual quality, or real Android performance. Godot and Unity native builds need separate engine-specific adapters.
+### Screenshot pixel metrics
+
+Install the optional Pillow dependency and analyze the screenshots:
+
+```bash
+python -m pip install -r tools/requirements-visual.txt
+python tools/visual_analyzer.py --input artifacts/igs-web-qa --output artifacts/igs-visual/visual-report.json
+```
+
+The analyzer measures brightness, grayscale contrast, near-black/near-white pixel ratios, saturation, edge ratio, and coarse color entropy. It flags only simple image-statistics thresholds; it does not understand scene content or judge artistic quality. See [tools/VISUAL_ANALYSIS.md](tools/VISUAL_ANALYSIS.md).
 
 ## GitHub Actions
 
-This repository runs Python and Node.js utility tests on pushes and pull requests. CI also launches a small HTML test fixture in Chromium to verify the browser runner end-to-end and uploads its screenshots/reports as an artifact.
+This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
 
 Game repositories can call the reusable validation workflow:
 
@@ -67,17 +78,17 @@ jobs:
     uses: ialijannezhad-creator/ILIYA-GAME-STUDIO/.github/workflows/igs-reusable.yml@main
 ```
 
-The reusable workflow always runs static validation. It also runs browser QA when the game repository contains `igs.webqa.json`, then uploads screenshots and reports as a workflow artifact.
+The reusable workflow always runs static validation. If the game repository contains `igs.webqa.json`, it also runs Playwright browser QA, adds screenshot metrics, and uploads the resulting reports and images.
 
 ## Production toolkit
 
-- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review.
-- `agents/` — specialist studio roles, including QA and automation.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, release.
+- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, and visual/performance audit.
+- `agents/` — specialist studio roles, including QA, automation, and visual performance.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — local CLI, browser QA runner, fixture, documentation, and unit tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
@@ -88,7 +99,7 @@ Choose one engine per game: **Three.js** for browser/WebGL games, **Godot** for 
 
 - Inspect before editing and preserve working features.
 - Prefer complete, playable systems over decorative mockups.
-- Separate static checks, unit tests, browser smoke tests, feature tests, visual inspection, and device performance measurements.
+- Separate static checks, unit tests, browser smoke tests, feature tests, visual pixel metrics, visual review, and physical-device measurements.
 - Never claim a build, test, benchmark, or visual inspection happened unless it did.
 - Optimize for actual target hardware.
 - Use original or properly licensed assets and audio.
