@@ -27,6 +27,7 @@ on:
 
 permissions:
   contents: read
+  copilot-requests: write
 
 concurrency:
   group: igs-ai-world-builder
@@ -66,12 +67,8 @@ jobs:
 
       - name: Ask GitHub Copilot to create a world proposal
         env:
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "${COPILOT_GITHUB_TOKEN:-}" ]; then
-            echo "::error::Missing COPILOT_GITHUB_TOKEN. Add a fine-grained token with Copilot Requests permission as an Actions secret."
-            exit 1
-          fi
           copilot -p "$(cat artifacts/igs-ai-world/copilot-prompt.md)" \
             --model=auto \
             --allow-tool='write(artifacts/igs-ai-world/ai-world-proposal.json)' \
