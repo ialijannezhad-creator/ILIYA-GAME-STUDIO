@@ -287,7 +287,6 @@ async function loadAsset(rootPath, files, fileBytes) {
   } catch (error) {
     if (generation !== loadGeneration) return;
     setProgress(null);
-    $("loadModel").disabled = false;
     status("Could not load model: " + (error?.message || error), "error");
   }
 }
