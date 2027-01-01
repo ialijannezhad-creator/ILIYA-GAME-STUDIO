@@ -1,0 +1,140 @@
+name: IGS AI Game Creator
+
+on:
+  workflow_dispatch:
+    inputs:
+      brief:
+        description: Describe the 3D game you want to create
+        required: true
+        type: string
+      genre:
+        description: Preferred game genre
+        required: true
+        default: auto
+        type: choice
+        options: [auto, racing, exploration, puzzle, platformer, obstacle-course]
+      quality:
+        description: Target graphics budget
+        required: true
+        default: mobile
+        type: choice
+        options: [mobile, balanced, high]
+
+permissions:
+  contents: read
+  copilot-requests: write
+
+concurrency:
+  group: igs-ai-game-creator
+  cancel-in-progress: false
+
+jobs:
+  create-game:
+    name: Generate, validate, and browser-test a playable 3D game
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out ILIYA GAME STUDIO
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Install GitHub Copilot CLI
+        run: npm install --global @github/copilot
+
+      - name: Prepare isolated game-generation workspace
+        env:
+          IGS_GAME_BRIEF: ${{ inputs.brief }}
+          IGS_GAME_GENRE: ${{ inputs.genre }}
+          IGS_GAME_QUALITY: ${{ inputs.quality }}
+        run: |
+          mkdir -p artifacts/igs-ai-game/project
+          python tools/ai_game.py prompt --output artifacts/igs-ai-game/copilot-prompt.md
+
+      - name: Generate playable game source with GitHub Copilot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          copilot -p "$(cat artifacts/igs-ai-game/copilot-prompt.md)" \
+            --allow-tool='write(artifacts/igs-ai-game/project/index.html)' \
+            --deny-tool=shell \
+            --no-ask-user \
+            --no-custom-instructions \
+            --no-color
+          test -s artifacts/igs-ai-game/project/index.html
+
+      - name: Validate generated game and prepare browser QA
+        env:
+          IGS_GAME_BRIEF: ${{ inputs.brief }}
+          IGS_GAME_GENRE: ${{ inputs.genre }}
+          IGS_GAME_QUALITY: ${{ inputs.quality }}
+        run: python tools/ai_game.py prepare --project artifacts/igs-ai-game/project
+
+      - name: Run generated game's browser smoke test
+        run: |
+          node tools/web_qa.mjs \
+            --project artifacts/igs-ai-game/project \
+            --config igs.webqa.json \
+            --output ../qa
+
+      - name: Package game with QA evidence
+        if: always()
+        run: |
+          if [ -f artifacts/igs-ai-game/qa/report.json ]; then
+            python tools/ai_game.py package \
+              --project artifacts/igs-ai-game/project \
+              --qa-report artifacts/igs-ai-game/qa/report.json \
+              --output-dir artifacts/igs-ai-game
+          else
+            echo "Browser QA did not produce a report; no release ZIP will be created."
+          fi
+
+      - name: Publish generation summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report_path = Path("artifacts/igs-ai-game/ai-game-report.json")
+          summary = Path(__import__("os").environ["GITHUB_STEP_SUMMARY"])
+          if report_path.is_file():
+              report = json.loads(report_path.read_text(encoding="utf-8"))
+              lines = [
+                  "## IGS AI Game Creator",
+                  "",
+                  f"- Status: {report['status']}",
+                  f"- Provider: {report['provider']}",
+                  f"- Model selection: {report['model_selection']}",
+                  f"- Engine: {report['engine']}",
+                  f"- Game: {report['project_title']}",
+                  f"- Browser QA: {report['qa']['status']} ({report['qa']['error_count']} errors)",
+              ]
+              if "archive" in report:
+                  lines.append(f"- ZIP: {report['archive']['path']} ({report['archive']['bytes']} bytes)")
+              lines += ["", "The AI generated the game source; IGS validated it and recorded browser QA evidence."]
+          else:
+              lines = ["## IGS AI Game Creator", "", "No completed game report was produced. See the workflow logs."]
+          summary.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Upload generated game and QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-ai-game-${{ github.run_number }}
+          path: artifacts/igs-ai-game/
+          if-no-files-found: ignore
+          retention-days: 7

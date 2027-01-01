@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.17.0**
+**Framework version: 1.18.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -179,6 +179,12 @@ Copy templates/igs.unity.example.json into the game project as igs.unity.json. S
 ### AI-assisted World Builder (GitHub Copilot)
 
 The manually triggered .github/workflows/igs-ai-world-builder.yml workflow uses GitHub Copilot CLI to translate a natural-language environment brief into a validated IGS world configuration, then generates and runtime-tests the Three.js scene. It authenticates with the built-in GitHub Actions GITHUB_TOKEN and needs no personal token or repository secret. The workflow grants contents: read and copilot-requests: write. Copilot usage is billed to the repository owner's Copilot entitlement and is subject to the plan's allowance; model selection is automatic. The AI proposes parameters; deterministic IGS code creates geometry. See [tools/AI_WORLD_BUILDER.md](tools/AI_WORLD_BUILDER.md).
+
+### AI Game Creator (Three.js)
+
+The manually triggered .github/workflows/igs-ai-game-creator.yml workflow uses GitHub Copilot CLI to create a playable browser game from a natural-language brief. The generated single-file project includes a Three.js WebGL scene, procedural multi-mesh objects, gameplay rules, keyboard/touch controls, start/pause/restart UI, and a completion objective. IGS validates the source, runs Playwright browser smoke tests at mobile and desktop viewports, and creates a ZIP with QA evidence and SHA-256 hashes. It uses the built-in Actions GITHUB_TOKEN with copilot-requests: write; no personal token or repository secret is required. The model is selected automatically and depends on the Copilot plan and service availability.
+
+This stage generates a Three.js browser game using procedural meshes in code. It does not create AI-authored GLB assets, professional skeletal rigs, PBR texture packs, original audio, or native Android/Windows builds. The output is not pushed to main. See tools/AI_GAME_CREATOR.md.
 
 ### Procedural World Builder (Three.js)
 
