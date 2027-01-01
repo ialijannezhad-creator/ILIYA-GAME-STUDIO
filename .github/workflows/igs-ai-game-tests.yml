@@ -6,6 +6,8 @@ on:
       - "tools/ai_game.py"
       - "tools/asset_audit.py"
       - "tools/asset_pipeline.py"
+      - "tools/asset_optimizer.py"
+      - "tools/asset_optimizer/**"
       - "tools/asset_preview/**"
       - "tests/**"
       - "assets/game-library/**"
@@ -34,10 +36,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile asset and game tools
-        run: python -m py_compile tools/ai_game.py tools/asset_audit.py tools/asset_pipeline.py
+        run: python -m py_compile tools/ai_game.py tools/asset_audit.py tools/asset_pipeline.py tools/asset_optimizer.py
       - name: Check 3D asset preview module syntax
         run: node --check tools/asset_preview/viewer.mjs
       - name: Run regression tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Run empty-library intake smoke test
         run: python tools/asset_pipeline.py
+      - name: Run empty-library optimization analysis smoke test
+        run: python tools/asset_optimizer.py --input assets/game-library --profile mobile-low
