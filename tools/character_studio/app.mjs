@@ -26,6 +26,7 @@ let skeletonHelper = null;
 let auditReport = null;
 let originalFileName = "";
 let lastBounds = null;
+let lastRenderedState = "none";
 const clock = new THREE.Clock();
 
 function setStatus(message, kind = "info") {
@@ -138,6 +139,10 @@ function init() {
   renderer.setAnimationLoop(() => {
     const delta = Math.min(clock.getDelta(), 0.05);
     characterAnimator?.update(delta);
+    if (characterAnimator && characterAnimator.state !== lastRenderedState) {
+      lastRenderedState = characterAnimator.state;
+      updateStateButtons();
+    }
     controls.update();
     renderer.render(scene, camera);
   });

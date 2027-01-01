@@ -124,6 +124,7 @@ export function createCharacterAnimator(THREE, root, clips = [], options = {}) {
   const fadeSeconds = Number.isFinite(options.fadeSeconds) ? Math.max(0, options.fadeSeconds) : 0.22;
   const mixer = new THREE.AnimationMixer(root);
   const semanticClips = new Map();
+  const knownActions = new Set();
 
   for (const clip of clips) {
     const semantic = classifyAnimationClip(clip?.name);
@@ -150,6 +151,7 @@ export function createCharacterAnimator(THREE, root, clips = [], options = {}) {
     const loop = settings.loop !== false;
     const restart = settings.restart === true;
     const action = mixer.clipAction(clip);
+    knownActions.add(action);
     if (action === currentAction && !restart && !oneShotAction) {
       currentState = state;
       return true;
@@ -176,7 +178,6 @@ export function createCharacterAnimator(THREE, root, clips = [], options = {}) {
     const clip = semanticClips.get(state);
     if (!clip) return false;
     if (oneShotAction) {
-      oneShotAction.stop();
       oneShotAction = null;
       oneShotSemantic = null;
     }
@@ -238,7 +239,6 @@ export function createCharacterAnimator(THREE, root, clips = [], options = {}) {
       }
 
       if (oneShotSemantic === "jump") {
-        oneShotAction?.stop();
         oneShotAction = null;
         oneShotSemantic = null;
         if (semanticClips.has("land")) return playOneShot("land", { returnState: locomotionState });
@@ -282,7 +282,7 @@ export function createCharacterAnimator(THREE, root, clips = [], options = {}) {
       ensureUsable();
       if (!Number.isFinite(rate) || rate < 0.1 || rate > 3) throw new RangeError("Playback rate must be between 0.1 and 3.");
       playbackRate = rate;
-      for (const action of mixer._actions || []) action.setEffectiveTimeScale(rate);
+      for (const action of knownActions) action.setEffectiveTimeScale(rate);
       return playbackRate;
     },
 
@@ -297,6 +297,7 @@ export function createCharacterAnimator(THREE, root, clips = [], options = {}) {
       mixer.removeEventListener("finished", onFinished);
       mixer.stopAllAction();
       mixer.uncacheRoot(root);
+      knownActions.clear();
       currentAction = null;
       oneShotAction = null;
       oneShotSemantic = null;
