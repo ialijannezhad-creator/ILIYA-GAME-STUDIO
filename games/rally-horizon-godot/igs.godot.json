@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "minimum_version": "4.3",
+  "import": true,
+  "check_scripts": true,
+  "scripts": null,
+  "test_script": "res://tests/smoke_test.gd",
+  "run_main_scene": true,
+  "quit_after_frames": 90,
+  "fail_on_error_output": true,
+  "export": {
+    "enabled": false,
+    "kind": "debug",
+    "preset": "",
+    "output": "build/rally-horizon"
+  }
+}
