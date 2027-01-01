@@ -10,7 +10,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       }
     }
   </script>
@@ -34,6 +35,7 @@
         <div class="stat"><strong id="token-value">00</strong><small>TOKENS</small></div>
       </div>
       <div class="hud-actions">
+        <button id="igs-quality" class="quality-button" type="button" aria-label="Change graphics quality">GFX · ULTRA</button>
         <button id="igs-pause" class="icon-button" type="button" disabled aria-label="Pause game">Ⅱ</button>
         <button id="igs-restart" class="icon-button" type="button" aria-label="Restart stage">↻</button>
       </div>
