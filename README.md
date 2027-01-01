@@ -85,7 +85,7 @@ These files configure Copilot agent roles; they do not themselves install game e
 Selected Copilot custom agents now have bounded access to the repository-owned [IGS MCP production toolchain](tools/IGS_MCP_TOOLCHAIN.md).
 
 - Detect Blender, Godot, Unity, Unreal, Node.js and Playwright availability.
-- Generate a procedural rally vehicle from Blender as editable .blend, portable .glb and PNG preview.
+- Generate a procedural rally vehicle from Blender as editable .blend, portable .glb and geometry-derived CPU preview PNG (not a full GPU render).
 - Audit GLB/glTF assets, run browser QA, and invoke the existing native engine validators.
 - MCP tools are allow-listed per agent; there is no generic shell or arbitrary-script MCP tool.
 - The Blender pipeline is available through the [IGS 3D Asset Pipeline workflow](.github/workflows/igs-3d-asset-pipeline.yml), with uploaded build artifacts.
