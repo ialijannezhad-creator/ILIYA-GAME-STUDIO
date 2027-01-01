@@ -46,6 +46,14 @@ button { font: inherit; }
   border-radius: 10px; background: rgba(9, 20, 26, .52); color: var(--ink); cursor: pointer;
   font-size: 18px; transition: background .15s, transform .15s;
 }
+.quality-button {
+  min-height: 35px; padding: 0 10px; border: 1px solid rgba(216,255,98,.38);
+  border-radius: 9px; background: rgba(13, 26, 31, .72); color: var(--lime);
+  font-size: 8px; font-weight: 900; letter-spacing: .12em; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 0 18px rgba(216,255,98,.08); transition: background .15s, border-color .15s;
+}
+.quality-button:hover { background: rgba(216,255,98,.12); border-color: var(--lime); }
+#igs-game[data-quality="ultra"] .quality-button { box-shadow: 0 0 18px rgba(216,255,98,.16); }
 .icon-button:hover:not(:disabled) { background: rgba(216, 255, 98, .16); transform: translateY(-1px); }
 .icon-button:disabled { opacity: .45; cursor: not-allowed; }
 .progress-wrap {
@@ -99,7 +107,7 @@ button { font: inherit; }
 .career-bar > span { color: #b7c6bd; font-size: 8px; font-weight: 800; letter-spacing: .16em; }
 .career-bar strong { color: var(--lime); font-size: 16px; font-variant-numeric: tabular-nums; }
 .career-bar small { font-size: 8px; letter-spacing: .1em; }
-.intro-card { width: min(680px, calc(100vw - 36px)); max-height: calc(100dvh - 120px); overflow-y: auto; scrollbar-width: thin; }
+.intro-card { width: min(560px, 44vw); max-height: calc(100dvh - 120px); overflow-y: auto; scrollbar-width: thin; left: 27%; }
 .intro-card h1 { margin-top: 10px; font-size: clamp(36px, 5vw, 48px); }
 .intro-card > p { max-width: 540px; }
 .selection-block { margin-top: 14px; }
@@ -164,11 +172,12 @@ button { font: inherit; }
   .stat strong { font-size: 15px; } .speed-stat strong { font-size: 20px; }
   .stat small { font-size: 7px; }
   .icon-button { width: 33px; height: 33px; }
+  .quality-button { min-height: 31px; padding: 0 7px; font-size: 7px; }
   .hud-actions { gap: 5px; }
   .progress-wrap { top: 58px; left: 13px; right: 13px; max-width: none; }
   .status-pill { top: 91px; left: 13px; font-size: 7px; }
   .screen-card { top: 47%; padding: 21px 17px 17px; border-radius: 18px; }
-  .intro-card { top: 50%; width: calc(100vw - 22px); max-height: calc(100dvh - 110px); }
+  .intro-card { top: 50%; left: 50%; width: calc(100vw - 22px); max-height: calc(100dvh - 110px); }
   .intro-card h1 { font-size: 37px; }
   .career-bar { margin: 11px 0 9px; padding: 8px 10px; }
   .selection-block { margin-top: 10px; }
@@ -188,6 +197,7 @@ button { font: inherit; }
   .steer-button { width: 52px; height: 52px; border-radius: 15px; }
   .brake-button { min-width: 54px; height: 48px; } .gas-button { min-width: 68px; height: 59px; }
   .bottom-bar { left: 13px; right: 13px; bottom: 8px; font-size: 6px; }
+  .bottom-bar span:last-child { display: none; }
 }
 @media (max-height: 650px) and (min-width: 761px) {
   .screen-card { top: 55%; transform: translate(-50%, -50%) scale(.88); }
