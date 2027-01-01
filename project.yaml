@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.31.0"
+  version: "1.32.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -14,7 +14,7 @@ quality:
   target_fps_minimum: 30
   report_unverified_results: true
 workflows:
-  - external-model-agent-runtime
+  - external-model-agent-runtime\n  - free-llm-provider-bridge
   - bounded-tool-execution
   - specialist-agent-routing
   - task-management
