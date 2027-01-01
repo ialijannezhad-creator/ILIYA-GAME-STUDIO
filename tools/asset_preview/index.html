@@ -23,6 +23,11 @@
   </header>
   <main class="layout">
     <section class="viewer-column">
+      <div class="toolbar library-toolbar">
+        <select id="libraryAssets" aria-label="Approved library assets"><option value="">Loading approved library…</option></select>
+        <button id="loadLibraryAsset" disabled>Load from library</button>
+        <span id="libraryCount" class="library-count">Library: checking…</span>
+      </div>
       <div class="toolbar">
         <label class="file-button">Open GLB / GLTF<input id="modelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"></label>
         <label class="file-button secondary">Open asset folder<input id="folderFiles" type="file" webkitdirectory directory multiple></label>
