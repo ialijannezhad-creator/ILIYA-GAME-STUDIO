@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.9.0**
+**Framework version: 1.10.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -116,6 +116,17 @@ node tools/fixtures/runtime-optimizer/smoke.mjs
 
 Mark only confirmed static meshes with `userData.igsStatic = true`, then run `createStaticInstanceBatches(scene)`. Animated, skinned, morph-target, transparent, custom-shader, hidden, and child-bearing meshes are excluded. LOD levels must be authored separately and visually inspected. The module reports estimated draw-call savings; use actual `renderer.info` counters and a physical target device for performance evidence. See [tools/RUNTIME_OPTIMIZATION.md](tools/RUNTIME_OPTIMIZATION.md).
 
+### Advanced graphics & lighting profiler
+
+The read-only Three.js profiler `tools/graphics_profiler.mjs` audits renderer resolution, draw calls, triangles, light types, shadow-map cost, material/texture references, post-processing passes, and CPU-observed frame intervals. It generates configurable mobile/desktop budget warnings and targeted recommendations without automatically changing the scene or renderer.
+
+```bash
+node --test tools/test_graphics_profiler.mjs
+node tools/fixtures/graphics-profiler/smoke.mjs
+```
+
+Use `profileGraphics(scene, renderer, { target: "mobile", composer })` to capture a report and `compareGraphicsProfiles(before, after)` to compare changes under the same conditions. Texture memory is an estimate, post-processing pass count is not GPU timing, and frame intervals are not isolated GPU time. Calibrate budgets and validate on the physical target device. See [tools/GRAPHICS_PROFILING.md](tools/GRAPHICS_PROFILING.md) and [templates/graphics-profiles.example.json](templates/graphics-profiles.example.json).
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -137,13 +148,13 @@ The reusable workflow always runs static validation. If the game repository cont
 
 ## Production toolkit
 
-- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, and visual/performance audit.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, and runtime performance.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, and release.
+- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, and graphics profiling.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, and graphics profiling.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
