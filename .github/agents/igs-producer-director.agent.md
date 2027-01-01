@@ -2,7 +2,13 @@
 name: igs-producer-director
 description: Leads ILIYA GAME STUDIO production, decomposes game requests, delegates specialist work, integrates results, and owns delivery quality.
 target: github-copilot
-tools: ["read", "search", "edit", "execute", "agent", "github/*", "playwright/*"]
+tools: ["read","search","edit","execute","agent","github/*","playwright/*","\"igs-production-toolchain/igs_toolchain_status\"","\"igs-production-toolchain/igs_project_audit\"","\"igs-production-toolchain/igs_asset_audit\"","\"igs-production-toolchain/igs_generate_demo_vehicle\"","\"igs-production-toolchain/igs_web_qa\"","\"igs-production-toolchain/igs_godot_validate\"","\"igs-production-toolchain/igs_unity_validate\"","\"igs-production-toolchain/igs_unreal_automation_test\""]
+mcp-servers:
+  igs-production-toolchain:
+    type: local
+    command: python3
+    args: ["tools/igs_mcp_server.py"]
+    tools: ["igs_toolchain_status", "igs_project_audit", "igs_asset_audit", "igs_generate_demo_vehicle", "igs_web_qa", "igs_godot_validate", "igs_unity_validate", "igs_unreal_automation_test"]
 ---
 
 # IGS Producer & Creative Director
