@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.31.0**
+**Framework version: 1.32.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -41,3 +41,15 @@ Run static checks with:
     python tools/igs.py doctor /path/to/game
     python tools/igs.py validate /path/to/game
     python -m unittest discover -s tests -p "test_*.py" -v
+
+## Free LLM Provider Bridge (1.32.0)
+
+The [FreeLLMs provider directory](https://github.com/freellms/awesome-freellm-apis) is now integrated as a small, reviewed provider-preset catalog for Groq, Google Gemini, Cerebras, and Z AI.
+
+- List presets: `python tools/free_llm_bridge.py list`
+- Print non-secret runtime settings: `python tools/free_llm_bridge.py configure --provider groq --model MODEL_ID`
+- Uses the existing Agent Runtime; it does not create accounts, obtain API keys, or make a live connection by itself.
+- Provider quotas, free-tier eligibility, model IDs, and tool-calling support must be verified with the provider.
+- API keys remain private environment variables and must never be committed.
+
+See [Free LLM Bridge documentation](tools/FREE_LLM_BRIDGE.md). This is for the IGS Agent Runtime, not a direct Claude Code backend. The upstream Claude Code example uses OpenRouter and notes a USD 10 top-up.
