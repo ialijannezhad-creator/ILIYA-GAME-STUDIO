@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.38.0**
+**Framework version: 1.39.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -132,3 +132,20 @@ node tests/rally_horizon_browser.mjs games/rally-horizon/project
 ```
 
 **Evidence boundary:** this is a playable vertical slice, not a finished commercial game. CI browser tests do not replace visual review or performance testing on a physical Android phone.
+
+
+## 3D Vehicle, Garage & Rendering Studio (1.39.0)
+
+Rally Horizon now has detailed procedural 3D vehicle assemblies and a configurable rendering pipeline.
+
+- Three vehicle variants: Trailfox expedition 4×4, Dust Runner desert rally and Apex GT track sport.
+- Separate body panels, glass, emissive lamps, alloy wheels, brake discs, fender arches, visible springs/dampers and unique roof/wing equipment.
+- Four independent wheel rigs animate spin, front-wheel steering and suspension travel; body pitch/roll and garage turntable motion are animated.
+- Lit 3D showroom platform with vehicle selection and dedicated fill/rim lighting.
+- Dynamic directional light/shadows follow the moving vehicle, plus motion-driven bloom and custom directional motion blur.
+- Three runtime presets: Ultra (2048 shadow map + bloom/motion blur), Balanced (1024 dynamic shadows + lighter post-processing), and Performance (no heavy post-processing).
+- Playwright verifies model part counts, four animated wheel rigs, graphics preset switching, and desktop/mobile regression alongside the championship flow.
+
+**Asset boundary:** vehicle models are original procedural Three.js mesh assemblies built in source code. They are real 3D models, but they are not imported artist-authored GLB assets or a skeletal animation package. No physical Galaxy A12 performance claim is made until tested on device.
+
+See [Rally Horizon asset provenance](examples/rally-horizon/assets/ASSET_MANIFEST.md).
