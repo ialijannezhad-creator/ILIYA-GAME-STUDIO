@@ -1,6 +1,6 @@
 # Rally Horizon — Playable Vertical Slice
 
-Rally Horizon is the first playable game sample produced by the ILIYA GAME STUDIO production pipeline.
+Rally Horizon is a mobile-first arcade rally prototype produced by the ILIYA GAME STUDIO production pipeline. It now includes a three-stage championship and a persistent vehicle garage.
 
 ## Run
 
@@ -31,4 +31,4 @@ The test exercises the start, steering, pause, resume, restart and mobile touch-
 
 ## Current scope
 
-This is a playable vertical slice, not a finished commercial game. Vehicle handling, track variety, licensed hero art, original sound, advanced suspension, save/progression systems and target-device profiling remain future production work.
+This is a playable prototype, not a finished commercial game. More vehicle models, fine-tuned physics, audio, visual polish, additional race modes and target-device profiling remain future production work.
