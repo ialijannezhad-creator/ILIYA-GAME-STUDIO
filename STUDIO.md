@@ -4,7 +4,7 @@
 Build polished, playable games through disciplined AI-assisted work. Visual quality, game feel, engineering reliability, automation, and target-device performance must be considered together.
 
 ## Roles
-Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, Producer, Automation Engineer, Browser QA Engineer, and Visual Performance Analyst. Role cards are in `agents/`.
+Creative Director, Game Designer, Technical Director, Lead Programmer, Art Director, Technical Artist, Audio Director, Performance Analyst, QA Tester, Producer, Automation Engineer, Browser QA Engineer, and Visual Performance Analyst, and 3D Asset Auditor. Role cards are in `agents/`.
 
 ## Project rules
 1. Inspect existing files and architecture before editing.
@@ -18,9 +18,9 @@ Creative Director, Game Designer, Technical Director, Lead Programmer, Art Direc
 9. Do not invent assets, paths, APIs, test results, or repository state.
 
 ## Automation and QA
-Use `tools/igs.py` for static checks. Use `tools/web_qa.mjs` with a project-specific `igs.webqa.json` for browser smoke tests and browser performance sampling of HTML/Three.js builds. Use `tools/visual_analyzer.py` to measure screenshot pixel statistics when Pillow is installed.
+Use `tools/igs.py` for static checks. Use `tools/web_qa.mjs` with a project-specific `igs.webqa.json` for browser smoke tests and browser performance sampling of HTML/Three.js builds. Use `tools/visual_analyzer.py` to measure screenshot pixel statistics when Pillow is installed. Use `tools/asset_audit.py` to preflight GLB/glTF structure, resources, mesh estimates, animation channels, and skin joints.
 
-Treat static scans, unit tests, browser smoke tests, frame-time samples, screenshot metrics, feature tests, visual review, engine builds, and physical-device measurements as different evidence levels. Passing one does not imply passing the others.
+Treat static scans, unit tests, browser smoke tests, frame-time samples, screenshot metrics, structural 3D asset audits, feature tests, visual review, engine builds, and physical-device measurements as different evidence levels. Passing one does not imply passing the others.
 
 ## Response contract
 Report roles used, what was inspected, plan, files changed, implemented behavior, incomplete items/risks, tests actually run, and manual checks still needed.
