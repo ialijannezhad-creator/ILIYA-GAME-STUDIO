@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const root = path.resolve(process.argv[2] || "examples/rally-horizon");
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml"
+};
+
+async function createServer() {
+  const server = http.createServer(async (request, response) => {
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(request.url || "/", "http://localhost").pathname);
+    } catch {
+      response.writeHead(400).end("Bad request");
+      return;
+    }
+    if (pathname.endsWith("/")) pathname += "index.html";
+    const file = path.resolve(root, "." + pathname);
+    if (file !== root && !file.startsWith(root + path.sep)) {
+      response.writeHead(403).end("Forbidden");
+      return;
+    }
+    try {
+      const bytes = await fs.readFile(file);
+      response.writeHead(200, {
+        "content-type": mime[path.extname(file).toLowerCase()] || "application/octet-stream",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff"
+      });
+      response.end(bytes);
+    } catch (error) {
+      response.writeHead(error.code === "ENOENT" ? 404 : 500).end("File unavailable");
+    }
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  return { server, url: "http://127.0.0.1:" + address.port + "/" };
+}
+
+async function waitForState(page, expected) {
+  await page.waitForFunction(
+    (state) => window.__IGS_RALLY_TEST__?.snapshot().state === state,
+    expected,
+    { timeout: 10000 }
+  );
+}
+
+const { server, url } = await createServer();
+let browser;
+const failures = [];
+try {
+  browser = await chromium.launch({
+    headless: true,
+    args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl"]
+  });
+
+  const desktop = await browser.newPage({ viewport: { width: 1365, height: 768 } });
+  desktop.on("pageerror", (error) => failures.push("desktop pageerror: " + error.message));
+  desktop.on("console", (message) => {
+    if (message.type() === "error") failures.push("desktop console: " + message.text());
+  });
+  const response = await desktop.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(response?.status(), 200, "desktop game entry should load");
+  await desktop.waitForFunction(() => window.__IGS_RALLY_TEST__?.ready === true, null, { timeout: 20000 });
+  assert.equal((await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().state)), "ready");
+
+  await desktop.locator("#igs-start").click();
+  await waitForState(desktop, "running");
+  const startProgress = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().progress);
+
+  await desktop.keyboard.down("ArrowRight");
+  await desktop.waitForTimeout(420);
+  await desktop.keyboard.up("ArrowRight");
+  const steered = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.ok(steered.laneOffset > 0.35, "keyboard steering should change the vehicle lane");
+  assert.ok(steered.progress > startProgress, "the rally should advance while running");
+
+  await desktop.locator("#igs-pause").click();
+  await waitForState(desktop, "paused");
+  const pausedProgress = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().progress);
+  await desktop.waitForTimeout(550);
+  const stillPausedProgress = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().progress);
+  assert.ok(Math.abs(stillPausedProgress - pausedProgress) < 0.02, "progress must stop while paused");
+
+  await desktop.locator("#igs-pause").click();
+  await waitForState(desktop, "running");
+  await desktop.waitForTimeout(350);
+  const resumedProgress = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().progress);
+  assert.ok(resumedProgress > pausedProgress, "resume should continue the stage");
+
+  await desktop.locator("#igs-restart").click();
+  await waitForState(desktop, "running");
+  const restarted = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.ok(restarted.progress < 0.1, "restart should reset stage progress");
+  assert.equal(restarted.tokensCollected, 0, "restart should reset collectibles");
+
+  const mobile = await browser.newPage({
+    viewport: { width: 360, height: 800 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1
+  });
+  mobile.on("pageerror", (error) => failures.push("mobile pageerror: " + error.message));
+  mobile.on("console", (message) => {
+    if (message.type() === "error") failures.push("mobile console: " + message.text());
+  });
+  const mobileResponse = await mobile.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(mobileResponse?.status(), 200, "mobile game entry should load");
+  await mobile.waitForFunction(() => window.__IGS_RALLY_TEST__?.ready === true, null, { timeout: 20000 });
+  assert.ok(await mobile.locator("#touch-left").isVisible(), "left touch control should be visible");
+  assert.ok(await mobile.locator("#touch-right").isVisible(), "right touch control should be visible");
+  assert.ok(await mobile.locator("#touch-gas").isVisible(), "gas pedal should be visible");
+
+  await mobile.locator("#igs-start").click();
+  await waitForState(mobile, "running");
+  await mobile.locator("#touch-right").dispatchEvent("pointerdown", {
+    pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true
+  });
+  await mobile.waitForTimeout(320);
+  await mobile.locator("#touch-right").dispatchEvent("pointerup", {
+    pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true
+  });
+  const mobileState = await mobile.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.ok(mobileState.laneOffset > 0.2, "touch steering should change the vehicle lane");
+  assert.ok(mobileState.progress > 0, "mobile race should advance");
+
+  await mobile.screenshot({ path: path.resolve("artifacts/rally-horizon-mobile.png"), fullPage: true });
+  assert.deepEqual(failures, [], "browser should not emit page or console errors");
+  console.log("Rally Horizon browser smoke passed:");
+  console.log("- Desktop start, steering, pause, resume and restart");
+  console.log("- Mobile layout, touch steering and active gameplay");
+  console.log("- No uncaught page or console errors");
+} finally {
+  if (browser) await browser.close();
+  await new Promise((resolve) => server.close(resolve));
+}
