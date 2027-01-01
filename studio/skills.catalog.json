@@ -1,0 +1,906 @@
+{
+  "schema_version": 1,
+  "source_note": "75 concise reusable skill/workflow definitions adapted to this repository; these are callable task recipes, not model invocations.",
+  "skills": [
+    {
+      "id": "project-intake",
+      "category": "intake",
+      "summary": "project intake",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "project intake"
+    },
+    {
+      "id": "repository-reconnaissance",
+      "category": "design",
+      "summary": "repository reconnaissance",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "repository reconnaissance"
+    },
+    {
+      "id": "engine-detection",
+      "category": "design",
+      "summary": "engine detection",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "engine detection"
+    },
+    {
+      "id": "requirements-breakdown",
+      "category": "design",
+      "summary": "requirements breakdown",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "requirements breakdown"
+    },
+    {
+      "id": "game-concept",
+      "category": "design",
+      "summary": "game concept",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "game concept"
+    },
+    {
+      "id": "core-game-loop",
+      "category": "design",
+      "summary": "core game loop",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "core game loop"
+    },
+    {
+      "id": "mechanics-design",
+      "category": "design",
+      "summary": "mechanics design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "mechanics design"
+    },
+    {
+      "id": "progression-design",
+      "category": "design",
+      "summary": "progression design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "progression design"
+    },
+    {
+      "id": "difficulty-balancing",
+      "category": "design",
+      "summary": "difficulty balancing",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "difficulty balancing"
+    },
+    {
+      "id": "economy-balancing",
+      "category": "design",
+      "summary": "economy balancing",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "economy balancing"
+    },
+    {
+      "id": "narrative-outline",
+      "category": "content",
+      "summary": "narrative outline",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "narrative outline"
+    },
+    {
+      "id": "quest-design",
+      "category": "content",
+      "summary": "quest design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "quest design"
+    },
+    {
+      "id": "dialogue-pass",
+      "category": "content",
+      "summary": "dialogue pass",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "dialogue pass"
+    },
+    {
+      "id": "level-blockout",
+      "category": "world",
+      "summary": "level blockout",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "level blockout"
+    },
+    {
+      "id": "world-layout",
+      "category": "world",
+      "summary": "world layout",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "world layout"
+    },
+    {
+      "id": "biome-design",
+      "category": "world",
+      "summary": "biome design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "biome design"
+    },
+    {
+      "id": "encounter-pacing",
+      "category": "world",
+      "summary": "encounter pacing",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "encounter pacing"
+    },
+    {
+      "id": "technical-architecture",
+      "category": "architecture",
+      "summary": "technical architecture",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "technical architecture"
+    },
+    {
+      "id": "architecture-review",
+      "category": "review",
+      "summary": "architecture review",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "architecture review"
+    },
+    {
+      "id": "engine-migration-assessment",
+      "category": "architecture",
+      "summary": "engine migration assessment",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "engine migration assessment"
+    },
+    {
+      "id": "web-threejs-bootstrap",
+      "category": "web",
+      "summary": "web threejs bootstrap",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "web threejs bootstrap"
+    },
+    {
+      "id": "webgl-rendering-setup",
+      "category": "web",
+      "summary": "webgl rendering setup",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "webgl rendering setup"
+    },
+    {
+      "id": "browser-input-system",
+      "category": "web",
+      "summary": "browser input system",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "browser input system"
+    },
+    {
+      "id": "responsive-game-ui",
+      "category": "ui",
+      "summary": "responsive game ui",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "responsive game ui"
+    },
+    {
+      "id": "godot-project-setup",
+      "category": "godot",
+      "summary": "godot project setup",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "godot project setup"
+    },
+    {
+      "id": "godot-scene-architecture",
+      "category": "godot",
+      "summary": "godot scene architecture",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "godot scene architecture"
+    },
+    {
+      "id": "godot-gdscript-implementation",
+      "category": "godot",
+      "summary": "godot gdscript implementation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "godot gdscript implementation"
+    },
+    {
+      "id": "godot-csharp-implementation",
+      "category": "godot",
+      "summary": "godot csharp implementation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "godot csharp implementation"
+    },
+    {
+      "id": "godot-export-validation",
+      "category": "build",
+      "summary": "godot export validation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "godot export validation"
+    },
+    {
+      "id": "unity-project-setup",
+      "category": "unity",
+      "summary": "unity project setup",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unity project setup"
+    },
+    {
+      "id": "unity-scene-architecture",
+      "category": "unity",
+      "summary": "unity scene architecture",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unity scene architecture"
+    },
+    {
+      "id": "unity-csharp-implementation",
+      "category": "unity",
+      "summary": "unity csharp implementation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unity csharp implementation"
+    },
+    {
+      "id": "unity-addressables-plan",
+      "category": "unity",
+      "summary": "unity addressables plan",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unity addressables plan"
+    },
+    {
+      "id": "unity-build-validation",
+      "category": "build",
+      "summary": "unity build validation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unity build validation"
+    },
+    {
+      "id": "unreal-project-setup",
+      "category": "unreal",
+      "summary": "unreal project setup",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unreal project setup"
+    },
+    {
+      "id": "unreal-blueprint-implementation",
+      "category": "unreal",
+      "summary": "unreal blueprint implementation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unreal blueprint implementation"
+    },
+    {
+      "id": "unreal-cpp-implementation",
+      "category": "unreal",
+      "summary": "unreal cpp implementation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unreal cpp implementation"
+    },
+    {
+      "id": "unreal-material-workflow",
+      "category": "build",
+      "summary": "unreal material workflow",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unreal material workflow"
+    },
+    {
+      "id": "unreal-packaging-validation",
+      "category": "gameplay",
+      "summary": "unreal packaging validation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "unreal packaging validation"
+    },
+    {
+      "id": "player-controller",
+      "category": "gameplay",
+      "summary": "player controller",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "player controller"
+    },
+    {
+      "id": "camera-system",
+      "category": "gameplay",
+      "summary": "camera system",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "camera system"
+    },
+    {
+      "id": "physics-and-collision",
+      "category": "ai",
+      "summary": "physics and collision",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "physics and collision"
+    },
+    {
+      "id": "npc-behavior",
+      "category": "ai",
+      "summary": "npc behavior",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "npc behavior"
+    },
+    {
+      "id": "navigation-ai",
+      "category": "network",
+      "summary": "navigation ai",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "navigation ai"
+    },
+    {
+      "id": "multiplayer-design-review",
+      "category": "art",
+      "summary": "multiplayer design review",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "multiplayer design review"
+    },
+    {
+      "id": "character-art-brief",
+      "category": "assets",
+      "summary": "character art brief",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "character art brief"
+    },
+    {
+      "id": "3d-asset-specification",
+      "category": "assets",
+      "summary": "3d asset specification",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "3d asset specification"
+    },
+    {
+      "id": "mesh-and-topology-audit",
+      "category": "assets",
+      "summary": "mesh and topology audit",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "mesh and topology audit"
+    },
+    {
+      "id": "lod-generation",
+      "category": "assets",
+      "summary": "lod generation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "lod generation"
+    },
+    {
+      "id": "texture-budget-audit",
+      "category": "assets",
+      "summary": "texture budget audit",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "texture budget audit"
+    },
+    {
+      "id": "rigging-readiness",
+      "category": "animation",
+      "summary": "rigging readiness",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "rigging readiness"
+    },
+    {
+      "id": "animation-state-machine",
+      "category": "graphics",
+      "summary": "animation state machine",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "animation state machine"
+    },
+    {
+      "id": "vfx-design",
+      "category": "graphics",
+      "summary": "vfx design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "vfx design"
+    },
+    {
+      "id": "lighting-and-shadow-review",
+      "category": "audio",
+      "summary": "lighting and shadow review",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "lighting and shadow review"
+    },
+    {
+      "id": "audio-implementation-brief",
+      "category": "ui",
+      "summary": "audio implementation brief",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "audio implementation brief"
+    },
+    {
+      "id": "ui-wireframe",
+      "category": "ui",
+      "summary": "ui wireframe",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "ui wireframe"
+    },
+    {
+      "id": "accessibility-review",
+      "category": "performance",
+      "summary": "accessibility review",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "accessibility review"
+    },
+    {
+      "id": "mobile-performance-audit",
+      "category": "performance",
+      "summary": "mobile performance audit",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "mobile performance audit"
+    },
+    {
+      "id": "graphics-profiling",
+      "category": "performance",
+      "summary": "graphics profiling",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "graphics profiling"
+    },
+    {
+      "id": "memory-budget-review",
+      "category": "assets",
+      "summary": "memory budget review",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "memory budget review"
+    },
+    {
+      "id": "asset-import-pipeline",
+      "category": "qa",
+      "summary": "asset import pipeline",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "asset import pipeline"
+    },
+    {
+      "id": "automated-unit-tests",
+      "category": "qa",
+      "summary": "automated unit tests",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "automated unit tests"
+    },
+    {
+      "id": "static-project-audit",
+      "category": "qa",
+      "summary": "static project audit",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "static project audit"
+    },
+    {
+      "id": "browser-smoke-test",
+      "category": "qa",
+      "summary": "browser smoke test",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "browser smoke test"
+    },
+    {
+      "id": "scenario-playtest",
+      "category": "qa",
+      "summary": "scenario playtest",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "scenario playtest"
+    },
+    {
+      "id": "regression-test-plan",
+      "category": "qa",
+      "summary": "regression test plan",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "regression test plan"
+    },
+    {
+      "id": "bug-triage",
+      "category": "qa",
+      "summary": "bug triage",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "bug triage"
+    },
+    {
+      "id": "test-evidence-report",
+      "category": "qa",
+      "summary": "test evidence report",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "test evidence report"
+    },
+    {
+      "id": "build-and-release-checklist",
+      "category": "release",
+      "summary": "build and release checklist",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "build and release checklist"
+    },
+    {
+      "id": "localization-review",
+      "category": "content",
+      "summary": "localization review",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "localization review"
+    },
+    {
+      "id": "security-and-secrets-audit",
+      "category": "security",
+      "summary": "security and secrets audit",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "security and secrets audit"
+    },
+    {
+      "id": "dependency-audit",
+      "category": "security",
+      "summary": "dependency audit",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "dependency audit"
+    },
+    {
+      "id": "crash-reproduction-plan",
+      "category": "qa",
+      "summary": "crash reproduction plan",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "crash reproduction plan"
+    },
+    {
+      "id": "performance-regression-check",
+      "category": "performance",
+      "summary": "performance regression check",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "performance regression check"
+    },
+    {
+      "id": "final-quality-gate",
+      "category": "qa",
+      "summary": "final quality gate",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "trigger": "final quality gate"
+    }
+  ]
+}
