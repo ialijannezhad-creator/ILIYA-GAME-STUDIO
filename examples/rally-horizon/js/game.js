@@ -992,6 +992,7 @@ try {
       coins: profile.coins, selectedVehicle: profile.selectedVehicle, ownedVehicles: [...profile.ownedVehicles],
       selectedTrack: activeTrack.id, unlockedTracks: [...profile.unlockedTracks], completedTracks: [...profile.completedTracks],
       quality: qualityLevel, postProcessing: Boolean(composer), dynamicShadows: Boolean(sunLight?.castShadow),
+      touchInput: { ...touch },
       animatedWheels: vehicle.userData.wheelRigs?.length === 4, vehicleModel: selectedCar().id,
       modelClass: vehicle.userData.modelClass, modelParts: vehicle.userData.meshPartCount,
       shadowMapSize: sunLight?.shadow.mapSize.x || 0
