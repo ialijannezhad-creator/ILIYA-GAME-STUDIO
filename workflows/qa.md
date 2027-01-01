@@ -5,15 +5,18 @@ Use separate evidence levels. Do not confuse a static scan with a real runtime t
 ## Level 1 — Static validation
 Run `python tools/igs.py validate <project>` to inspect supported manifests and local references.
 
-## Level 2 — Browser smoke test
+## Level 2 — Browser smoke and performance test
 For a web build, copy `templates/igs.webqa.example.json` into the game project as `igs.webqa.json`, customize it, install Playwright, and run `tools/web_qa.mjs`.
 
-Review console errors, uncaught exceptions, failed requests, required visible selectors, canvas dimensions, click checks, screenshots, and the generated report.
+Review console errors, uncaught exceptions, failed requests, required visible selectors, canvas dimensions, click checks, screenshots, browser frame-time/FPS samples, long tasks, and resource timing.
 
-## Level 3 — Feature tests
+## Level 3 — Screenshot metrics
+Install Pillow using `tools/requirements-visual.txt` and run `tools/visual_analyzer.py` on the captured screenshots. Review images manually; the analyzer reports pixel statistics only.
+
+## Level 4 — Feature tests
 Write project-specific tests for game rules, input, state transitions, save/load, collisions, progression, and failure/recovery. Generic browser smoke tests cannot infer game rules.
 
-## Level 4 — Target-device QA
+## Level 5 — Target-device QA
 Test the real build on physical target hardware. Record device, OS, browser/runtime, build/commit, duration, frame time, memory, thermal behavior, controls, and reproducible defects.
 
 ## Rules
