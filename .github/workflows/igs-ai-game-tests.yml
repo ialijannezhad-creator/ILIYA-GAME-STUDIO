@@ -1,0 +1,31 @@
+name: IGS AI Game Creator Tests
+
+on:
+  push:
+    paths:
+      - "tools/ai_game.py"
+      - "tests/**"
+      - ".github/workflows/igs-ai-game-tests.yml"
+  pull_request:
+    paths:
+      - "tools/ai_game.py"
+      - "tests/**"
+      - ".github/workflows/igs-ai-game-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-regression-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile game creator
+        run: python -m py_compile tools/ai_game.py
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
