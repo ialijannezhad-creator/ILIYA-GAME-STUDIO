@@ -3,7 +3,7 @@ name: IGS Agent Runtime Tests
 on:
   push:
     paths:
-      - "tools/agent_runtime.py"
+      - "tools/agent_runtime.py"\n      - "tools/free_llm_bridge.py"\n      - "studio/free-llm-providers.json"\n      - "tests/test_free_llm_bridge.py"\n      - "tools/FREE_LLM_BRIDGE.md"
       - "tests/test_agent_runtime.py"
       - ".github/workflows/igs-agent-runtime.yml"
       - "studio/agents.registry.json"
