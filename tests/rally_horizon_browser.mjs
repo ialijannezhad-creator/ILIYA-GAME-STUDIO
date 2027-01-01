@@ -68,6 +68,7 @@ try {
 
   const browserContext = await browser.newContext({
     viewport: { width: 1365, height: 768 },
+    isMobile: true,
     hasTouch: true,
     deviceScaleFactor: 1
   });
@@ -198,11 +199,20 @@ try {
   await mobile.locator("#igs-start").click();
   await waitForState(mobile, "running");
   await mobile.locator("#touch-right").dispatchEvent("pointerdown", {
-    pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true
+    pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true
   });
-  await mobile.waitForTimeout(320);
+  await mobile.waitForFunction(
+    () => window.__IGS_RALLY_TEST__?.snapshot().touchInput?.right === true,
+    null,
+    { timeout: 5000 }
+  );
+  await mobile.waitForFunction(
+    () => window.__IGS_RALLY_TEST__?.snapshot().laneOffset > 0.2,
+    null,
+    { timeout: 8000 }
+  );
   await mobile.locator("#touch-right").dispatchEvent("pointerup", {
-    pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true
+    pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true
   });
   const mobileState = await mobile.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
   assert.ok(mobileState.laneOffset > 0.2, "touch steering should change the vehicle lane");
