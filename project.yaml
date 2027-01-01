@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.28.0"
+  version: "1.29.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -46,4 +46,5 @@ workflows:
   - scenario-qa
   - game-director
   - chat-to-studio-bridge
+  - chatgpt-studio-orchestration
   - release
