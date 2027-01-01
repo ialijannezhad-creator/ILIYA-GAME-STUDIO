@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.35.0"
+  version: "1.36.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -20,6 +20,7 @@ workflows:
   - copilot-ai-production-team
   - copilot-mcp-production-toolchain
   - blender-procedural-asset-pipeline
+  - multi-engine-game-production-pipeline
   - bounded-tool-execution
   - specialist-agent-routing
   - task-management
