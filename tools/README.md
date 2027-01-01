@@ -112,9 +112,25 @@ node tools/asset_optimizer.mjs --mode lod --input assets/prop.glb --output build
 
 LOD ratios are targets, not exact triangle guarantees. Animated, skinned, and morph-target assets are blocked by default. The tool does not create runtime LOD switching or prove visual quality. Optimized outputs should be audited and previewed in the target engine. See [ASSET_OPTIMIZATION.md](ASSET_OPTIMIZATION.md).
 
-## 7. GitHub Actions
+## 7. Runtime LOD, Instancing, and Draw-Call Budgets
 
-The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, optimizer unit tests and a real GLB optimization fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
+Install the pinned Three.js version used by the helper:
+
+```bash
+npm install three@0.170.0
+node --test tools/test_runtime_optimizer.mjs
+node tools/fixtures/runtime-optimizer/smoke.mjs
+```
+
+Import `tools/runtime_optimizer.mjs` in a Three.js project. Use `createDistanceLOD` for authored high/medium/low variants, `createStaticInstanceBatches` for explicitly tagged static meshes, `readRendererMetrics` to sample real `renderer.info` counters, and `evaluateRenderBudget` for configured warnings.
+
+Static batching requires `mesh.userData.igsStatic = true` by default. Animated hierarchies, skinned/morph meshes, transparent/custom-shader materials, meshes with children, and hidden objects are skipped. Do not opt dynamic objects into batching. Draw-call savings are estimates; validate in the actual renderer and device.
+
+See [RUNTIME_OPTIMIZATION.md](RUNTIME_OPTIMIZATION.md).
+
+## 8. GitHub Actions
+
+The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, optimizer unit tests and a real GLB optimization fixture, runtime LOD/instancing tests and smoke fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
 
 ## Evidence and limitations
 
