@@ -1,0 +1,1150 @@
+{
+  "schema_version": 1,
+  "source_note": "49 logical specialist profiles adapted for ILIYA GAME STUDIO; profiles do not spawn model processes.",
+  "roles": [
+    {
+      "id": "creative-director",
+      "name": "Creative Director",
+      "mission": "vision, scope, player experience",
+      "domain": "design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "creative",
+        "director",
+        "vision",
+        "scope",
+        "player",
+        "experience"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "game-designer",
+      "name": "Game Designer",
+      "mission": "game loop, rules, progression, balance",
+      "domain": "design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "game",
+        "designer",
+        "loop",
+        "rules",
+        "progression",
+        "balance"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "systems-designer",
+      "name": "Systems Designer",
+      "mission": "interacting mechanics and systemic design",
+      "domain": "design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "systems",
+        "designer",
+        "interacting",
+        "mechanics",
+        "systemic",
+        "design"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "narrative-designer",
+      "name": "Narrative Designer",
+      "mission": "story, quests, dialogue and lore",
+      "domain": "content",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "narrative",
+        "designer",
+        "story",
+        "quests",
+        "dialogue",
+        "lore"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "level-designer",
+      "name": "Level Designer",
+      "mission": "level flow, pacing and encounter layout",
+      "domain": "design",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "level",
+        "designer",
+        "flow",
+        "pacing",
+        "encounter",
+        "layout"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "world-builder",
+      "name": "World Builder",
+      "mission": "biomes, terrain and world composition",
+      "domain": "art",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "world",
+        "builder",
+        "biomes",
+        "terrain",
+        "composition"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "gameplay-programmer",
+      "name": "Gameplay Programmer",
+      "mission": "core mechanics and player control",
+      "domain": "code",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "gameplay",
+        "programmer",
+        "core",
+        "mechanics",
+        "player",
+        "control"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "physics-engineer",
+      "name": "Physics Engineer",
+      "mission": "collision, forces and simulation",
+      "domain": "code",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "physics",
+        "engineer",
+        "collision",
+        "forces",
+        "simulation"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "ai-programmer",
+      "name": "Game AI Programmer",
+      "mission": "NPC behavior, navigation and decision logic",
+      "domain": "code",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "programmer",
+        "behavior",
+        "navigation",
+        "decision",
+        "logic"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "network-programmer",
+      "name": "Network Programmer",
+      "mission": "multiplayer state and synchronization",
+      "domain": "code",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "network",
+        "programmer",
+        "multiplayer",
+        "state",
+        "synchronization"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "tools-programmer",
+      "name": "Tools Programmer",
+      "mission": "editor extensions and pipelines",
+      "domain": "tools",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "tools",
+        "programmer",
+        "editor",
+        "extensions",
+        "pipelines"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "technical-director",
+      "name": "Technical Director",
+      "mission": "architecture, engine strategy and risk",
+      "domain": "architecture",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "technical",
+        "director",
+        "architecture",
+        "engine",
+        "strategy",
+        "risk"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "engine-programmer",
+      "name": "Engine Programmer",
+      "mission": "engine-level systems and runtime integration",
+      "domain": "code",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "engine",
+        "programmer",
+        "level",
+        "systems",
+        "runtime",
+        "integration"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "web-threejs-engineer",
+      "name": "Web / Three.js Engineer",
+      "mission": "browser game runtime and WebGL",
+      "domain": "code",
+      "engines": [
+        "web"
+      ],
+      "triggers": [
+        "threejs",
+        "engineer",
+        "browser",
+        "game",
+        "runtime",
+        "webgl"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "godot-specialist",
+      "name": "Godot Specialist",
+      "mission": "Godot project and runtime integration",
+      "domain": "engine",
+      "engines": [
+        "godot"
+      ],
+      "triggers": [
+        "godot",
+        "specialist",
+        "project",
+        "runtime",
+        "integration"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "godot-gdscript-specialist",
+      "name": "Godot GDScript Specialist",
+      "mission": "GDScript implementation",
+      "domain": "code",
+      "engines": [
+        "godot"
+      ],
+      "triggers": [
+        "godot",
+        "gdscript",
+        "specialist",
+        "implementation"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "godot-csharp-specialist",
+      "name": "Godot C# Specialist",
+      "mission": "Godot .NET implementation",
+      "domain": "code",
+      "engines": [
+        "godot"
+      ],
+      "triggers": [
+        "godot",
+        "csharp",
+        "specialist",
+        "implementation"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "godot-shader-specialist",
+      "name": "Godot Shader Specialist",
+      "mission": "Godot shader authoring",
+      "domain": "graphics",
+      "engines": [
+        "godot"
+      ],
+      "triggers": [
+        "godot",
+        "shader",
+        "specialist",
+        "authoring"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unity-specialist",
+      "name": "Unity Specialist",
+      "mission": "Unity project and runtime integration",
+      "domain": "engine",
+      "engines": [
+        "unity"
+      ],
+      "triggers": [
+        "unity",
+        "specialist",
+        "project",
+        "runtime",
+        "integration"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unity-dots-specialist",
+      "name": "Unity DOTS Specialist",
+      "mission": "Entities and data-oriented workflows",
+      "domain": "code",
+      "engines": [
+        "unity"
+      ],
+      "triggers": [
+        "unity",
+        "dots",
+        "specialist",
+        "entities",
+        "data",
+        "oriented",
+        "workflows"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unity-shader-specialist",
+      "name": "Unity Shader Specialist",
+      "mission": "Shader Graph and HLSL",
+      "domain": "graphics",
+      "engines": [
+        "unity"
+      ],
+      "triggers": [
+        "unity",
+        "shader",
+        "specialist",
+        "graph",
+        "hlsl"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unity-ui-specialist",
+      "name": "Unity UI Specialist",
+      "mission": "uGUI and UI Toolkit",
+      "domain": "ui",
+      "engines": [
+        "unity"
+      ],
+      "triggers": [
+        "unity",
+        "specialist",
+        "ugui",
+        "toolkit"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unreal-specialist",
+      "name": "Unreal Specialist",
+      "mission": "Unreal project and runtime integration",
+      "domain": "engine",
+      "engines": [
+        "unreal"
+      ],
+      "triggers": [
+        "unreal",
+        "specialist",
+        "project",
+        "runtime",
+        "integration"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unreal-blueprint-specialist",
+      "name": "Unreal Blueprint Specialist",
+      "mission": "Blueprint gameplay systems",
+      "domain": "code",
+      "engines": [
+        "unreal"
+      ],
+      "triggers": [
+        "unreal",
+        "blueprint",
+        "specialist",
+        "gameplay",
+        "systems"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unreal-cpp-specialist",
+      "name": "Unreal C++ Specialist",
+      "mission": "Unreal C++ gameplay and modules",
+      "domain": "code",
+      "engines": [
+        "unreal"
+      ],
+      "triggers": [
+        "unreal",
+        "specialist",
+        "gameplay",
+        "modules"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "unreal-material-specialist",
+      "name": "Unreal Material Specialist",
+      "mission": "Materials and rendering graphs",
+      "domain": "graphics",
+      "engines": [
+        "unreal"
+      ],
+      "triggers": [
+        "unreal",
+        "material",
+        "specialist",
+        "materials",
+        "rendering",
+        "graphs"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "art-director",
+      "name": "Art Director",
+      "mission": "visual identity and art consistency",
+      "domain": "art",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "director",
+        "visual",
+        "identity",
+        "consistency"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "technical-artist",
+      "name": "Technical Artist",
+      "mission": "asset integration and art-engine bridge",
+      "domain": "art",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "technical",
+        "artist",
+        "asset",
+        "integration",
+        "engine",
+        "bridge"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "3d-modeling-artist",
+      "name": "3D Modeling Artist",
+      "mission": "mesh topology and modeling requirements",
+      "domain": "art",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "modeling",
+        "artist",
+        "mesh",
+        "topology",
+        "requirements"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "3d-animation-artist",
+      "name": "3D Animation Artist",
+      "mission": "rigs, clips and animation quality",
+      "domain": "animation",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "animation",
+        "artist",
+        "rigs",
+        "clips",
+        "quality"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "character-designer",
+      "name": "Character Designer",
+      "mission": "character silhouette and visual design",
+      "domain": "art",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "character",
+        "designer",
+        "silhouette",
+        "visual",
+        "design"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "vfx-artist",
+      "name": "VFX Artist",
+      "mission": "particles, impacts and visual effects",
+      "domain": "graphics",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "artist",
+        "particles",
+        "impacts",
+        "visual",
+        "effects"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "lighting-artist",
+      "name": "Lighting Artist",
+      "mission": "lighting, shadows and atmosphere",
+      "domain": "graphics",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "lighting",
+        "artist",
+        "shadows",
+        "atmosphere"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "environment-artist",
+      "name": "Environment Artist",
+      "mission": "environment assets and composition",
+      "domain": "art",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "environment",
+        "artist",
+        "assets",
+        "composition"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "ui-ux-designer",
+      "name": "UI/UX Designer",
+      "mission": "HUD, menus, accessibility and touch UX",
+      "domain": "ui",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "designer",
+        "menus",
+        "accessibility",
+        "touch"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "ui-programmer",
+      "name": "UI Programmer",
+      "mission": "interactive interface implementation",
+      "domain": "ui",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "programmer",
+        "interactive",
+        "interface",
+        "implementation"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "audio-director",
+      "name": "Audio Director",
+      "mission": "audio direction and soundscape",
+      "domain": "audio",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "audio",
+        "director",
+        "direction",
+        "soundscape"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "sound-designer",
+      "name": "Sound Designer",
+      "mission": "SFX design and implementation specs",
+      "domain": "audio",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "sound",
+        "designer",
+        "design",
+        "implementation",
+        "specs"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "composer",
+      "name": "Composer",
+      "mission": "original music briefs and adaptive score",
+      "domain": "audio",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "composer",
+        "original",
+        "music",
+        "briefs",
+        "adaptive",
+        "score"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "performance-engineer",
+      "name": "Performance Engineer",
+      "mission": "frame-time, memory and low-end tuning",
+      "domain": "performance",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "performance",
+        "engineer",
+        "frame",
+        "time",
+        "memory",
+        "tuning"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "graphics-programmer",
+      "name": "Graphics Programmer",
+      "mission": "render pipeline and shader performance",
+      "domain": "graphics",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "graphics",
+        "programmer",
+        "render",
+        "pipeline",
+        "shader",
+        "performance"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "qa-lead",
+      "name": "QA Lead",
+      "mission": "test strategy, gates and release confidence",
+      "domain": "qa",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "lead",
+        "test",
+        "strategy",
+        "gates",
+        "release",
+        "confidence"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "qa-tester",
+      "name": "QA Tester",
+      "mission": "reproducible functional and regression tests",
+      "domain": "qa",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "tester",
+        "reproducible",
+        "functional",
+        "regression",
+        "tests"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "automation-engineer",
+      "name": "Automation Engineer",
+      "mission": "CI, scripts and repeatable checks",
+      "domain": "tools",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "automation",
+        "engineer",
+        "scripts",
+        "repeatable",
+        "checks"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "build-engineer",
+      "name": "Build Engineer",
+      "mission": "reproducible builds and packaging",
+      "domain": "build",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "build",
+        "engineer",
+        "reproducible",
+        "builds",
+        "packaging"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "release-manager",
+      "name": "Release Manager",
+      "mission": "versioning, release readiness and handoff",
+      "domain": "release",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "release",
+        "manager",
+        "versioning",
+        "readiness",
+        "handoff"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "security-reviewer",
+      "name": "Security Reviewer",
+      "mission": "secrets, dependencies and safe boundaries",
+      "domain": "security",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "security",
+        "reviewer",
+        "secrets",
+        "dependencies",
+        "safe",
+        "boundaries"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "accessibility-specialist",
+      "name": "Accessibility Specialist",
+      "mission": "readability, input alternatives and accessibility",
+      "domain": "ui",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "accessibility",
+        "specialist",
+        "readability",
+        "input",
+        "alternatives"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    },
+    {
+      "id": "producer",
+      "name": "Producer",
+      "mission": "task planning, dependencies and delivery",
+      "domain": "management",
+      "engines": [
+        "web",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "triggers": [
+        "producer",
+        "task",
+        "planning",
+        "dependencies",
+        "delivery"
+      ],
+      "permissions": [
+        "read-project",
+        "propose-changes"
+      ],
+      "requires_host_agent_runtime": false
+    }
+  ]
+}
