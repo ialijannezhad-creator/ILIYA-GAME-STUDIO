@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -129,16 +132,26 @@ def _run_command(
     started = time.perf_counter()
     entry: dict[str, Any] = {"name": name, "command": command, "status": "failed"}
     try:
-        completed = subprocess.run(
-            command,
-            cwd=str(project),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout_seconds,
-            check=False,
-        )
+        run_options = {
+            "cwd": str(project),
+            "capture_output": True,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+            "timeout": timeout_seconds,
+            "check": False,
+        }
+        try:
+            completed = subprocess.run(command, **run_options)
+        except OSError as launch_error:
+            # Some CI setup actions expose Godot through a shell wrapper without a shebang.
+            # The command works from an interactive shell but direct execve from Python raises ENOEXEC.
+            if os.name != "posix" or launch_error.errno != errno.ENOEXEC:
+                raise
+            executable = shutil.which(command[0]) or command[0]
+            fallback_command = ["/bin/bash", executable, *command[1:]]
+            completed = subprocess.run(fallback_command, **run_options)
+            entry["launcher_retry"] = fallback_command
         stdout = _clean_output(completed.stdout)
         stderr = _clean_output(completed.stderr)
         combined = "\n".join(part for part in (stdout, stderr) if part)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import json
 import sys
 import tempfile
@@ -113,6 +114,22 @@ class GodotCITests(unittest.TestCase):
         self.assertFalse(report["summary"]["passed"])
         self.assertIn("export config must be an object", report["error"])
         self.assertEqual(calls, [])
+
+    def test_exec_format_wrapper_is_retried_through_bash(self):
+        calls = []
+
+        def runner(command, **kwargs):
+            calls.append(command)
+            if len(calls) == 1:
+                raise OSError(errno.ENOEXEC, "Exec format error")
+            stdout = "4.8.stable.official" if "--version" in command else "OK"
+            return SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+
+        with patch.object(godot_ci.subprocess, "run", side_effect=runner):
+            report = godot_ci.run_pipeline(self.root, "fake-godot", self.config)
+        self.assertTrue(report["summary"]["passed"], report)
+        self.assertEqual(calls[1][0], "/bin/bash")
+        self.assertEqual(report["stages"][0]["launcher_retry"][0], "/bin/bash")
 
     def test_timeout_is_recorded(self):
         def timeout(*args, **kwargs):

@@ -27,7 +27,7 @@ By default, the runner reads igs.godot.json from the project folder when present
 5. Start the configured main scene (or smoke_scene) headlessly and stop after quit_after_frames iterations.
 6. Optionally export through a named preset when export templates and a matching preset are installed.
 
-The runner records each command, its exit status, output, and duration. It fails a stage on a non-zero process exit or a Godot ERROR: / SCRIPT ERROR: line (configurable). It stops subsequent stages after the first failure, preventing misleading downstream success.
+The runner records each command, its exit status, output, and duration. On POSIX systems, if a setup action exposes Godot through a shell wrapper without an executable-format header, the runner retries that command through Bash and records the fallback launcher. It fails a stage on a non-zero process exit or a Godot ERROR: / SCRIPT ERROR: line (configurable). It stops subsequent stages after the first failure, preventing misleading downstream success.
 
 ## Configuration
 
