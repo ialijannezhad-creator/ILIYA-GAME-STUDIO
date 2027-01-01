@@ -17,6 +17,9 @@ on:
       - ".github/workflows/igs-ai-game-tests.yml"
   pull_request:
     paths:
+      - "tools/lod_processor.py"
+      - "tools/lod_processor_worker.py"
+      - "tools/lod_processor/**"
       - "tools/asset_optimizer.py"
       - "tools/asset_optimizer/**"
       - "tools/asset_preview/**"
