@@ -14,6 +14,7 @@ class IGSMCPServerTests(unittest.TestCase):
     def test_server_advertises_only_allowlisted_tools(self):
         names = {tool["name"] for tool in server.TOOL_SCHEMAS}
         self.assertEqual(names, set(server.HANDLERS))
+        self.assertIn("igs_plan_game_production", names)
         self.assertNotIn("execute_shell", names)
         self.assertNotIn("run_python", names)
         self.assertNotIn("fetch_url", names)
@@ -68,6 +69,41 @@ class IGSMCPServerTests(unittest.TestCase):
         self.assertNotIn("IGS_TEST_SECRET", env)
         self.assertIn("PATH", env)
         self.assertEqual(env["PYTHONNOUSERSITE"], "1")
+
+    def test_production_planning_tool_creates_package_inside_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            brief = {
+                "title": "MCP Test Game",
+                "concept": "A small exploratory 3D game.",
+                "genre": "exploration",
+                "engine": "web-threejs",
+                "core_loop": "Explore landmarks and reach the objective.",
+                "features": ["Touch controls", "Clear objective"],
+            }
+            with mock.patch.object(server, "_project", return_value=workspace):
+                result = server._plan_game_production({"project_path": ".", **brief})
+            destination = workspace / result["destination_relative"]
+            self.assertEqual(result["status"], "prepared")
+            self.assertEqual(result["implementation_status"], "pending-copilot-agent")
+            self.assertTrue((destination / "production" / "COPILOT_BUILD_TASK.md").is_file())
+            self.assertTrue((destination / "project" / "igs.webqa.json").is_file())
+
+    def test_production_planning_tool_refuses_existing_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            existing = workspace / "mcp-test-game"
+            existing.mkdir()
+            with mock.patch.object(server, "_project", return_value=workspace):
+                with self.assertRaises(server.ToolError):
+                    server._plan_game_production({
+                        "project_path": ".",
+                        "title": "MCP Test Game",
+                        "concept": "An exploratory 3D game.",
+                        "genre": "exploration",
+                        "engine": "web-threejs",
+                        "core_loop": "Explore and complete the objective.",
+                    })
 
     def test_tool_call_returns_structured_text(self):
         with mock.patch.object(server, "_toolchain_status", return_value={"status": "ok", "tools": {}}):
