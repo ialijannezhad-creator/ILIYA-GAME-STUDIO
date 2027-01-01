@@ -1,6 +1,6 @@
 # IGS Developer Tools
 
-ILIYA GAME STUDIO provides a Python static inspector, a Playwright browser QA runner, a screenshot pixel-metrics analyzer, and a GLB/glTF structural asset auditor.
+ILIYA GAME STUDIO provides a Python static inspector, a Playwright browser QA runner, a screenshot pixel-metrics analyzer, and a GLB/glTF structural asset auditor, runtime optimization helpers, and a read-only graphics profiler.
 
 ## 1. Python project inspector
 
@@ -128,9 +128,36 @@ Static batching requires `mesh.userData.igsStatic = true` by default. Animated h
 
 See [RUNTIME_OPTIMIZATION.md](RUNTIME_OPTIMIZATION.md).
 
-## 8. GitHub Actions
+## 8. Advanced graphics and lighting profiler
 
-The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, optimizer unit tests and a real GLB optimization fixture, runtime LOD/instancing tests and smoke fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
+`tools/graphics_profiler.mjs` inspects a Three.js scene and renderer without mutating either.
+
+```bash
+node --test tools/test_graphics_profiler.mjs
+node tools/fixtures/graphics-profiler/smoke.mjs
+```
+
+Example:
+
+```js
+import { profileGraphics, compareGraphicsProfiles, createFrameTimeSampler } from "./graphics_profiler.mjs";
+
+const before = profileGraphics(scene, renderer, { target: "mobile", composer });
+console.table(before.warnings);
+console.table(before.recommendations);
+
+// Make one reversible change, then capture under the same camera/viewport/render setup:
+const after = profileGraphics(scene, renderer, { target: "mobile", composer });
+console.table(compareGraphicsProfiles(before, after));
+```
+
+It reports renderer dimensions/pixel ratio, draw calls/triangles, light types, active/configured shadow lights and shadow-map pixels, scene objects, materials/maps, estimated texture bytes, post-processing pass metadata, and optional CPU frame-interval samples. It does not automatically lower quality or change scene state.
+
+Built-in mobile/desktop budgets are starting points; tune them to the game and device. Texture memory is approximate, pass count is not pass GPU time, and CPU frame intervals are not isolated GPU time. Use a physical target device for sustained performance checks. See [GRAPHICS_PROFILING.md](GRAPHICS_PROFILING.md) and [../templates/graphics-profiles.example.json](../templates/graphics-profiles.example.json).
+
+## 9. GitHub Actions
+
+The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, optimizer unit tests and a real GLB optimization fixture, runtime LOD/instancing tests and smoke fixture, graphics/lighting profiler tests and smoke fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
 
 ## Evidence and limitations
 
@@ -138,6 +165,7 @@ The IGS repository CI checks Python tools (including the GLB/glTF auditor), the 
 - Browser smoke tests are not a full game test suite.
 - A canvas can exist while the rendered game is broken.
 - Desktop Chromium does not emulate a particular Android phone GPU, browser, thermal state, or touch latency.
+- Graphics-profiler texture memory is an estimate rather than GPU VRAM telemetry; post-processing pass count is not GPU timing; frame intervals are CPU-observed and not isolated GPU time.
 - Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.
 - GLB/glTF structural estimates do not validate rendered appearance, animation quality, GPU cost, or real-device performance.
 - Native Godot and Unity builds require engine-specific test adapters.
