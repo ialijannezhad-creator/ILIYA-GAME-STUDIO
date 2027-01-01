@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.8.0**
+**Framework version: 1.9.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -102,6 +102,20 @@ node tools/asset_optimizer.mjs --mode lod --input assets/crate.glb --output buil
 
 LOD generation creates simplified asset files, not runtime distance switching. Animated, skinned, and morph-target models are blocked by default. Always preview the result and validate it in the actual engine/device. WebP/AVIF reduce encoded file size but do not guarantee lower decoded GPU memory. See [tools/ASSET_OPTIMIZATION.md](tools/ASSET_OPTIMIZATION.md).
 
+### Runtime LOD & Draw-Call optimization
+
+The Three.js runtime module `tools/runtime_optimizer.mjs` provides distance-based LOD groups with hysteresis, opt-in batching of compatible static meshes into `InstancedMesh`, and render-budget checks using `renderer.info`.
+
+Install the tested Three.js version:
+
+```bash
+npm install three@0.170.0
+node --test tools/test_runtime_optimizer.mjs
+node tools/fixtures/runtime-optimizer/smoke.mjs
+```
+
+Mark only confirmed static meshes with `userData.igsStatic = true`, then run `createStaticInstanceBatches(scene)`. Animated, skinned, morph-target, transparent, custom-shader, hidden, and child-bearing meshes are excluded. LOD levels must be authored separately and visually inspected. The module reports estimated draw-call savings; use actual `renderer.info` counters and a physical target device for performance evidence. See [tools/RUNTIME_OPTIMIZATION.md](tools/RUNTIME_OPTIMIZATION.md).
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -124,12 +138,12 @@ The reusable workflow always runs static validation. If the game repository cont
 ## Production toolkit
 
 - `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, and visual/performance audit.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, and optimization.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, and release.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, and runtime performance.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
