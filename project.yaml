@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.1.0"
+  version: "1.2.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -15,11 +15,13 @@ quality:
   report_unverified_results: true
 workflows:
   - start
+  - audit
   - prototype
   - build
   - graphics
   - physics
   - optimize
-  - qa
   - assets
+  - automation
+  - qa
   - release
