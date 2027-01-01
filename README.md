@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.16.0**
+**Framework version: 1.17.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -224,14 +224,15 @@ The reusable workflow always runs static validation. If the game repository cont
 
 ## Production toolkit
 
-- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, adaptive graphics quality, Godot native build/QA, and release packaging.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, adaptive quality, native Godot build/QA, native Unity build/QA, release engineering, and static native-engine auditing.
+- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, adaptive graphics quality, Copilot-assisted world generation, Godot native build/QA, AI world generation, and release packaging.
+- `agents/` — specialist studio roles, including AI world architecture, QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, adaptive quality, native Godot build/QA, native Unity build/QA, release engineering, and static native-engine auditing.
 - `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, Godot native CI, Unity native CI, release packaging, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `tools/engine_audit.py` — static Godot/Unity project audit, with tests and fixtures.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, browser QA config, and release packaging config.
 - `tools/world_builder.py` — deterministic Three.js procedural world generator.
+- `tools/ai_world.py` — validates AI proposals and produces AI-assisted Three.js worlds.
 - `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, Unity batch CI runner, release packager, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 

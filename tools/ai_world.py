@@ -54,6 +54,7 @@ Required settings:
 - route.enabled: true unless the brief clearly describes an open landscape without a path.
 - route.width: 4..12.
 - route.points: 3..8 normalized [x,z] pairs, each coordinate 0..1.
+- biome must be exactly one of forest, desert, alpine, canyon, or swamp; never put the list of options inside the value.
 - water.enabled only when appropriate to the environment.
 - Do not claim to generate custom meshes or textures; this tool generates procedural shapes.
 
@@ -65,7 +66,7 @@ The file must be one JSON object, without markdown or extra keys:
  "schema_version":1,
  "name":"Concise world name",
  "seed":{seed},
- "biome":"forest | desert | alpine | canyon | swamp",
+ "biome":"alpine",
  "quality":"{quality}",
  "size":{{"width":180,"depth":180}},
  "terrain":{{"segments":72,"amplitude":10}},
