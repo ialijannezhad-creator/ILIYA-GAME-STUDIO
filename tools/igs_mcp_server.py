@@ -30,6 +30,31 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
+        "name": "igs_plan_game_production",
+        "description": "Create a new, non-overwriting IGS production package from a structured game brief. Writes an engine-specific starter scaffold, production brief, specialist task graph, asset provenance manifest, QA acceptance checklist and Copilot build task under project_path/games/<safe-slug>. This prepares work; it does not generate a finished playable game or call an LLM.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_path": {"type": "string", "description": "Existing repository-relative workspace folder; use '.' for the repository root."},
+                "title": {"type": "string", "maxLength": 80},
+                "concept": {"type": "string", "maxLength": 4000},
+                "genre": {"type": "string", "enum": ["racing", "platformer", "exploration", "puzzle", "adventure", "simulation", "arcade"]},
+                "engine": {"type": "string", "enum": ["web-threejs", "godot", "unity", "unreal"]},
+                "core_loop": {"type": "string", "maxLength": 1200},
+                "target_platforms": {"type": "array", "items": {"type": "string", "enum": ["android-mobile", "desktop", "web", "ios", "console"]}, "minItems": 1, "maxItems": 5},
+                "target_devices": {"type": "array", "items": {"type": "string", "maxLength": 100}, "minItems": 1, "maxItems": 8},
+                "camera": {"type": "string", "maxLength": 100},
+                "visual_direction": {"type": "string", "maxLength": 500},
+                "features": {"type": "array", "items": {"type": "string", "maxLength": 240}, "minItems": 1, "maxItems": 12},
+                "constraints": {"type": "array", "items": {"type": "string", "maxLength": 240}, "maxItems": 12},
+                "performance_target": {"type": "string", "maxLength": 300},
+                "notes": {"type": "string", "maxLength": 1000}
+            },
+            "required": ["project_path", "title", "concept", "genre", "engine", "core_loop"],
+            "additionalProperties": false
+        }
+    },
+    {
         "name": "igs_project_audit",
         "description": "Run IGS static project-structure audit for a repository-relative Godot or Unity project folder. Does not launch an engine.",
         "inputSchema": {
@@ -427,7 +452,39 @@ def _unreal_automation_test(args: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _plan_game_production(args: dict[str, Any]) -> dict[str, Any]:
+    project = _project(args.get("project_path"))
+    raw_brief = {
+        key: args[key]
+        for key in (
+            "title", "concept", "genre", "engine", "core_loop",
+            "target_platforms", "target_devices", "camera",
+            "visual_direction", "features", "constraints",
+            "performance_target", "notes",
+        )
+        if key in args
+    }
+    sys.path.insert(0, str(TOOLS_DIR))
+    try:
+        from game_production_pipeline import create_production_package, ProductionPipelineError
+        report = create_production_package(raw_brief, project / "games")
+    except ProductionPipelineError as exc:
+        raise ToolError(str(exc)) from exc
+    destination = Path(report["destination"]).resolve()
+    try:
+        destination.relative_to(project.resolve())
+    except ValueError as exc:
+        raise ToolError("Generated production package escaped the selected project workspace.") from exc
+    report["destination_relative"] = destination.relative_to(project.resolve()).as_posix()
+    report["next_action"] = (
+        "Open production/COPILOT_BUILD_TASK.md in the created package and execute it with "
+        "igs-producer-director. Implementation, integration, QA and release stages remain pending."
+    )
+    return report
+
+
 HANDLERS = {
+    "igs_plan_game_production": _plan_game_production,
     "igs_toolchain_status": _toolchain_status,
     "igs_project_audit": _project_audit,
     "igs_asset_audit": _asset_audit,
