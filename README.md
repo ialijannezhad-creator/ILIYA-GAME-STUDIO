@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.13.0**
+**Framework version: 1.14.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -165,6 +165,16 @@ The new native runner tools/godot_ci.py uses the actual Godot editor executable 
 
 Copy templates/igs.godot.example.json into the game project as igs.godot.json. See tools/GODOT_CI.md and workflows/godot-native-ci.md. The dedicated GitHub Actions workflow runs the checked-in Godot fixture with Godot 4.8 stable. Headless success is not visual QA or a physical-device benchmark; GDScript checks do not compile C#/.NET projects.
 
+
+### Unity native build & QA
+
+The new tools/unity_ci.py runner uses a locally installed and licensed Unity Editor in batch mode. It performs a structural audit, imports assets and compiles C#, runs configured EditMode/PlayMode test suites, and can create a player build through a temporary Editor helper that is removed after the run.
+
+    python tools/unity_ci.py --project /path/to/unity-game --editor Unity --output-dir artifacts/unity-ci --output artifacts/unity-ci/report.json
+    python -m unittest tools.test_unity_ci -v
+
+Copy templates/igs.unity.example.json into the game project as igs.unity.json. See tools/UNITY_CI.md. The opt-in GameCI workflow tests and builds a checked-in Unity fixture; it requires repository variable IGS_UNITY_CI_ENABLED=true and secret UNITY_LICENSE. It is disabled by default until a valid license file is configured.
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -187,13 +197,13 @@ The reusable workflow always runs static validation. If the game repository cont
 ## Production toolkit
 
 - `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, adaptive graphics quality, and Godot native build/QA.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, adaptive quality, native Godot build/QA, and static native-engine auditing.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, Godot native CI, and release.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, adaptive quality, native Godot build/QA, native Unity build/QA, and static native-engine auditing.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, Godot native CI, Unity native CI, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `tools/engine_audit.py` — static Godot/Unity project audit, with tests and fixtures.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, Unity batch CI runner, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection

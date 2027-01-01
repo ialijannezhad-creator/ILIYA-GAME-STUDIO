@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "minimum_version": null,
+  "run_import": true,
+  "test_modes": ["EditMode"],
+  "fail_on_compile_errors": true,
+  "build": {
+    "enabled": false,
+    "target": "StandaloneLinux64",
+    "output": "Builds/IGSGame.x86_64",
+    "development": false
+  }
+}

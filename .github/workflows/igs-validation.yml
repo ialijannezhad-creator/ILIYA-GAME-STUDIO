@@ -46,6 +46,15 @@ jobs:
           python tools/engine_audit.py --project tools/fixtures/engine-audit/unity --engine unity --output artifacts/native-engine-audit/unity.json
           python -c "import json; r=json.load(open('artifacts/native-engine-audit/unity.json', encoding='utf-8')); assert r['summary']['errors'] == 0 and r['engine_reports'][0]['metrics']['build_scenes'] == 1, r"
 
+
+      - name: Test Unity native CI runner
+        run: python -m unittest tools.test_unity_ci -v
+
+      - name: Audit Unity native CI fixture
+        run: |
+          python tools/engine_audit.py --project tools/fixtures/unity-native --engine unity --output artifacts/native-engine-audit/unity-native-ci.json
+          python -c "import json; r=json.load(open('artifacts/native-engine-audit/unity-native-ci.json', encoding='utf-8')); assert r['summary']['errors'] == 0 and r['engine_reports'][0]['metrics']['build_scenes'] == 1, r"
+
       - name: Validate repository structure
         run: python tools/igs.py validate .
 

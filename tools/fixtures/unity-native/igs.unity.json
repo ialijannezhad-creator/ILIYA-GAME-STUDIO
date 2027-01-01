@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "minimum_version": "2022.3.0f1",
+  "run_import": true,
+  "test_modes": ["EditMode"],
+  "fail_on_compile_errors": true,
+  "build": {
+    "enabled": false,
+    "target": "StandaloneLinux64",
+    "output": "Builds/IGSFixture.x86_64",
+    "development": false
+  }
+}
