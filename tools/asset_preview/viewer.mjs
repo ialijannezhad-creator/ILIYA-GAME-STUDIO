@@ -298,6 +298,77 @@ async function loadAsset(rootPath, files, fileBytes) {
     status("Could not load model: " + (error?.message || error), "error");
   }
 }
+
+async function loadLibraryAsset(entry) {
+  const generation = ++loadGeneration;
+  status("Loading approved library asset: " + entry.path + "…");
+  setProgress(0);
+  safeDisposeCurrent();
+  const manager = new THREE.LoadingManager();
+  manager.onProgress = (_url, loaded, total) => {
+    if (generation === loadGeneration && total) setProgress((loaded / total) * 100);
+  };
+  const loader = new GLTFLoader(manager);
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.setDRACOLoader(dracoLoader);
+  const encodedPath = entry.path.split("/").map(encodeURIComponent).join("/");
+  const modelUrl = new URL("../../assets/game-library/" + encodedPath, import.meta.url);
+  try {
+    const gltf = await loader.loadAsync(modelUrl.href);
+    if (generation !== loadGeneration) { disposeObject(gltf.scene); return; }
+    currentRoot = gltf.scene;
+    scene.add(currentRoot);
+    currentAnimations = gltf.animations || [];
+    if (currentAnimations.length) mixer = new THREE.AnimationMixer(currentRoot);
+    updateAnimationPanel(currentAnimations);
+    updateMaterialPanel(collectMaterials(currentRoot));
+    fitCamera(currentRoot);
+    renderStats(collectStats(currentRoot, gltf, 0));
+    if ($("showSkeleton").checked) setSkeleton(true);
+    setProgress(null);
+    status("Loaded library asset: " + entry.path + " · " + entry.license, "success");
+    document.querySelector(".empty-state").hidden = true;
+  } catch (error) {
+    if (generation !== loadGeneration) return;
+    setProgress(null);
+    document.querySelector(".empty-state").hidden = false;
+    status("Could not load library asset: " + (error?.message || error), "error");
+  }
+}
+async function initLibraryBrowser() {
+  const picker = $("libraryAssets");
+  const loadButton = $("loadLibraryAsset");
+  const count = $("libraryCount");
+  try {
+    const response = await fetch("../../assets/game-library/asset-manifest.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const manifest = await response.json();
+    if (manifest.schema_version !== 1 || !Array.isArray(manifest.assets)) throw new Error("Unsupported asset manifest schema");
+    const approved = manifest.assets.filter((entry) =>
+      entry && entry.redistribution_approved === true &&
+      typeof entry.path === "string" && entry.path.trim() &&
+      !entry.path.startsWith("/") && !entry.path.includes("\\") &&
+      !entry.path.split("/").some((part) => !part || part === "." || part === "..") &&
+      /\.(glb|gltf)$/i.test(entry.path)
+    );
+    picker.replaceChildren(new Option(approved.length ? "Choose a library asset…" : "No approved assets registered", ""));
+    approved.forEach((entry, index) => picker.add(new Option((entry.name || entry.path.split("/").pop()) + " · " + (entry.intended_role || "3D asset"), String(index))));
+    picker.disabled = approved.length === 0;
+    loadButton.disabled = approved.length === 0;
+    count.textContent = "Library: " + approved.length + " approved";
+    loadButton.addEventListener("click", () => {
+      const entry = approved[Number(picker.value)];
+      if (entry) loadLibraryAsset(entry);
+    });
+    if (!approved.length) status("Library connected. No approved 3D assets are registered yet.", "warning");
+  } catch (error) {
+    picker.replaceChildren(new Option("Library unavailable", ""));
+    picker.disabled = true;
+    loadButton.disabled = true;
+    count.textContent = "Library: unavailable";
+    status("Could not read the asset library manifest: " + (error?.message || error), "warning");
+  }
+}
 function setSkeleton(enabled) {
   if (skeletonHelper) {
     scene.remove(skeletonHelper);
@@ -415,6 +486,7 @@ $("saveScreenshot").addEventListener("click", () => {
 });
 
 initViewer();
+initLibraryBrowser();
 window.addEventListener("beforeunload", () => {
   dracoLoader?.dispose();
   controls?.dispose();
