@@ -382,8 +382,8 @@ func _build_camera() -> void:
 	camera.fov = 76.0
 	camera.current = true
 	camera.position = car.global_position + Vector3(0, 4.8, -10.5)
-	camera.look_at(car.global_position + Vector3.UP * 1.0, Vector3.UP)
 	add_child(camera)
+	camera.look_at(car.global_position + Vector3.UP * 1.0, Vector3.UP)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
