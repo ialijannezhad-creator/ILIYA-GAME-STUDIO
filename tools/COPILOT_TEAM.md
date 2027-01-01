@@ -38,6 +38,7 @@ Official setup entry points:
 - Custom-agent profiles define instructions and tool allow-lists; they do not install Blender, Godot, Unity, Unreal, or asset-generation models.
 - GitHub's cloud agent provides its built-in GitHub and Playwright MCP tools, within the documented sandbox and repository permissions. Other services require their own MCP integration and configuration.
 - Repository-level MCP configuration is managed by a repository administrator in GitHub Settings → Copilot → MCP servers. Review every tool before enabling it: configured MCP tools may be used autonomously.
+- The production director, 3D art, technical direction, rendering and QA agents have a repository-owned, dependency-free MCP server configured in their custom-agent frontmatter. It exposes only named IGS tool operations; see [IGS Production MCP Toolchain](IGS_MCP_TOOLCHAIN.md).
 - No third-party MCP server, API key, provider account, paid tool, or external asset service is configured by these files.
 - Some custom-agent configuration properties differ by environment. In particular, GitHub.com cloud agent currently ignores IDE `handoffs`; this team uses the custom-agent delegation tool instead.
 - Agent profiles do not guarantee that all specialists run for every task. The coordinator chooses relevant agents, and actual delegation must be verified in the session output.
@@ -49,3 +50,10 @@ Official setup entry points:
 - Require asset provenance and licensing notes for imported content.
 - Treat generated 3D assets as complete only when actual files exist and have been inspected.
 - Verify builds and gameplay in the real target environment before claiming device compatibility or performance.
+
+
+## Production toolchain integration
+
+The IGS MCP server gives selected agents bounded access to toolchain detection, project/asset audits, Blender procedural asset generation, browser QA, and native Godot/Unity/Unreal test launchers. Each agent has its own tool allow-list. The MCP server does not provide arbitrary shell or arbitrary script execution.
+
+See [tools/IGS_MCP_TOOLCHAIN.md](IGS_MCP_TOOLCHAIN.md) for setup, requirements, limitations, and the Blender Actions workflow.
