@@ -1,6 +1,6 @@
 studio:
   name: "ILIYA GAME STUDIO"
-  version: "1.0.0"
+  version: "1.1.0"
   license: "MIT"
 project:
   default_engine: "web-threejs"
@@ -13,4 +13,13 @@ quality:
   target_fps_preferred: 60
   target_fps_minimum: 30
   report_unverified_results: true
-workflows: ["start", "prototype", "build", "graphics", "physics", "optimize", "qa"]
+workflows:
+  - start
+  - prototype
+  - build
+  - graphics
+  - physics
+  - optimize
+  - qa
+  - assets
+  - release
