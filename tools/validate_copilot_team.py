@@ -11,7 +11,7 @@ from pathlib import Path
 REQUIRED_MCP_TOOLS = {
     "igs-producer-director": {
         "igs_toolchain_status", "igs_project_audit", "igs_asset_audit",
-        "igs_generate_demo_vehicle", "igs_web_qa", "igs_godot_validate",
+        "igs_generate_demo_vehicle", "igs_plan_game_production", "igs_web_qa", "igs_godot_validate",
         "igs_unity_validate", "igs_unreal_automation_test",
     },
     "igs-3d-art-pipeline": {"igs_toolchain_status", "igs_asset_audit", "igs_generate_demo_vehicle"},
@@ -129,6 +129,10 @@ def validate_repo(root: Path) -> list[str]:
         root / "tools" / "blender" / "generate_rally_vehicle.py",
         root / "tests" / "test_igs_mcp_server.py",
         root / ".github" / "workflows" / "igs-3d-asset-pipeline.yml",
+        root / "tools" / "game_production_pipeline.py",
+        root / "tests" / "test_game_production_pipeline.py",
+        root / "tests" / "test_igs_mcp_server.py",
+        root / ".github" / "workflows" / "igs-game-production-pipeline.yml",
     ):
         if not required_file.is_file():
             errors.append(f"missing production toolchain file: {required_file.relative_to(root)}")
