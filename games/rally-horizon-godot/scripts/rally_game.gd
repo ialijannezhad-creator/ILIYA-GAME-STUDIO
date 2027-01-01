@@ -157,6 +157,7 @@ func _build_road() -> void:
 	_create_track_strip(TRACK_WIDTH + 4.2, _surface_mat(Color(0.34, 0.29, 0.20), 1.0, 0.16), "GravelShoulders")
 	_create_track_strip(TRACK_WIDTH, _surface_mat(Color(0.105, 0.105, 0.11), 0.94, 0.20), "AsphaltRoad")
 	_create_track_strip(TRACK_WIDTH - 1.0, _surface_mat(Color(0.14, 0.14, 0.145), 0.91, 0.32), "RoadCenter")
+	_build_road_collision_deck()
 	var marker_mesh := BoxMesh.new()
 	marker_mesh.size = Vector3(0.42, 0.16, 1.45)
 	var marker_batch := MultiMesh.new()
@@ -198,6 +199,33 @@ func _build_road() -> void:
 	rails.material_override = _mat(Color(0.48, 0.53, 0.56), 0.42, 0.62)
 	add_child(rails)
 
+func _build_road_collision_deck() -> void:
+	# A continuous set of overlapping box colliders is deliberately used instead
+	# of relying on thin render-mesh trimesh colliders for the drivable surface.
+	# This gives VehicleBody3D a dependable, solid road even on mobile physics.
+	var deck := StaticBody3D.new()
+	deck.name = "ContinuousDrivableRoadCollision"
+	deck.collision_layer = 1
+	deck.collision_mask = 1
+	var deck_width := TRACK_WIDTH + 3.6
+	var deck_thickness := 1.25
+	for i in range(SEGMENTS):
+		var t0 := float(i) / float(SEGMENTS)
+		var t1 := float(i + 1) / float(SEGMENTS)
+		var p0 := _track_point(t0)
+		var p1 := _track_point(t1)
+		var midpoint := (p0 + p1) * 0.5
+		var tangent := (p1 - p0).normalized()
+		var segment_length := Vector2(p1.x - p0.x, p1.z - p0.z).length()
+		var slab := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(deck_width, deck_thickness, segment_length + 0.48)
+		slab.shape = shape
+		slab.position = Vector3(midpoint.x, midpoint.y + 0.055 - deck_thickness * 0.5, midpoint.z)
+		slab.rotation.y = atan2(tangent.x, tangent.z)
+		deck.add_child(slab)
+	add_child(deck)
+
 func _create_track_strip(full_width: float, material: Material, strip_name: String) -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -234,12 +262,6 @@ func _create_track_strip(full_width: float, material: Material, strip_name: Stri
 	road.material_override = material
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(road)
-	var body := StaticBody3D.new()
-	var collision := CollisionShape3D.new()
-	collision.shape = mesh.create_trimesh_shape()
-	body.add_child(collision)
-	add_child(body)
-
 func _build_mountains_and_trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 78231
