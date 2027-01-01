@@ -429,6 +429,10 @@ function createVehicle() {
   group.userData.cruiseSpeed = car.cruiseSpeed;
   group.userData.steering = car.steering;
   group.userData.wheelRigs = wheelPivots;
+  let meshPartCount = 0;
+  group.traverse(node => { if (node.isMesh) meshPartCount += 1; });
+  group.userData.meshPartCount = meshPartCount;
+  group.userData.modelClass = car.id === "trailfox" ? "EXPEDITION 4×4" : car.id === "dust-runner" ? "DESERT RALLY" : "TRACK SPORT";
   group.position.set(0, 0, 0);
   vehicle = group;
   scene.add(vehicle);
@@ -463,6 +467,15 @@ function createShowroom() {
   floor.position.y = -0.42;
   floor.receiveShadow = true;
   showroomRoot.add(floor);
+  const keyLight = new THREE.PointLight("#d7eaff", 46, 18, 2);
+  keyLight.position.set(-4, 5.5, 3.5);
+  showroomRoot.add(keyLight);
+  const rimLight = new THREE.PointLight("#ffb66e", 38, 16, 2);
+  rimLight.position.set(4, 4, -4.5);
+  showroomRoot.add(rimLight);
+  const floorGlow = new THREE.PointLight("#b8ed68", 13, 8, 2);
+  floorGlow.position.set(0, 0.4, 0);
+  showroomRoot.add(floorGlow);
   scene.add(showroomRoot);
 }
 
@@ -979,7 +992,9 @@ try {
       coins: profile.coins, selectedVehicle: profile.selectedVehicle, ownedVehicles: [...profile.ownedVehicles],
       selectedTrack: activeTrack.id, unlockedTracks: [...profile.unlockedTracks], completedTracks: [...profile.completedTracks],
       quality: qualityLevel, postProcessing: Boolean(composer), dynamicShadows: Boolean(sunLight?.castShadow),
-      animatedWheels: vehicle.userData.wheelRigs?.length === 4, vehicleModel: selectedCar().id
+      animatedWheels: vehicle.userData.wheelRigs?.length === 4, vehicleModel: selectedCar().id,
+      modelClass: vehicle.userData.modelClass, modelParts: vehicle.userData.meshPartCount,
+      shadowMapSize: sunLight?.shadow.mapSize.x || 0
     }),
     finishStage: () => completeStage()
   });
