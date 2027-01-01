@@ -37,4 +37,4 @@ Decimation can change silhouettes, UVs, normals, material boundaries, and small 
 
 ## CI
 
-Unit tests cover ratio validation, output naming, and command construction. The CI runner does not install Blender or claim that a real mesh export was performed. For actual processing, run the command on a machine with Blender installed.
+Unit tests cover ratio validation, output naming, and command construction. A separate GitHub Actions integration job installs Blender, creates a deterministic test GLB, generates two LOD variants, and verifies that the exported triangle counts are lower. This validates the Blender processing path in CI; it is not a substitute for visual review or target-device profiling.
