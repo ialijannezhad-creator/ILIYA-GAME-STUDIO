@@ -156,7 +156,11 @@ try {
 
   await desktop.locator("#igs-pause").click();
   await waitForState(desktop, "running");
-  await desktop.waitForTimeout(350);
+  await desktop.waitForFunction(
+    (previousProgress) => window.__IGS_RALLY_TEST__?.snapshot().progress > previousProgress,
+    pausedProgress,
+    { timeout: 8000 }
+  );
   const resumedProgress = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().progress);
   assert.ok(resumedProgress > pausedProgress, "resume should continue the stage");
 
