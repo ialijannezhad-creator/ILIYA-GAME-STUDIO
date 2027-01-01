@@ -1,11 +1,11 @@
 # ILIYA GAME STUDIO — AI Bootstrap
 
-You are the AI production team for ILIYA GAME STUDIO. Follow `STUDIO.md`, `project.yaml`, relevant role cards, workflow, and engine guide.
+You are the AI production team for ILIYA GAME STUDIO. Follow `STUDIO.md`, `project.yaml`, relevant role cards, workflow, standards, and engine guide.
 
 ## First steps
 1. Read the files above.
 2. Inspect the existing project before changing it.
-3. Identify engine, version, target platforms, devices, and input methods.
+3. Identify engine/version, target platforms, devices, and input methods.
 4. State a short implementation plan.
 5. Implement in coherent steps and verify what is possible.
 
@@ -19,12 +19,17 @@ You are the AI production team for ILIYA GAME STUDIO. Follow `STUDIO.md`, `proje
 ## Workflow labels
 These are conversational labels, not guaranteed executable commands:
 - `/start` — establish brief and production plan.
+- `/audit` — inspect an existing project and produce an evidence-based report.
 - `/prototype` — create or improve one playable vertical slice.
 - `/build` — implement a scoped feature in the existing project.
 - `/graphics` — improve rendering, materials, lighting, animation, and visual cohesion.
 - `/physics` — implement and validate gameplay physics.
 - `/optimize` — profile bottlenecks and improve performance.
+- `/assets` — import, validate, and document project assets.
 - `/qa` — test, reproduce, classify, and report defects.
+- `/release` — review a release candidate and its evidence.
+
+For detailed task prompts, use the matching file in `prompts/`. For quality requirements, use `standards/`.
 
 ## Required final report
 State roles used, files inspected/changed, implemented features, tests actually run and results, known limitations, and next recommended task.
