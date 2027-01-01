@@ -155,9 +155,24 @@ It reports renderer dimensions/pixel ratio, draw calls/triangles, light types, a
 
 Built-in mobile/desktop budgets are starting points; tune them to the game and device. Texture memory is approximate, pass count is not pass GPU time, and CPU frame intervals are not isolated GPU time. Use a physical target device for sustained performance checks. See [GRAPHICS_PROFILING.md](GRAPHICS_PROFILING.md) and [../templates/graphics-profiles.example.json](../templates/graphics-profiles.example.json).
 
-## 9. GitHub Actions
+## 10. Adaptive graphics quality system
 
-The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, optimizer unit tests and a real GLB optimization fixture, runtime LOD/instancing tests and smoke fixture, graphics/lighting profiler tests and smoke fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
+`tools/adaptive_quality.mjs` provides an adaptive frame-interval controller and a reversible quality applier.
+
+```bash
+node --test tools/test_adaptive_quality.mjs
+node tools/fixtures/adaptive-quality/smoke.mjs
+```
+
+The controller moves between ordered quality profiles only after consecutive overloaded or recovered frame-time windows. Separate thresholds and cooldowns reduce oscillation. The applier changes only explicit settings: renderer pixel-ratio cap, global shadow enablement, named composer passes, and scene objects tagged with `userData.igsQualityFeature`.
+
+Create the applier after the renderer, scene, and composer are ready. Apply the starting profile explicitly, then feed it monotonic animation-frame intervals. Call `restore()` to return the original renderer/pass/visibility state. Keep essential gameplay/UI objects untagged. See [ADAPTIVE_QUALITY.md](ADAPTIVE_QUALITY.md) and [../templates/adaptive-quality-profiles.example.json](../templates/adaptive-quality-profiles.example.json).
+
+Adaptation uses observed frame intervals, not isolated GPU timing. It does not infer device identity or thermal state and does not guarantee FPS gains without target-device testing.
+
+## 11. GitHub Actions
+
+The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, asset-preview module syntax and path tests, optimizer unit tests and a real GLB optimization fixture, runtime LOD/instancing tests and smoke fixture, graphics/lighting profiler tests and smoke fixture, adaptive quality controller tests and smoke fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
 
 ## Evidence and limitations
 
@@ -166,6 +181,7 @@ The IGS repository CI checks Python tools (including the GLB/glTF auditor), the 
 - A canvas can exist while the rendered game is broken.
 - Desktop Chromium does not emulate a particular Android phone GPU, browser, thermal state, or touch latency.
 - Graphics-profiler texture memory is an estimate rather than GPU VRAM telemetry; post-processing pass count is not GPU timing; frame intervals are CPU-observed and not isolated GPU time.
+- Adaptive quality profiles are project-specific and must be visually reviewed; frame-time adaptation is not proof of isolated GPU bottlenecks.
 - Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.
 - GLB/glTF structural estimates do not validate rendered appearance, animation quality, GPU cost, or real-device performance.
 - Native Godot and Unity builds require engine-specific test adapters.
