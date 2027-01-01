@@ -47,8 +47,16 @@ function estimateTextureBytes(texture) {
   const dimensions = getTextureDimensions(texture);
   if (!dimensions) return { bytes: null, dimensions: null };
   const { width, height, faces } = dimensions;
-  const channels = texture.format === 1023 ? 1 : 4;
-  const bytesPerChannel = texture.type === 1016 ? 2 : 1;
+  const channelsByFormat = new Map([
+    [1021, 1], // AlphaFormat
+    [1022, 3], // RGBFormat
+    [1023, 4], // RGBAFormat
+    [1024, 1], // LuminanceFormat (legacy)
+    [1028, 1], // RedFormat
+    [1030, 2]  // RGFormat
+  ]);
+  const channels = channelsByFormat.get(texture.format) ?? 4;
+  const bytesPerChannel = texture.type === 1016 ? 2 : texture.type === 1015 ? 4 : 1;
   const base = width * height * channels * bytesPerChannel * faces;
   const mipFactor = texture.generateMipmaps === false || texture.minFilter === 1003 || texture.minFilter === 1006
     ? 1
@@ -256,14 +264,14 @@ function buildFindings(report, budget) {
   pushBudget(report.renderer.render.calls, "maxDrawCalls", "Draw calls", "Inspect material splits, repeated meshes, and render passes; batch only confirmed static compatible objects.");
   pushBudget(report.renderer.render.triangles, "maxTriangles", "Triangle count", "Inspect high-poly assets and use authored LOD variants for distant objects.");
   pushBudget(report.lights.counts.total, "maxLights", "Visible lights", "Reduce overlapping lights or bake/static-light selected environment elements where suitable.");
-  pushBudget(report.lights.shadowLights.length, "maxShadowLights", "Shadow-casting lights", "Keep dynamic shadow casting to the lights that materially affect gameplay; use baked/static alternatives where appropriate.");
+  pushBudget(report.lights.activeShadowLights.length, "maxShadowLights", "Active shadow-casting lights", "Keep dynamic shadow casting to the lights that materially affect gameplay; use baked/static alternatives where appropriate.");
   pushBudget(report.lights.totalShadowMapPixels, "maxShadowMapPixels", "Shadow-map pixel budget", "Reduce selected shadow-map resolutions, remove unnecessary shadow lights, or shorten shadow coverage.");
   pushBudget(report.renderer.pixelRatio, "maxPixelRatio", "Renderer pixel ratio", "Consider a lower capped pixel ratio on this target and compare visual quality before adopting it.");
   pushBudget(report.postProcessing.enabledCount, "maxPostProcessingPasses", "Enabled post-processing passes", "Profile full-screen effects individually and remove redundant passes rather than disabling all effects.");
   pushBudget(report.renderer.memory.textures, "maxTextures", "Renderer texture count", "Inspect duplicate textures, unused material maps, and asset reuse.");
   pushBudget(report.textures.estimatedMiB, "maxEstimatedTextureMiB", "Estimated material texture memory", "Review oversized textures, mipmaps, and duplicate maps; validate the result on the target device.");
 
-  if (report.lights.shadowLights.some(light => light.type === "PointLight")) {
+  if (report.lights.activeShadowLights.some(light => light.type === "PointLight")) {
     recommendations.push({
       priority: "medium",
       area: "point-light-shadows",
@@ -334,9 +342,11 @@ export function profileGraphics(scene, renderer, options = {}) {
 
   const rendererReport = collectRenderer(renderer);
   const postProcessing = collectPostProcessing(options.composer, options.passes);
+  const activeShadowLights = rendererReport.shadowMap.enabled === false ? [] : lightData.shadowLights;
   const lights = {
     ...lightData,
-    totalShadowMapPixels: lightData.shadowLights.reduce((sum, light) => sum + light.mapPixels, 0)
+    activeShadowLights,
+    totalShadowMapPixels: activeShadowLights.reduce((sum, light) => sum + light.mapPixels, 0)
   };
   const textures = {
     count: textureSet.size,
