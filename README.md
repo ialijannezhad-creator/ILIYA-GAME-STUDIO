@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.12.0**
+**Framework version: 1.13.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -155,6 +155,16 @@ Godot checks the configured main scene, path-based autoloads, and literal res://
 
 CI runs separate synthetic Godot and Unity fixtures. See [tools/NATIVE_ENGINE_AUDIT.md](tools/NATIVE_ENGINE_AUDIT.md).
 
+
+### Godot native build & QA
+
+The new native runner tools/godot_ci.py uses the actual Godot editor executable in headless mode. It checks the engine version, imports project resources, parse-checks GDScript files, runs an optional SceneTree test script, launches the main scene for a short smoke run, and can optionally export through a named preset when matching templates are installed.
+
+    python tools/godot_ci.py --project /path/to/godot-game --output artifacts/godot-ci/report.json
+    python -m unittest tools.test_godot_ci -v
+
+Copy templates/igs.godot.example.json into the game project as igs.godot.json. See tools/GODOT_CI.md and workflows/godot-native-ci.md. The dedicated GitHub Actions workflow runs the checked-in Godot fixture with Godot 4.8 stable. Headless success is not visual QA or a physical-device benchmark; GDScript checks do not compile C#/.NET projects.
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -176,14 +186,14 @@ The reusable workflow always runs static validation. If the game repository cont
 
 ## Production toolkit
 
-- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, and adaptive graphics quality.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, and adaptive quality.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, and release.
+- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, adaptive graphics quality, and Godot native build/QA.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, adaptive quality, native Godot build/QA, and static native-engine auditing.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, native engine audit, Godot native CI, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `tools/engine_audit.py` — static Godot/Unity project audit, with tests and fixtures.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, Godot headless CI runner, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection

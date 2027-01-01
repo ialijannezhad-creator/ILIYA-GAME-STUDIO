@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "minimum_version": "4.0",
+  "import": true,
+  "check_scripts": true,
+  "scripts": null,
+  "test_script": "res://tests/ci_tests.gd",
+  "run_main_scene": true,
+  "smoke_scene": null,
+  "quit_after_frames": 30,
+  "fail_on_error_output": true,
+  "export": {
+    "enabled": false,
+    "kind": "debug",
+    "preset": "Linux/X11",
+    "output": "builds/game.x86_64"
+  }
+}

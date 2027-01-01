@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "minimum_version": "4.0",
+  "import": true,
+  "check_scripts": true,
+  "test_script": "res://tests/ci_tests.gd",
+  "run_main_scene": true,
+  "quit_after_frames": 10,
+  "fail_on_error_output": true,
+  "export": {
+    "enabled": false,
+    "kind": "debug",
+    "preset": "Linux/X11",
+    "output": "builds/igs-fixture.x86_64"
+  }
+}

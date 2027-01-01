@@ -1,0 +1,52 @@
+name: Godot Native Build & QA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot-headless:
+    name: Godot 4.8 headless import, tests and smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Godot 4.8 stable
+        uses: lihop/setup-godot@v3
+        with:
+          version: 4.8-stable
+
+      - name: Print Godot version
+        run: godot --version
+
+      - name: Test Godot CI runner
+        run: python -m unittest tools.test_godot_ci -v
+
+      - name: Audit native fixture structure
+        run: |
+          python tools/engine_audit.py --project tools/fixtures/godot-native --engine godot --output artifacts/godot-ci/static-audit.json
+          python -c "import json; r=json.load(open('artifacts/godot-ci/static-audit.json', encoding='utf-8')); assert r['summary']['errors'] == 0, r"
+
+      - name: Run real Godot headless pipeline
+        run: |
+          python tools/godot_ci.py --project tools/fixtures/godot-native --config tools/fixtures/godot-native/igs.godot.json --output artifacts/godot-ci/native-report.json
+          python -c "import json; r=json.load(open('artifacts/godot-ci/native-report.json', encoding='utf-8')); assert r['summary']['passed'], r"
+
+      - name: Upload Godot CI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-godot-native-ci-evidence
+          path: artifacts/godot-ci/
+          if-no-files-found: ignore

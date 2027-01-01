@@ -1,0 +1,10 @@
+; ILIYA GAME STUDIO Godot native CI fixture
+config_version=5
+
+[application]
+config/name="IGS Godot Native CI Fixture"
+run/main_scene="res://Scenes/Main.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
