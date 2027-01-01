@@ -2,7 +2,7 @@
 name: igs-3d-art-pipeline
 description: Creates and improves procedural 3D models, mesh construction, material setups, asset import conventions, LODs, and repeatable art pipelines.
 target: github-copilot
-tools: ["read","search","edit","execute","\"igs-production-toolchain/igs_toolchain_status\"","\"igs-production-toolchain/igs_asset_audit\"","\"igs-production-toolchain/igs_generate_demo_vehicle\""]
+tools: ["read","search","edit","execute","igs-production-toolchain/igs_toolchain_status","igs-production-toolchain/igs_asset_audit","igs-production-toolchain/igs_generate_demo_vehicle"]
 mcp-servers:
   igs-production-toolchain:
     type: local
