@@ -193,7 +193,7 @@ def validate_game_html(source: str, project_dir: Path | None = None) -> dict[str
         "dynamic code evaluation": r"\beval\s*\(|\bnew\s+Function\s*\(",
         "custom network requests": r"\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b",
         "cookie access": r"document\s*\.\s*cookie",
-        "remote CSS imports or assets": r"@import\\s+[^;]*https?://|url\\(\\s*['\"]?https?://",
+        "remote CSS imports or assets": r"@import\s+[^;]*https?://|url\(\s*['\"]?https?://",
     }
     for label, pattern in forbidden_patterns.items():
         if re.search(pattern, runtime_source, re.IGNORECASE):
