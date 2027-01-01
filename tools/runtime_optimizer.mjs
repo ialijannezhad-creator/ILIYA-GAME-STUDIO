@@ -37,8 +37,15 @@ function getSkipReason(mesh, options) {
   if (!isEffectivelyVisible(mesh)) return "not-visible";
   if (!mesh.geometry || !mesh.material || Array.isArray(mesh.material)) return "unsupported-material";
   if (mesh.material.transparent === true) return "transparent-material";
+  if (mesh.material.visible === false) return "hidden-material";
   if (mesh.material.isShaderMaterial || mesh.material.isRawShaderMaterial) return "custom-shader";
-  if (mesh.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return "custom-render-hook";
+  if (mesh.customDepthMaterial || mesh.customDistanceMaterial) return "custom-shadow-material";
+  if (
+    mesh.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender ||
+    mesh.onAfterRender !== THREE.Object3D.prototype.onAfterRender ||
+    mesh.onBeforeShadow !== THREE.Object3D.prototype.onBeforeShadow ||
+    mesh.onAfterShadow !== THREE.Object3D.prototype.onAfterShadow
+  ) return "custom-render-hook";
   return null;
 }
 
