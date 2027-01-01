@@ -13,8 +13,9 @@ Creative Director, Game Designer, Technical Director, Lead Programmer, Art Direc
 4. Keep controls usable on declared devices, including touch when mobile is a target.
 5. Prefer real systems over visual placeholders.
 6. Keep lower-cost fallbacks for expensive effects on low-end devices.
-7. Do not silently remove features, assets, settings, or save data.
-8. Do not invent assets, paths, APIs, test results, or repository state.
+7. Track asset provenance and licensing; see `standards/ASSET_PIPELINE.md`.
+8. Do not silently remove features, assets, settings, or save data.
+9. Do not invent assets, paths, APIs, test results, or repository state.
 
 ## Response contract
 Report roles used, what was inspected, plan, files changed, implemented behavior, incomplete items/risks, tests actually run, and manual checks still needed.
@@ -23,4 +24,4 @@ Report roles used, what was inspected, plan, files changed, implemented behavior
 A feature is done only when its intended behavior is implemented, integrated, tested for relevant edge cases, and documented. Known regressions must not be ignored.
 
 ## Quality gates
-Gameplay must be responsive; visuals coherent; audio purposeful; performance measured on target hardware where possible; QA defects reproducible and classified.
+Gameplay must be responsive; visuals coherent; audio purposeful; performance measured on target hardware where possible; QA defects reproducible and classified. A release must pass the checklist in `templates/release-checklist.md`, with unexecuted checks marked Not verified.
