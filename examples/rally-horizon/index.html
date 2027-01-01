@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b25">
+  <meta name="description" content="Rally Horizon — a mobile-first 3D arcade rally stage.">
+  <title>Rally Horizon — ILIYA GAME STUDIO</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./js/game.js"></script>
+</head>
+<body>
+  <main id="igs-game" data-state="ready" aria-label="Rally Horizon game">
+    <div class="scene-vignette" aria-hidden="true"></div>
+
+    <header id="igs-hud" class="hud">
+      <div class="brand-lockup">
+        <span class="brand-mark">RH</span>
+        <div>
+          <strong>RALLY HORIZON</strong>
+          <small id="stage-short">STAGE 01 · HIGHLAND RUN</small>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="stat speed-stat"><strong id="speed-value">000</strong><small>KM/H</small></div>
+        <div class="stat"><strong id="distance-value">0.00</strong><small>KM</small></div>
+        <div class="stat"><strong id="token-value">00</strong><small>TOKENS</small></div>
+      </div>
+      <div class="hud-actions">
+        <button id="igs-quality" class="quality-button" type="button" aria-label="Change graphics quality">GFX · ULTRA</button>
+        <button id="igs-pause" class="icon-button" type="button" disabled aria-label="Pause game">Ⅱ</button>
+        <button id="igs-restart" class="icon-button" type="button" aria-label="Restart stage">↻</button>
+      </div>
+    </header>
+
+    <section class="progress-wrap" aria-label="Stage progress">
+      <div class="progress-meta"><span id="stage-name">HIGHLAND RUN</span><span id="checkpoint-label">START LINE</span><span id="stage-length-label">1.50 KM</span></div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+      <div class="checkpoint-dots"><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <div class="status-pill" role="status" aria-live="polite">
+      <span class="status-dot"></span><span id="igs-status" data-state="ready">READY TO RACE</span>
+    </div>
+
+    <section class="screen-card intro-card" id="igs-start-screen">
+      <div class="eyebrow">ILIYA GAME STUDIO <span>·</span> ARCADE RALLY</div>
+      <h1>CHASE THE<br><em>HORIZON.</em></h1>
+      <p>Carve through the highland road, collect route tokens and reach every checkpoint.</p>
+      <div class="career-bar"><span>RALLY CREDITS</span><strong><span id="wallet-count">180</span> <small>CR</small></strong></div>
+      <div class="selection-block"><div class="selection-heading"><span>01 / GARAGE</span><small>CHOOSE YOUR RALLY CAR</small></div><div id="vehicle-options" class="choice-row" aria-label="Vehicle selection"></div></div>
+      <div class="selection-block"><div class="selection-heading"><span>02 / ROUTE</span><small>CHAMPIONSHIP PROGRESS</small></div><div id="track-options" class="choice-row" aria-label="Track selection"></div></div>
+      <div class="intro-facts"><span id="stage-index-fact">01 <b>STAGE</b></span><span>3 <b>CHECKPOINTS</b></span><span>3D <b>CHASE CAM</b></span></div>
+      <button id="igs-start" class="primary-button" type="button">START STAGE <span>↗</span></button>
+      <small class="hint-line">WASD / ARROWS TO STEER · W TO ACCELERATE · S TO BRAKE</small>
+    </section>
+
+    <section class="screen-card pause-card" id="igs-pause-screen" hidden>
+      <div class="eyebrow">STAGE PAUSED</div>
+      <h2>TAKE A<br><em>BREATHER.</em></h2>
+      <p>Your rally is waiting. Pick up exactly where you left the road.</p>
+      <button id="igs-resume" class="primary-button" type="button">RESUME RACE <span>▶</span></button>
+      <button id="igs-pause-restart" class="quiet-button" type="button">RESTART STAGE</button>
+    </section>
+
+    <section class="screen-card finish-card" id="igs-finish-screen" hidden>
+      <div class="eyebrow">STAGE COMPLETE</div>
+      <h2>HORIZON<br><em>REACHED.</em></h2>
+      <p id="finish-summary">You made it through the highlands.</p>
+      <div class="reward-panel"><div><small>STAGE REWARD</small><strong>+<span id="reward-value">0</span> CR</strong></div><div><small>WALLET BALANCE</small><strong><span id="finish-wallet">0</span> CR</strong></div></div>
+      <button id="igs-next-stage" class="primary-button" type="button">CONTINUE CHAMPIONSHIP <span>↗</span></button>
+      <button id="igs-drive-again" class="quiet-button" type="button">REPLAY THIS STAGE</button>
+    </section>
+
+    <div class="edge-note left-note">GRIP <b>GRAVEL / DRY</b></div>
+    <div class="edge-note right-note">WEATHER <b>CLEAR</b></div>
+
+    <nav class="touch-controls" aria-label="Touch driving controls">
+      <div class="steering-pad">
+        <button id="touch-left" class="touch-button steer-button" type="button" aria-label="Steer left">‹</button>
+        <button id="touch-right" class="touch-button steer-button" type="button" aria-label="Steer right">›</button>
+      </div>
+      <div class="pedal-pad">
+        <button id="touch-brake" class="touch-button brake-button" type="button">BRAKE</button>
+        <button id="touch-gas" class="touch-button gas-button" type="button">GAS <span>▲</span></button>
+      </div>
+    </nav>
+
+    <div class="state-markers" aria-hidden="true">
+      <span id="igs-state-running" hidden></span>
+      <span id="igs-state-paused" hidden></span>
+      <span id="igs-state-finished" hidden></span>
+    </div>
+
+    <footer class="bottom-bar">
+      <span>ILIYA GAME STUDIO <b>·</b> VERTICAL SLICE</span>
+      <span>BUILT FOR THE ROAD AHEAD</span>
+    </footer>
+  </main>
+</body>
+</html>

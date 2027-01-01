@@ -35,12 +35,12 @@ jobs:
 
       - name: Audit native fixture structure
         run: |
-          python tools/engine_audit.py --project tools/fixtures/godot-native --engine godot --output artifacts/godot-ci/static-audit.json
+          python tools/engine_audit.py --project games/rally-horizon-godot --engine godot --output artifacts/godot-ci/static-audit.json
           python -c "import json; r=json.load(open('artifacts/godot-ci/static-audit.json', encoding='utf-8')); assert r['summary']['errors'] == 0, r"
 
       - name: Run real Godot headless pipeline
         run: |
-          python tools/godot_ci.py --project tools/fixtures/godot-native --config tools/fixtures/godot-native/igs.godot.json --output artifacts/godot-ci/native-report.json
+          python tools/godot_ci.py --project games/rally-horizon-godot --config games/rally-horizon-godot/igs.godot.json --output artifacts/godot-ci/native-report.json
           python -c "import json; r=json.load(open('artifacts/godot-ci/native-report.json', encoding='utf-8')); assert r['summary']['passed'], r"
 
       - name: Upload Godot CI evidence

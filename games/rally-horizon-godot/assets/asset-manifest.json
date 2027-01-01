@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "path": "rally_vehicle.glb",
+      "creator": "ILIYA GAME STUDIO — original procedural Blender generator",
+      "source_url": "https://github.com/ialijannezhad-creator/ILIYA-GAME-STUDIO/blob/copilot-ai-production-team-v1/tools/blender/generate_rally_vehicle.py",
+      "license": "Original AI-assisted project asset; no third-party source model",
+      "intended_role": "Rally Horizon hero vehicle",
+      "redistribution_approved": true
+    }
+  ]
+}

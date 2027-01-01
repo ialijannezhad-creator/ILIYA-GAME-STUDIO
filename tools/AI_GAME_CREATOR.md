@@ -4,7 +4,7 @@ ILIYA GAME STUDIO v1.18.0 adds a manually triggered GitHub Actions pipeline that
 
 ## What it creates
 
-- A complete single-file HTML game with inline CSS and JavaScript.
+- A complete browser game with an HTML entry point and maintainable local JavaScript/CSS modules.
 - A real Three.js WebGL scene, camera, lights, a render/game loop, and procedural multi-mesh 3D objects.
 - Game rules, player controls, objectives, collision or interaction, score/progress, and a completion state.
 - Keyboard input and touch-friendly controls, plus start, pause, and restart UI.

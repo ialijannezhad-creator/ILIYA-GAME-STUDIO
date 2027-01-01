@@ -1,0 +1,88 @@
+name: IGS 3D Asset Pipeline
+
+on:
+  push:
+    paths:
+      - "tools/blender/**"
+      - "tools/asset_audit.py"
+      - ".github/workflows/igs-3d-asset-pipeline.yml"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/blender/**"
+      - "tools/asset_audit.py"
+      - ".github/workflows/igs-3d-asset-pipeline.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender python3-numpy libegl1 libgl1 libgl1-mesa-dri libgbm1
+      - name: Generate original rally vehicle assets
+        run: |
+          blender --version
+          blender --background --factory-startup --python tools/blender/generate_rally_vehicle.py -- --output-dir artifacts/igs-3d-pipeline
+      - name: Verify Blender generated all source assets
+        run: |
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.glb
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.blend
+          test -s artifacts/igs-3d-pipeline/rally_vehicle_preview.png
+      - name: Audit exported GLB
+        run: |
+          python tools/asset_audit.py \
+            --input artifacts/igs-3d-pipeline/rally_vehicle.glb \
+            --output artifacts/igs-3d-pipeline/asset-audit.json \
+            --markdown artifacts/igs-3d-pipeline/asset-audit.md \
+            --max-triangles 100000
+      - name: Verify audited asset package
+        run: |
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.glb
+          test -s artifacts/igs-3d-pipeline/rally_vehicle.blend
+          test -s artifacts/igs-3d-pipeline/rally_vehicle_preview.png
+          test -s artifacts/igs-3d-pipeline/asset-audit.json
+      - name: Commit generated hero vehicle into the Godot project
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p games/rally-horizon-godot/assets
+          cp artifacts/igs-3d-pipeline/rally_vehicle.glb games/rally-horizon-godot/assets/rally_vehicle.glb
+          cp artifacts/igs-3d-pipeline/rally_vehicle_preview.png games/rally-horizon-godot/assets/rally_vehicle_preview.png
+          cp artifacts/igs-3d-pipeline/asset-audit.json games/rally-horizon-godot/assets/rally_vehicle_audit.json
+          cat > games/rally-horizon-godot/assets/asset-manifest.json <<'EOF'
+          {
+            "schema_version": 1,
+            "assets": [
+              {
+                "path": "rally_vehicle.glb",
+                "creator": "ILIYA GAME STUDIO — original procedural Blender generator",
+                "source_url": "https://github.com/ialijannezhad-creator/ILIYA-GAME-STUDIO/blob/copilot-ai-production-team-v1/tools/blender/generate_rally_vehicle.py",
+                "license": "Original AI-assisted project asset; no third-party source model",
+                "intended_role": "Rally Horizon hero vehicle",
+                "redistribution_approved": true
+              }
+            ]
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games/rally-horizon-godot/assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: add generated Rally Horizon hero vehicle"
+            git push
+          fi
+
+      - name: Upload 3D model and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-rally-vehicle-3d-assets
+          path: artifacts/igs-3d-pipeline/
+          if-no-files-found: error
+          retention-days: 14

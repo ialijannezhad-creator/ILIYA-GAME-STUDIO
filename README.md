@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.33.0**
+**Framework version: 1.39.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -64,3 +64,88 @@ The Provider Manager selects a catalogued provider, prints non-secret settings f
 - A reachable chat endpoint does not prove that a model supports tool calling; verify that separately.
 
 See [Provider Manager documentation](tools/PROVIDER_MANAGER.md). CI runs offline tests only and never claims a live provider is connected.
+
+
+## GitHub Copilot AI Production Team (1.34.0)
+
+The repository now includes a production director and ten specialist GitHub Copilot custom agents under `.github/agents/`.
+
+- Production director delegates bounded tasks, integrates specialist output, and reports evidence.
+- Specialists cover game design, technical architecture, physics, gameplay, 3D art, animation, rendering, level design, audio, and QA/performance.
+- Shared repository guidance: `.github/copilot-instructions.md`.
+- Setup and limitations: [Copilot Production Team guide](tools/COPILOT_TEAM.md).
+- Validate locally: `python tools/validate_copilot_team.py`.
+- Offline tests: `python -m unittest discover -s tests -p "test_copilot_team.py" -v`.
+
+These files configure Copilot agent roles; they do not themselves install game engines, external MCP servers, 3D asset generators, or paid services. Availability of Copilot cloud agent depends on the Copilot plan and GitHub account settings.
+
+
+## Production MCP Toolchain (1.35.0)
+
+Selected Copilot custom agents now have bounded access to the repository-owned [IGS MCP production toolchain](tools/IGS_MCP_TOOLCHAIN.md).
+
+- Detect Blender, Godot, Unity, Unreal, Node.js and Playwright availability.
+- Generate a procedural rally vehicle from Blender as editable .blend, portable .glb and geometry-derived CPU preview PNG (not a full GPU render).
+- Audit GLB/glTF assets, run browser QA, and invoke the existing native engine validators.
+- MCP tools are allow-listed per agent; there is no generic shell or arbitrary-script MCP tool.
+- The Blender pipeline is available through the [IGS 3D Asset Pipeline workflow](.github/workflows/igs-3d-asset-pipeline.yml), with uploaded build artifacts.
+- The server does not install engines, grant licenses, configure external services, or prove physical-device performance.
+
+Validate the MCP server:
+    python -m py_compile tools/igs_mcp_server.py tools/blender/generate_rally_vehicle.py
+    python -m unittest discover -s tests -p "test_igs_mcp_server.py" -v
+
+Cloud-agent MCP availability depends on the GitHub Copilot plan and repository settings. See the toolchain guide before enabling or relying on the tools.
+
+
+## Game Production Pipeline (1.36.0)
+
+The new [Game Production Pipeline](tools/game_production_pipeline.py) turns a structured game brief into a multi-engine production package.
+
+- Supported scaffold targets: Three.js, Godot, Unity and Unreal.
+- Creates a brief, dependency-aware specialist task graph, engine-specific starter structure, asset provenance manifest, QA acceptance checklist and Copilot build task.
+- Exposed to the Producer Director as the bounded MCP tool `igs_plan_game_production`.
+- Example: `python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace games`.
+- CI tests the pipeline and uploads a sample production package through [IGS Game Production Pipeline](.github/workflows/igs-game-production-pipeline.yml).
+
+**Important:** generic briefs and native-engine targets still produce prepared scaffolds; the Rally Horizon sample additionally integrates a playable prototype. The pipeline does not automatically call an LLM, and the prototype is not a finished commercial game. The Producer Director and specialists still own production expansion and evidence-backed QA.
+
+
+## Rally Horizon Championship & Garage (1.38.0)
+
+The sample Rally Horizon brief now generates a real Three.js playable prototype instead of an empty browser scaffold.
+
+- Three selectable stages: Highland Run, Redstone Canyon and Dune Crossing, with different palettes, terrain dressing, curves and lengths.
+- A three-car garage with different colors, top-speed and steering profiles; use rally credits to unlock cars.
+- Stage rewards and sequential route unlocks create a simple championship progression.
+- Browser local storage persists credits, purchased vehicles, completed stages and the current selection.
+- Playwright tests exercise desktop and mobile gameplay, vehicle purchases, rewards, route unlocks and persistence after reload.
+- The production pipeline copies the updated playable sample into `games/rally-horizon/project/` while preserving generic scaffolds for other briefs and engines.
+- The [Rally Horizon CI workflow](.github/workflows/igs-rally-horizon-playable.yml) builds the production package, runs browser tests and uploads the game with QA evidence.
+
+Run locally:
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace games
+node tests/rally_horizon_browser.mjs games/rally-horizon/project
+```
+
+**Evidence boundary:** this is a playable vertical slice, not a finished commercial game. CI browser tests do not replace visual review or performance testing on a physical Android phone.
+
+
+## 3D Vehicle, Garage & Rendering Studio (1.39.0)
+
+Rally Horizon now has detailed procedural 3D vehicle assemblies and a configurable rendering pipeline.
+
+- Three vehicle variants: Trailfox expedition 4×4, Dust Runner desert rally and Apex GT track sport.
+- Separate body panels, glass, emissive lamps, alloy wheels, brake discs, fender arches, visible springs/dampers and unique roof/wing equipment.
+- Four independent wheel rigs animate spin, front-wheel steering and suspension travel; body pitch/roll and garage turntable motion are animated.
+- Lit 3D showroom platform with vehicle selection and dedicated fill/rim lighting.
+- Dynamic directional light/shadows follow the moving vehicle, plus motion-driven bloom and custom directional motion blur.
+- Three runtime presets: Ultra (2048 shadow map + bloom/motion blur), Balanced (1024 dynamic shadows + lighter post-processing), and Performance (no heavy post-processing).
+- Playwright verifies model part counts, four animated wheel rigs, graphics preset switching, and desktop/mobile regression alongside the championship flow.
+
+**Asset boundary:** vehicle models are original procedural Three.js mesh assemblies built in source code. They are real 3D models, but they are not imported artist-authored GLB assets or a skeletal animation package. No physical Galaxy A12 performance claim is made until tested on device.
+
+See [Rally Horizon asset provenance](examples/rally-horizon/assets/ASSET_MANIFEST.md).

@@ -1,0 +1,34 @@
+{
+  "title": "Rally Horizon",
+  "concept": "A mobile-first 3D arcade rally game. Drive across a sequence of distinct environments, learn each route, collect route tokens and reach the finish.",
+  "genre": "racing",
+  "engine": "web-threejs",
+  "core_loop": "Start a rally stage, steer through the route, avoid track obstacles, collect route tokens, pass checkpoints and reach the finish. Earn a stage result and retry.",
+  "target_platforms": [
+    "android-mobile",
+    "desktop"
+  ],
+  "target_devices": [
+    "Galaxy A12 class Android phone",
+    "Windows 10 desktop"
+  ],
+  "camera": "Third-person chase camera behind the vehicle",
+  "visual_direction": "Stylized but detailed 3D rally presentation, readable road silhouette, warm cinematic lighting and clearly differentiated environments.",
+  "features": [
+    "Responsive keyboard steering",
+    "Visible mobile touch steering",
+    "Animated four-wheel rally vehicle",
+    "Checkpoint and finish system",
+    "Obstacle and collectible interactions",
+    "Speed and progress HUD",
+    "Working start, pause, resume and restart"
+  ],
+  "constraints": [
+    "Mobile-first rendering and memory budgets",
+    "No paid external services",
+    "Keep assets and code local to the project",
+    "Record asset provenance and license information"
+  ],
+  "performance_target": "Aim for stable 30 FPS or higher on the declared low-end Android target, with scalable quality settings.",
+  "notes": "Use the IGS production task graph and delegate specialist responsibilities. Do not mark physical-device performance verified without a real device test."
+}
