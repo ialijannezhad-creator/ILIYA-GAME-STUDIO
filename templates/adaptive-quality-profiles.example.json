@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "targetFps": 60,
+  "initialProfileId": "balanced",
+  "sampling": {
+    "windowSamples": 30,
+    "downgradeWindows": 2,
+    "upgradeWindows": 6,
+    "cooldownMs": 8000,
+    "overloadAverageRatio": 1.08,
+    "overloadP95Ratio": 1.2,
+    "recoveryAverageRatio": 0.82,
+    "recoveryP95Ratio": 1.05
+  },
+  "profiles": [
+    {
+      "id": "high",
+      "label": "High",
+      "maxPixelRatio": 1.75,
+      "shadows": true,
+      "disabledPasses": [],
+      "features": {
+        "particles": true,
+        "volumetricFog": true,
+        "ambientEffects": true
+      }
+    },
+    {
+      "id": "balanced",
+      "label": "Balanced",
+      "maxPixelRatio": 1.4,
+      "shadows": true,
+      "disabledPasses": ["volumetric-fog"],
+      "features": {
+        "particles": true,
+        "volumetricFog": false,
+        "ambientEffects": true
+      }
+    },
+    {
+      "id": "low",
+      "label": "Low",
+      "maxPixelRatio": 1.1,
+      "shadows": true,
+      "disabledPasses": ["volumetric-fog", "ssao"],
+      "features": {
+        "particles": false,
+        "volumetricFog": false,
+        "ambientEffects": true
+      }
+    },
+    {
+      "id": "very-low",
+      "label": "Very Low",
+      "maxPixelRatio": 0.9,
+      "shadows": false,
+      "disabledPasses": ["volumetric-fog", "ssao", "bloom"],
+      "features": {
+        "particles": false,
+        "volumetricFog": false,
+        "ambientEffects": false
+      }
+    }
+  ]
+}
