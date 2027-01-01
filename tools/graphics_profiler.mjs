@@ -45,6 +45,7 @@ function getTextureDimensions(texture) {
 
 function estimateTextureBytes(texture) {
   const dimensions = getTextureDimensions(texture);
+  if (texture?.isCompressedTexture) return { bytes: null, dimensions };
   if (!dimensions) return { bytes: null, dimensions: null };
   const { width, height, faces } = dimensions;
   const channelsByFormat = new Map([
@@ -104,7 +105,6 @@ function scanMaterial(material, textureSet, categories) {
       if (key === "parent") continue;
       visit(value, key);
     }
-    if (item.uniforms) visit(item.uniforms, "uniforms");
   }
 }
 
