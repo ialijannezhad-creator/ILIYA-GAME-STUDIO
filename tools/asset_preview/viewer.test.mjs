@@ -21,6 +21,8 @@ test("viewer includes real GLTF loader and interactive inspection systems", () =
   assert.match(viewer, /from "three\/addons\/loaders\/GLTFLoader\.js"/);
   assert.match(viewer, /new THREE\.OrbitControls|new OrbitControls/);
   assert.match(viewer, /AnimationMixer/);
+  assert.match(viewer, /setMeshoptDecoder\(MeshoptDecoder\)/);
+  assert.match(viewer, /setDRACOLoader\(dracoLoader\)/);
   assert.match(viewer, /SkeletonHelper/);
   assert.match(viewer, /Wireframe|wireframe/);
   assert.match(viewer, /toBlob/);
