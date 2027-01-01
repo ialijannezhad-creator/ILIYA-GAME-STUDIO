@@ -29,6 +29,18 @@ jobs:
       - name: Validate project structure
         run: python .igs-studio/tools/igs.py validate . --strict
 
+      - name: Audit GLB/glTF assets when the project includes them
+        if: hashFiles('**/*.glb', '**/*.gltf') != ''
+        run: python .igs-studio/tools/asset_audit.py --input . --output artifacts/igs-asset-audit/report.json --markdown artifacts/igs-asset-audit/report.md
+
+      - name: Upload 3D asset audit report
+        if: always() && hashFiles('**/*.glb', '**/*.gltf') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-3d-asset-audit
+          path: artifacts/igs-asset-audit/
+          if-no-files-found: ignore
+
       - name: Set up Node.js for optional browser QA
         if: hashFiles('igs.webqa.json') != ''
         uses: actions/setup-node@v4
