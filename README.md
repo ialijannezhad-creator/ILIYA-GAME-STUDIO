@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.10.0**
+**Framework version: 1.11.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -127,6 +127,19 @@ node tools/fixtures/graphics-profiler/smoke.mjs
 
 Use `profileGraphics(scene, renderer, { target: "mobile", composer })` to capture a report and `compareGraphicsProfiles(before, after)` to compare changes under the same conditions. Texture memory is an estimate, post-processing pass count is not GPU timing, and frame intervals are not isolated GPU time. Calibrate budgets and validate on the physical target device. See [tools/GRAPHICS_PROFILING.md](tools/GRAPHICS_PROFILING.md) and [templates/graphics-profiles.example.json](templates/graphics-profiles.example.json).
 
+### Adaptive graphics quality system
+
+The runtime system in `tools/adaptive_quality.mjs` adapts between project-defined quality profiles using sustained frame-interval windows, separate overload/recovery thresholds, cooldowns, and a manual profile override. Its opt-in applier can cap renderer pixel ratio, disable global shadows, disable named composer passes, and hide explicitly tagged cosmetic features. It captures and restores the original settings.
+
+```bash
+node --test tools/test_adaptive_quality.mjs
+node tools/fixtures/adaptive-quality/smoke.mjs
+```
+
+Use `AdaptiveQualityController` and `createQualityApplier` together; apply the initial profile explicitly. Tag only optional cosmetic objects with `userData.igsQualityFeature`. Never tag UI, collision, player, navigation, or gameplay-critical objects. See [tools/ADAPTIVE_QUALITY.md](tools/ADAPTIVE_QUALITY.md) and [templates/adaptive-quality-profiles.example.json](templates/adaptive-quality-profiles.example.json).
+
+The controller reacts to multiple consecutive sample windows, not isolated spikes. CPU-observed frame intervals are not isolated GPU timings. Built-in profiles are starting points, and gains must be verified on the physical target device.
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -148,13 +161,13 @@ The reusable workflow always runs static validation. If the game repository cont
 
 ## Production toolkit
 
-- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, and graphics profiling.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, and graphics profiling.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, and release.
+- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, visual/performance audit, graphics profiling, and adaptive graphics quality.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, asset optimization, runtime performance, graphics profiling, and adaptive quality.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, runtime optimization, graphics profiling, adaptive quality, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, runtime LOD/instancing helpers, graphics/lighting profiler, adaptive quality controller, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
