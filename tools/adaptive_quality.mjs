@@ -212,6 +212,9 @@ export class AdaptiveQualityController {
     this.profileIndex = nextIndex;
     const timestamp = options.timestampMs ?? this.lastTimestamp ?? this.elapsedMs;
     validateNonNegative(timestamp, "timestampMs");
+    if (this.lastTimestamp !== null && timestamp < this.lastTimestamp) {
+      throw new RangeError("timestampMs must be monotonic.");
+    }
     this.lastChangeAt = timestamp;
     this.badWindows = 0;
     this.goodWindows = 0;
