@@ -6,36 +6,51 @@ A free, multi-engine game-development framework for AI-assisted production. It o
 **Workflow:** plan → build → inspect → test → improve.  
 **Designed for:** AI chat workflows, GitHub-based projects, and mobile-first development.
 
-> This repository contains reusable instructions, role definitions, checklists, templates, and a small developer CLI. It is not a game engine or hosted build service. Slash-style workflow names are conventions you can type to an AI assistant; they are not executable commands unless your environment implements them.
+> This repository contains reusable instructions, role definitions, checklists, templates, and developer tools. It is not a game engine or hosted build service. Slash-style workflow names are conventions you can type to an AI assistant; they are not executable commands unless your environment implements them.
 
 ## Quick start
 
 1. Open `prompts/BOOTSTRAP.md`.
 2. Copy its contents into your AI assistant.
 3. Tell the assistant which project/repository to work on and which engine to use.
-4. Use `/start` for a new game or `/audit` before making major changes to an existing project.
-5. Ask the assistant to inspect existing files, make small coherent changes, and report exactly what it tested.
+4. Use `/start` for a new game or `/audit` before major changes.
+5. Inspect the existing project before editing and report only tests actually run.
 
 ## Developer tools
 
-The `tools/igs.py` CLI provides static project checks using Python's standard library. No pip packages are required.
+The `tools/igs.py` CLI performs static checks with Python's standard library:
 
 ```bash
 python tools/igs.py doctor /path/to/game
 python tools/igs.py validate /path/to/game
-python tools/igs.py validate /path/to/game --json
 python tools/igs.py report /path/to/game --output igs-report.md
-python tools/igs.py serve /path/to/game --port 8000
 python -m unittest discover -s tools -p "test_*.py" -v
 ```
 
-It can inspect local HTML references, relative JavaScript imports, JSON manifests, a configured Godot main scene, and Python syntax. It does **not** run the game, build Unity/Godot exports, inspect visual quality, or measure FPS. Read [tools/README.md](tools/README.md) for details.
+### Browser QA for web games
+
+The Playwright-based `tools/web_qa.mjs` runner opens HTML/Three.js builds at configured viewport sizes, checks browser console errors and uncaught exceptions, detects HTTP/network failures, checks required selectors and optional canvas dimensions/actions, and creates screenshots plus JSON/Markdown reports.
+
+Install Node.js 20+, Playwright, and Chromium:
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+```
+
+Copy `templates/igs.webqa.example.json` into the game project as `igs.webqa.json`, customize its entry and selectors, then run:
+
+```bash
+node /path/to/ILIYA-GAME-STUDIO/tools/web_qa.mjs --project . --config igs.webqa.json
+```
+
+The report is written to `artifacts/igs-web-qa/`. See [tools/WEB_QA.md](tools/WEB_QA.md) for configuration and limitations.
+
+This is a browser smoke test, not proof of correct gameplay, visual quality, or real Android performance. Godot and Unity native builds need separate engine-specific adapters.
 
 ## GitHub Actions
 
-This repository includes CI to test the IGS tools themselves. Game repositories can call the reusable workflow.
-
-Create `.github/workflows/igs.yml` in the game repository:
+This repository runs Python and Node.js utility tests on pushes and pull requests. Game repositories can call the reusable validation workflow:
 
 ```yaml
 name: IGS Validation
@@ -48,51 +63,30 @@ jobs:
     uses: ialijannezhad-creator/ILIYA-GAME-STUDIO/.github/workflows/igs-reusable.yml@main
 ```
 
-The reusable workflow checks out the game repository, downloads the IGS validator, and runs a strict static scan. It does not claim a runtime or visual test.
+The reusable workflow always runs static validation. It also runs browser QA when the game repository contains `igs.webqa.json`, then uploads screenshots and reports as a workflow artifact.
 
 ## Production toolkit
 
-### Copy-paste prompts
-- `prompts/PROJECT_AUDIT.md` — inspect an existing game before editing.
-- `prompts/FEATURE_IMPLEMENTATION.md` — implement a complete feature in an existing project.
-- `prompts/GRAPHICS_REVIEW.md` — review and improve the rendered scene.
-- `prompts/MOBILE_PERFORMANCE.md` — investigate mobile performance with evidence.
-- `prompts/RELEASE_CHECK.md` — review release readiness.
-
-### Standards and workflows
-- `standards/` — coding, mobile performance, and asset-pipeline rules.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, QA, assets, release, and automation.
-- `agents/` — specialist role cards for the studio team.
-
-### GitHub collaboration
-Issue templates for bug reports and feature requests are in `.github/ISSUE_TEMPLATE/`. Pull requests use `.github/PULL_REQUEST_TEMPLATE.md`.
-
-## Repository map
-- `STUDIO.md` — principles, quality bar, and delivery contract.
-- `project.yaml` — default configuration and supported workflows.
-- `prompts/` — copy-paste instructions for AI assistants.
-- `agents/` — specialist role cards.
-- `workflows/` — repeatable production workflows.
+- `prompts/` — project audit, feature implementation, graphics, mobile performance, release review.
+- `agents/` — specialist studio roles, including QA and automation.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, release.
 - `engines/` — Three.js, Godot, and Unity guidance.
-- `standards/` — engineering, mobile performance, and asset rules.
-- `templates/` — briefs, feature specifications, milestones, QA, and release checklists.
-- `tools/` — local developer CLI and unit tests.
-- `.github/` — issue templates, pull-request template, and CI workflows.
+- `standards/` — coding, mobile performance, and asset pipeline.
+- `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
+- `tools/` — local CLI, browser QA runner, documentation, and unit tests.
+- `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
-- **Three.js** — standalone HTML/WebGL games and browser distribution.
-- **Godot** — dedicated game-engine workflow and native exports.
-- **Unity** — projects needing its ecosystem, tooling, or platform pipeline.
 
-Choose one engine per project. "Multi" means the studio supports all three, not that one game should mix them.
+Choose one engine per game: **Three.js** for browser/WebGL games, **Godot** for a dedicated game-engine workflow and native exports, or **Unity** for projects needing its ecosystem. "Multi" means the studio supports all three; it does not mean one game should mix them.
 
 ## Working rules
-- Inspect the existing project before changing it.
-- Preserve working features unless explicitly asked otherwise.
+
+- Inspect before editing and preserve working features.
 - Prefer complete, playable systems over decorative mockups.
-- Distinguish implemented, partial, and planned features.
+- Separate static checks, unit tests, runtime tests, visual inspection, and device performance measurements.
 - Never claim a build, test, benchmark, or visual inspection happened unless it did.
-- Optimize for target hardware, not only a powerful development machine.
+- Optimize for actual target hardware.
 - Use original or properly licensed assets and audio.
 
 ## License
