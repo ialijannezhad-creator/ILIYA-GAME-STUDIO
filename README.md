@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.7.0**
+**Framework version: 1.8.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -83,6 +83,25 @@ python tools/igs.py serve . --port 8000
 
 Then open `http://localhost:8000/tools/asset_preview/`. The viewer uses pinned Three.js r170 modules from jsDelivr, so internet access is needed. Model files are read locally in the browser and are not uploaded by the viewer. See [tools/asset_preview/README.md](tools/asset_preview/README.md).
 
+### 3D asset optimization and LOD
+
+The Node.js tool `tools/asset_optimizer.mjs` wraps the glTF Transform CLI to create validated, separate optimized GLB files. It provides mobile, balanced, and quality profiles, configurable texture-size limits, Meshopt/Draco/quantization options, and static-asset LOD variants. The default pass preserves node hierarchy and does not apply lossy mesh simplification.
+
+Install the pinned CLI and run:
+
+```bash
+npm install --global @gltf-transform/cli@4.5.1
+node tools/asset_optimizer.mjs --mode optimize --input assets/vehicle.glb --output build/vehicle.mobile.glb --profile mobile
+```
+
+Generate optional LOD files for static props:
+
+```bash
+node tools/asset_optimizer.mjs --mode lod --input assets/crate.glb --output build/crate-lods --lod-ratios 0.75,0.5,0.25
+```
+
+LOD generation creates simplified asset files, not runtime distance switching. Animated, skinned, and morph-target models are blocked by default. Always preview the result and validate it in the actual engine/device. WebP/AVIF reduce encoded file size but do not guarantee lower decoded GPU memory. See [tools/ASSET_OPTIMIZATION.md](tools/ASSET_OPTIMIZATION.md).
+
 ## GitHub Actions
 
 This repository tests its Python and Node.js utilities, installs Chromium, runs a real browser fixture, and saves QA evidence as an artifact. It also analyzes the resulting screenshots.
@@ -105,12 +124,12 @@ The reusable workflow always runs static validation. If the game repository cont
 ## Production toolkit
 
 - `prompts/` — project audit, feature implementation, graphics, mobile performance, release review, and visual/performance audit.
-- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, and preview engineering.
-- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, and release.
+- `agents/` — specialist studio roles, including QA, automation, visual performance, 3D asset auditing, preview engineering, and optimization.
+- `workflows/` — start, prototype, build, graphics, physics, optimize, assets, automation, QA, browser QA, visual analysis, asset audit, asset preview, asset optimization, and release.
 - `engines/` — Three.js, Godot, and Unity guidance.
 - `standards/` — coding, mobile performance, and asset pipeline.
 - `templates/` — game brief, feature spec, milestone plan, QA/release checklists, and browser QA config.
-- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, interactive Three.js asset preview, fixtures, documentation, and tests.
+- `tools/` — Python inspector, browser QA runner, screenshot analyzer, GLB/glTF asset auditor, asset optimizer, interactive Three.js asset preview, fixtures, documentation, and tests.
 - `.github/` — issue/PR templates and CI workflows.
 
 ## Engine selection
