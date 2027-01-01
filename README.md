@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.33.0**
+**Framework version: 1.34.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -64,3 +64,17 @@ The Provider Manager selects a catalogued provider, prints non-secret settings f
 - A reachable chat endpoint does not prove that a model supports tool calling; verify that separately.
 
 See [Provider Manager documentation](tools/PROVIDER_MANAGER.md). CI runs offline tests only and never claims a live provider is connected.
+
+
+## GitHub Copilot AI Production Team (1.34.0)
+
+The repository now includes a production director and ten specialist GitHub Copilot custom agents under `.github/agents/`.
+
+- Production director delegates bounded tasks, integrates specialist output, and reports evidence.
+- Specialists cover game design, technical architecture, physics, gameplay, 3D art, animation, rendering, level design, audio, and QA/performance.
+- Shared repository guidance: `.github/copilot-instructions.md`.
+- Setup and limitations: [Copilot Production Team guide](tools/COPILOT_TEAM.md).
+- Validate locally: `python tools/validate_copilot_team.py`.
+- Offline tests: `python -m unittest discover -s tests -p "test_copilot_team.py" -v`.
+
+These files configure Copilot agent roles; they do not themselves install game engines, external MCP servers, 3D asset generators, or paid services. Availability of Copilot cloud agent depends on the Copilot plan and GitHub account settings.
