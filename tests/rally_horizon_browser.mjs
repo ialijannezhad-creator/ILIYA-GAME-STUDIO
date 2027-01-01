@@ -74,7 +74,49 @@ try {
   const response = await desktop.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.equal(response?.status(), 200, "desktop game entry should load");
   await desktop.waitForFunction(() => window.__IGS_RALLY_TEST__?.ready === true, null, { timeout: 20000 });
-  assert.equal((await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().state)), "ready");
+  const initialProfile = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.equal(initialProfile.state, "ready");
+  assert.equal(initialProfile.coins, 180, "new profiles should receive starter credits");
+  assert.equal(await desktop.locator("#vehicle-options [data-vehicle]").count(), 3, "garage should show three vehicles");
+  assert.equal(await desktop.locator("#track-options [data-track]").count(), 3, "championship should show three routes");
+  assert.equal(await desktop.locator('[data-track="redstone-canyon"]').isDisabled(), true, "later routes should start locked");
+
+  await desktop.locator('[data-vehicle="dust-runner"]').click();
+  let garageProfile = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.equal(garageProfile.selectedVehicle, "dust-runner", "purchased vehicle should be selected");
+  assert.equal(garageProfile.coins, 20, "vehicle purchase should deduct credits");
+  await desktop.locator('[data-vehicle="trailfox"]').click();
+
+  await desktop.locator("#igs-start").click();
+  await waitForState(desktop, "running");
+  await desktop.evaluate(() => window.__IGS_RALLY_TEST__.finishStage());
+  await waitForState(desktop, "finished");
+  let careerProfile = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.equal(careerProfile.coins, 70, "finishing Highland should award the stage credits");
+  assert.ok(careerProfile.unlockedTracks.includes("redstone-canyon"), "finishing Highland should unlock Redstone Canyon");
+  assert.equal(await desktop.locator('[data-track="redstone-canyon"]').isDisabled(), false);
+
+  await desktop.locator("#igs-next-stage").click();
+  await waitForState(desktop, "ready");
+  assert.equal((await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().selectedTrack)), "redstone-canyon");
+  await desktop.locator("#igs-start").click();
+  await waitForState(desktop, "running");
+  await desktop.evaluate(() => window.__IGS_RALLY_TEST__.finishStage());
+  await waitForState(desktop, "finished");
+  careerProfile = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.equal(careerProfile.coins, 140, "Redstone Canyon should award its larger stage reward");
+  assert.ok(careerProfile.unlockedTracks.includes("dune-crossing"), "finishing Redstone Canyon should unlock Dune Crossing");
+
+  await desktop.locator("#igs-next-stage").click();
+  await waitForState(desktop, "ready");
+  assert.equal((await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot().selectedTrack)), "dune-crossing");
+  await desktop.reload({ waitUntil: "domcontentloaded" });
+  await desktop.waitForFunction(() => window.__IGS_RALLY_TEST__?.ready === true, null, { timeout: 20000 });
+  const persistedProfile = await desktop.evaluate(() => window.__IGS_RALLY_TEST__.snapshot());
+  assert.equal(persistedProfile.coins, 140, "credits should persist after reload");
+  assert.equal(persistedProfile.selectedTrack, "dune-crossing", "selected route should persist after reload");
+  assert.ok(persistedProfile.ownedVehicles.includes("dust-runner"), "purchased vehicle ownership should persist");
+  await desktop.locator('[data-track="highland-run"]').click();
 
   await desktop.locator("#igs-start").click();
   await waitForState(desktop, "running");
@@ -140,6 +182,8 @@ try {
   await mobile.screenshot({ path: path.resolve("artifacts/rally-horizon-mobile.png"), fullPage: true });
   assert.deepEqual(failures, [], "browser should not emit page or console errors");
   console.log("Rally Horizon browser smoke passed:");
+  console.log("- Three vehicle garage, coin purchase and saved ownership");
+  console.log("- Three-stage championship, stage rewards, route unlocks and saved career progress");
   console.log("- Desktop start, steering, pause, resume and restart");
   console.log("- Mobile layout, touch steering and active gameplay");
   console.log("- No uncaught page or console errors");
