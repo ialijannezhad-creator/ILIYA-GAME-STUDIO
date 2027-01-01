@@ -83,6 +83,16 @@ python tools/igs.py serve . --port 8000
 
 Then open `http://localhost:8000/tools/asset_preview/`. The viewer uses pinned Three.js r170 modules from jsDelivr, so internet access is needed. Model files are read locally in the browser and are not uploaded by the viewer. See [tools/asset_preview/README.md](tools/asset_preview/README.md).
 
+### AI Character & Animation Studio (Three.js)
+
+Open [Character & Animation Studio](tools/character_studio/index.html) to load a local rigged GLB, orbit the character, inspect its skeleton and skinning readiness, preview animation clips, automatically map common clip names to idle/walk/run/jump/land/interact, adjust playback speed, and export a character audit JSON. Files are parsed locally in the browser; the GLB is not uploaded.
+
+The runtime helper tools/character_animation.mjs provides an AnimationMixer-based state controller with cross-fades, looping locomotion, one-shot jump/land/interact actions, playback-rate control, and cleanup. Integrate it with an existing game's own movement and collision systems; it does not move the character or simulate physics.
+
+Serve the repository over HTTP and open http://localhost:8000/tools/character_studio/. Use rigged GLB files with embedded resources. See tools/CHARACTER_ANIMATION_STUDIO.md.
+
+This stage inspects and plays existing rigs and clips. It does not auto-rig an unrigged mesh, paint skin weights, create missing animation clips, retarget between incompatible skeletons, or generate custom character meshes. See the rigging checklist and integration example in the guide.
+
 ### 3D asset optimization and LOD
 
 The Node.js tool `tools/asset_optimizer.mjs` wraps the glTF Transform CLI to create validated, separate optimized GLB files. It provides mobile, balanced, and quality profiles, configurable texture-size limits, Meshopt/Draco/quantization options, and static-asset LOD variants. The default pass preserves node hierarchy and does not apply lossy mesh simplification.

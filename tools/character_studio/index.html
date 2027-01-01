@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <title>ILIYA GAME STUDIO — Character & Animation Studio</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">IGS</span><div><strong>CHARACTER & ANIMATION STUDIO</strong><small>RIG INSPECTION · CLIP MAPPING · LOCOMOTION</small></div></div>
+    <a class="back-link" href="../asset_preview/">Open general asset preview ↗</a>
+  </header>
+
+  <main class="layout">
+    <section class="viewer-column">
+      <div class="toolbar">
+        <label class="file-button">Load rigged GLB<input id="character-file" type="file" accept=".glb,model/gltf-binary"></label>
+        <button id="fit-camera" class="secondary" disabled>Fit camera</button>
+        <label class="toggle"><input id="show-skeleton" type="checkbox" disabled> Show skeleton</label>
+        <label class="toggle"><input id="show-grid" type="checkbox" checked> Grid</label>
+      </div>
+      <div id="viewport" class="viewport">
+        <div class="viewport-hint">CHARACTER VIEWPORT <span>Drag to orbit · Wheel / pinch to zoom</span></div>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">♙</div>
+          <strong>Load a rigged character</strong>
+          <span>Choose a GLB containing a SkinnedMesh, skeleton and animation clips.</span>
+          <small>Files are parsed locally in this browser session.</small>
+        </div>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Character Studio ready.</div>
+      <section class="panel animation-panel">
+        <div class="panel-heading"><span>SEMANTIC ANIMATION CONTROLS</span><span class="live-dot">●</span></div>
+        <div class="state-buttons">
+          <button data-state="idle" disabled>Idle</button>
+          <button data-state="walk" disabled>Walk</button>
+          <button data-state="run" disabled>Run</button>
+          <button data-state="jump" disabled>Jump</button>
+          <button data-state="interact" disabled>Interact</button>
+        </div>
+        <div class="clip-row">
+          <label for="clip-select">Animation clip</label>
+          <select id="clip-select" disabled><option>No clips found</option></select>
+          <button id="play-clip" disabled>Play clip</button>
+        </div>
+        <div class="speed-row">
+          <label for="speed">Playback speed <strong id="speed-value">1.00×</strong></label>
+          <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1" disabled>
+        </div>
+        <p class="hint">Walk/run are looping states. Jump and interact play once, then return to the last locomotion state. Missing clips remain disabled.</p>
+      </section>
+    </section>
+
+    <aside class="inspector">
+      <section class="panel">
+        <div class="panel-heading">CHARACTER READINESS</div>
+        <div id="summary" class="summary"><p>Load a character to inspect its rig and animation set.</p></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">ANIMATION MAP</div>
+        <div id="animation-map" class="mapping"><p>Semantic animation mapping will appear here.</p></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">SKELETON BONES</div>
+        <div id="bones" class="bone-list"><p>Bone hierarchy will appear here.</p></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">RIGGING CHECKLIST</div>
+        <ul class="checklist">
+          <li>SkinnedMesh with skinIndex and skinWeight</li>
+          <li>Connected armature with named bones</li>
+          <li>Consistent rest pose and applied transforms</li>
+          <li>In-place locomotion clips when game code moves the root</li>
+          <li>GLB export with embedded resources</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">REPORT</div>
+        <button id="export-report" class="wide" disabled>Export character audit JSON</button>
+        <p class="hint">The report records rig structure, bone names, clips and semantic matches. It does not upload the model.</p>
+      </section>
+    </aside>
+  </main>
+  <footer>ILIYA GAME STUDIO · Three.js r170 · Local character preview and animation audit</footer>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
