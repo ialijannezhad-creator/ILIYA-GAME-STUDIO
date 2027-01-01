@@ -1,0 +1,88 @@
+name: IGS Rally Horizon Playable Vertical Slice
+
+on:
+  push:
+    paths:
+      - "examples/rally-horizon/**"
+      - "tools/game_production_pipeline.py"
+      - "tests/test_game_production_pipeline.py"
+      - "tests/rally_horizon_browser.mjs"
+      - ".github/workflows/igs-rally-horizon-playable.yml"
+  pull_request:
+    paths:
+      - "examples/rally-horizon/**"
+      - "tools/game_production_pipeline.py"
+      - "tests/test_game_production_pipeline.py"
+      - "tests/rally_horizon_browser.mjs"
+      - ".github/workflows/igs-rally-horizon-playable.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: igs-rally-horizon-playable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playable-vertical-slice:
+    name: Generate package and verify real browser gameplay
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Compile production pipeline and tests
+        run: |
+          python -m py_compile tools/game_production_pipeline.py tests/test_game_production_pipeline.py tests/test_studio_runtime.py
+          node --check tests/rally_horizon_browser.mjs
+
+      - name: Run production package regression tests
+        run: python -m unittest discover -s tests -p "test_game_production_pipeline.py" -v
+
+      - name: Generate Rally Horizon production package
+        run: |
+          python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace artifacts/igs-production
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/igs-production/rally-horizon/production/pipeline-report.json").read_text(encoding="utf-8"))
+          assert report["status"] == "prototype-integrated", report
+          assert report["implementation_status"] == "playable-template-integrated", report
+          assert (Path("artifacts/igs-production/rally-horizon/project") / "index.html").is_file()
+          PY
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Test real desktop and mobile gameplay
+        run: node tests/rally_horizon_browser.mjs artifacts/igs-production/rally-horizon/project
+
+      - name: Run IGS browser QA and capture performance evidence
+        run: |
+          node tools/web_qa.mjs \
+            --project artifacts/igs-production/rally-horizon/project \
+            --config igs.webqa.json \
+            --output ../qa
+
+      - name: Upload playable game and QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-rally-horizon-playable
+          path: artifacts/igs-production/rally-horizon/
+          if-no-files-found: ignore
+          retention-days: 14
