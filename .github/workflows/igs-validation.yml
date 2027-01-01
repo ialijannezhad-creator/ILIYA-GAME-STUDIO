@@ -33,20 +33,6 @@ jobs:
           python -c "import json; r=json.load(open('artifacts/igs-asset-audit/report.json', encoding='utf-8')); assert r['files_scanned'] == 1 and r['errors'] == 0, r"
 
 
-      - name: Test Godot and Unity native engine audit
-        run: python -m unittest tools.test_engine_audit -v
-
-      - name: Smoke test Godot project audit
-        run: |
-          python tools/engine_audit.py --project tools/fixtures/engine-audit/godot --engine godot --output artifacts/native-engine-audit/godot.json
-          python -c "import json; r=json.load(open('artifacts/native-engine-audit/godot.json', encoding='utf-8')); assert r['summary']['errors'] == 0 and r['engine_reports'][0]['metrics']['scene_resource_files'] == 1, r"
-
-      - name: Smoke test Unity project audit
-        run: |
-          python tools/engine_audit.py --project tools/fixtures/engine-audit/unity --engine unity --output artifacts/native-engine-audit/unity.json
-          python -c "import json; r=json.load(open('artifacts/native-engine-audit/unity.json', encoding='utf-8')); assert r['summary']['errors'] == 0 and r['engine_reports'][0]['metrics']['build_scenes'] == 1, r"
-
-
       - name: Test native Godot and Unity project auditor
         run: python -m unittest tools.test_engine_audit -v
 
