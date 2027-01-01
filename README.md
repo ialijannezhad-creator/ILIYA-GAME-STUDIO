@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.37.0**
+**Framework version: 1.38.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -111,15 +111,16 @@ The new [Game Production Pipeline](tools/game_production_pipeline.py) turns a st
 **Important:** generic briefs and native-engine targets still produce prepared scaffolds; the Rally Horizon sample additionally integrates a playable prototype. The pipeline does not automatically call an LLM, and the prototype is not a finished commercial game. The Producer Director and specialists still own production expansion and evidence-backed QA.
 
 
-## Playable Rally Horizon Vertical Slice (1.37.0)
+## Rally Horizon Championship & Garage (1.38.0)
 
 The sample Rally Horizon brief now generates a real Three.js playable prototype instead of an empty browser scaffold.
 
-- Third-person arcade driving on a winding highland road.
-- Procedural vehicle, road, trees, rocks and collectible route tokens.
-- Keyboard and touch steering, acceleration/braking, collision slowdown, checkpoints, stage finish, pause/resume and restart.
-- The production pipeline copies the curated sample into `games/rally-horizon/project/` while preserving the generic scaffold behavior for other briefs and engines.
-- Playwright integration tests exercise desktop gameplay and the mobile touch-control path.
+- Three selectable stages: Highland Run, Redstone Canyon and Dune Crossing, with different palettes, terrain dressing, curves and lengths.
+- A three-car garage with different colors, top-speed and steering profiles; use rally credits to unlock cars.
+- Stage rewards and sequential route unlocks create a simple championship progression.
+- Browser local storage persists credits, purchased vehicles, completed stages and the current selection.
+- Playwright tests exercise desktop and mobile gameplay, vehicle purchases, rewards, route unlocks and persistence after reload.
+- The production pipeline copies the updated playable sample into `games/rally-horizon/project/` while preserving generic scaffolds for other briefs and engines.
 - The [Rally Horizon CI workflow](.github/workflows/igs-rally-horizon-playable.yml) builds the production package, runs browser tests and uploads the game with QA evidence.
 
 Run locally:
