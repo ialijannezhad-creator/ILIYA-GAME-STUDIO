@@ -41,16 +41,22 @@ def main() -> int:
                 datablocks.remove(item)
 
     scene = bpy.context.scene
-    scene.render.resolution_x = 960
-    scene.render.resolution_y = 640
+    scene.render.resolution_x = 800
+    scene.render.resolution_y = 533
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
+    # Use Cycles CPU for a genuinely headless CI render. EEVEE is GPU-only and
+    # can abort on hosted Linux runners that expose no EGL/OpenGL device.
+    available_engines = {
         item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items
-    } else "BLENDER_EEVEE"
-    if hasattr(scene, "eevee"):
-        scene.eevee.taa_render_samples = 32
+    }
+    if "CYCLES" not in available_engines:
+        raise RuntimeError("This Blender build does not include the Cycles render engine.")
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 16
+    scene.cycles.use_denoising = True
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "Medium High Contrast"
