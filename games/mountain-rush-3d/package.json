@@ -1,0 +1,9 @@
+{
+  "name": "mountain-rush-3d",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first procedural Three.js mountain arcade racer",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}
