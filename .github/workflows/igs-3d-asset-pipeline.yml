@@ -1,6 +1,11 @@
 name: IGS 3D Asset Pipeline
 
 on:
+  push:
+    paths:
+      - "tools/blender/**"
+      - "tools/asset_audit.py"
+      - ".github/workflows/igs-3d-asset-pipeline.yml"
   workflow_dispatch:
   pull_request:
     paths:
