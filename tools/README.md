@@ -1,6 +1,6 @@
 # IGS Developer Tools
 
-ILIYA GAME STUDIO provides a Python static inspector, a Playwright browser QA runner, and a screenshot pixel-metrics analyzer.
+ILIYA GAME STUDIO provides a Python static inspector, a Playwright browser QA runner, a screenshot pixel-metrics analyzer, and a GLB/glTF structural asset auditor.
 
 ## 1. Python project inspector
 
@@ -61,9 +61,22 @@ The tool reports dimensions, file size, brightness, grayscale contrast, near-bla
 
 See [VISUAL_ANALYSIS.md](VISUAL_ANALYSIS.md) for interpretation and limitations.
 
-## 4. GitHub Actions
+## 4. GLB / glTF asset and animation audit
 
-The IGS repository CI checks Python tools, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
+`tools/asset_audit.py` uses only Python's standard library to inspect glTF 2.0 JSON and GLB 2.0 containers.
+
+```bash
+python tools/asset_audit.py --input /path/to/assets --output asset-report.json --markdown asset-report.md
+python tools/asset_audit.py --input /path/to/model.glb --max-triangles 25000 --max-texture-mb 16 --max-joints 64 --fail-on-warnings
+```
+
+It checks container integrity, local resource references and path traversal, accessors, nodes, meshes, primitive modes, estimated vertices/triangles, material texture slots, available PNG/JPEG dimensions, animation clips/channels, and skin joint references. Budgets are per asset and should be set by the project.
+
+See [ASSET_AUDIT.md](ASSET_AUDIT.md) for supported metrics and limitations.
+
+## 5. GitHub Actions
+
+The IGS repository CI checks Python tools (including the GLB/glTF auditor), the asset-audit fixture, JavaScript syntax, Node utility tests, and a real Chromium fixture. It runs screenshot analysis and uploads the test evidence. A game repository using the reusable workflow gets static validation by default; add `igs.webqa.json` to opt into browser QA and screenshot analysis.
 
 ## Evidence and limitations
 
@@ -71,6 +84,6 @@ The IGS repository CI checks Python tools, JavaScript syntax, Node utility tests
 - Browser smoke tests are not a full game test suite.
 - A canvas can exist while the rendered game is broken.
 - Desktop Chromium does not emulate a particular Android phone GPU, browser, thermal state, or touch latency.
-- Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.
+- Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.\n- GLB/glTF structural estimates do not validate rendered appearance, animation quality, GPU cost, or real-device performance.
 - Native Godot and Unity builds require engine-specific test adapters.
 - Review screenshots before sharing them; they may show user data.
