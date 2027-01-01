@@ -53,12 +53,12 @@ The workflow `.github/workflows/igs-3d-asset-pipeline.yml` installs Blender on a
 
 - `rally_vehicle.glb` — portable glTF 2.0 binary model.
 - `rally_vehicle.blend` — editable Blender scene.
-- `rally_vehicle_preview.png` — rendered preview.
+- `rally_vehicle_preview.png` — CPU-rasterized, geometry-derived preview with depth buffering and simplified material lighting. It avoids a dependency on a hosted GPU/EGL render device; it is not a full EEVEE/Cycles render.
 - `asset-audit.json` and `asset-audit.md` — structural audit.
 
 To run manually, open **Actions → IGS 3D Asset Pipeline → Run workflow** and choose the branch containing this workflow. Download the `igs-rally-vehicle-3d-assets` artifact from the completed run.
 
-The generated rally vehicle is a starter procedural asset demonstrating the pipeline, not a finished hero asset for a commercial game. It should be visually reviewed and adapted to the selected game's art direction.
+The generated rally vehicle is a starter procedural asset demonstrating the pipeline, not a finished hero asset for a commercial game. The PNG is a deterministic CPU projection of the exported mesh, not a full GPU render; open the `.blend` locally for full Blender viewport/render review and adapt the asset to the selected game's art direction.
 
 ## Current engine reality
 
