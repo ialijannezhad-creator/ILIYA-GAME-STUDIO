@@ -40,7 +40,7 @@ test("optimizer refuses in-place source overwrite", () => {
   assert.throws(() => validateInputOutput("assets/hero.glb","assets/hero.glb"), /different/);
 });
 
-test("optimizer only accepts glb and gltf output extensions", () => {
+test("optimizer requires single-file GLB output", () => {
   assert.throws(() => validateInputOutput("assets/hero.obj","build/hero.glb"), /Input/);
   assert.throws(() => validateInputOutput("assets/hero.glb","build/hero.obj"), /Output/);
   assert.throws(() => validateInputOutput("assets/hero.gltf","build/hero.gltf"), /single-file GLB/);
