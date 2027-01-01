@@ -46,6 +46,20 @@ jobs:
           python tools/engine_audit.py --project tools/fixtures/engine-audit/unity --engine unity --output artifacts/native-engine-audit/unity.json
           python -c "import json; r=json.load(open('artifacts/native-engine-audit/unity.json', encoding='utf-8')); assert r['summary']['errors'] == 0 and r['engine_reports'][0]['metrics']['build_scenes'] == 1, r"
 
+
+      - name: Test native Godot and Unity project auditor
+        run: python -m unittest tools.test_engine_audit -v
+
+      - name: Audit Godot project fixture
+        run: |
+          python tools/engine_audit.py --project tools/fixtures/engine-audit/godot --engine godot --output artifacts/native-engine-audit/godot.json
+          python -c "import json; r=json.load(open('artifacts/native-engine-audit/godot.json', encoding='utf-8')); assert r['summary']['errors'] == 0 and r['engine_reports'][0]['metrics']['scene_resource_files'] == 1, r"
+
+      - name: Audit Unity project fixture
+        run: |
+          python tools/engine_audit.py --project tools/fixtures/engine-audit/unity --engine unity --output artifacts/native-engine-audit/unity.json
+          python -c "import json; r=json.load(open('artifacts/native-engine-audit/unity.json', encoding='utf-8')); assert r['summary']['errors'] == 0 and r['engine_reports'][0]['metrics']['build_scenes'] == 1, r"
+
       - name: Validate repository structure
         run: python tools/igs.py validate .
 
