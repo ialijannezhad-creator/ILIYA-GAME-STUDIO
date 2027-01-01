@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>ILIYA GAME STUDIO — 3D Asset Preview</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">IGS</span><div><strong>3D ASSET PREVIEW</strong><small>ILIYA GAME STUDIO · STAGE 07</small></div></div>
+    <div class="top-actions"><a href="../ASSET_AUDIT.md">Asset audit docs</a><span class="version">Three.js r170</span></div>
+  </header>
+  <main class="layout">
+    <section class="viewer-column">
+      <div class="toolbar">
+        <label class="file-button">Open GLB / GLTF<input id="modelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"></label>
+        <label class="file-button secondary">Open asset folder<input id="folderFiles" type="file" webkitdirectory directory multiple></label>
+        <select id="rootSelect" disabled aria-label="GLTF root model"><option>Select root model…</option></select>
+        <button id="loadFolder" disabled>Load folder model</button>
+      </div>
+      <div id="viewport" class="viewport">
+        <div class="viewport-hint">3D VIEWPORT <span>Drag to orbit · Scroll / pinch to zoom · Right-drag to pan</span></div>
+        <div id="progressWrap" class="progress-wrap" hidden><progress id="progressBar" max="100" value="0"></progress></div>
+        <div class="empty-state"><div class="empty-icon">◇</div><strong>Ready for a 3D asset</strong><span>Open a GLB file or a folder containing a GLTF file and its textures.</span></div>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Loading viewer…</div>
+      <div class="toolbar bottom-toolbar">
+        <button id="resetCamera" class="secondary">Reset camera</button>
+        <label class="toggle"><input id="showGrid" type="checkbox" checked> Grid</label>
+        <label class="toggle"><input id="showAxes" type="checkbox"> Axes</label>
+        <label class="toggle"><input id="showSkeleton" type="checkbox"> Skeleton</label>
+        <label class="toggle"><input id="wireframe" type="checkbox"> Wireframe</label>
+        <span class="spacer"></span>
+        <button id="saveScreenshot" class="secondary">Screenshot</button>
+        <button id="exportReport">Export report</button>
+      </div>
+    </section>
+    <aside class="inspector">
+      <section class="panel">
+        <div class="panel-heading"><span>MODEL OVERVIEW</span><span class="live-dot">●</span></div>
+        <div id="stats" class="stats">Load a model to inspect its structure.</div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">ANIMATION PLAYER</div>
+        <select id="animationSelect" disabled><option>No animations found</option></select>
+        <div class="animation-controls"><button id="playAnimation" disabled>Play</button><button id="stopAnimation" class="secondary" disabled>Stop</button>
+          <select id="playbackSpeed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">MATERIAL INSPECTOR</div>
+        <select id="materialSelect" disabled><option>No materials found</option></select>
+        <pre id="materialDetails">Material properties will appear here.</pre>
+      </section>
+      <section class="panel note">
+        <strong>Preview notes</strong>
+        <p>Three.js is loaded from jsDelivr. An internet connection is needed for the viewer libraries.</p>
+        <p>For GLTF with separate buffers or textures, choose the whole asset folder. GLB is easiest as a single file.</p>
+        <p>This is an inspection preview, not a full game-engine importer or GPU benchmark.</p>
+      </section>
+    </aside>
+  </main>
+  <footer>ILIYA GAME STUDIO · GLB / GLTF · Local files remain in your browser session.</footer>
+  <script type="module" src="./viewer.mjs"></script>
+</body>
+</html>
