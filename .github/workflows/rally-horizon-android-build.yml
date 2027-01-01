@@ -63,6 +63,7 @@ jobs:
             -storepass android -alias androiddebugkey -keypass android \
             -dname "CN=Android Debug,O=ILIYA GAME STUDIO,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
+          sed -i "s|keystore/debug=\"\"|keystore/debug=\"$HOME/.android/debug.keystore\"|" games/rally-horizon-godot/export_presets.cfg
 
       - name: Import Godot project resources
         run: godot --headless --editor --path games/rally-horizon-godot --quit
