@@ -9,6 +9,11 @@ on:
       - "tools/validate_copilot_team.py"
       - "tests/test_copilot_team.py"
       - ".github/workflows/copilot-agent-team.yml"
+      - "tools/igs_mcp_server.py"
+      - "tools/blender/**"
+      - "tools/IGS_MCP_TOOLCHAIN.md"
+      - "tests/test_igs_mcp_server.py"
+      - ".github/workflows/igs-3d-asset-pipeline.yml"
   pull_request:
     paths:
       - ".github/agents/**"
@@ -31,5 +36,9 @@ jobs:
           python-version: "3.12"
       - name: Validate agent profiles and repository instructions
         run: python tools/validate_copilot_team.py
-      - name: Run Copilot team unit tests
-        run: python -m unittest discover -s tests -p "test_copilot_team.py" -v
+      - name: Compile MCP and Blender tool scripts
+        run: python -m py_compile tools/igs_mcp_server.py tools/blender/generate_rally_vehicle.py
+      - name: Run Copilot team and MCP server unit tests
+        run: |
+          python -m unittest discover -s tests -p "test_copilot_team.py" -v
+          python -m unittest discover -s tests -p "test_igs_mcp_server.py" -v
