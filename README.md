@@ -108,7 +108,7 @@ The new [Game Production Pipeline](tools/game_production_pipeline.py) turns a st
 - Example: `python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace games`.
 - CI tests the pipeline and uploads a sample production package through [IGS Game Production Pipeline](.github/workflows/igs-game-production-pipeline.yml).
 
-**Important:** the pipeline prepares the project and routes work; it does not automatically call an LLM or claim to have built the finished playable game. The Producer Director and specialists must implement the actual gameplay and complete the evidence-backed QA checklist.
+**Important:** generic briefs and native-engine targets still produce prepared scaffolds; the Rally Horizon sample additionally integrates a playable prototype. The pipeline does not automatically call an LLM, and the prototype is not a finished commercial game. The Producer Director and specialists still own production expansion and evidence-backed QA.
 
 
 ## Playable Rally Horizon Vertical Slice (1.37.0)
