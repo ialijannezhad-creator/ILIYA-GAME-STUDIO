@@ -1,6 +1,6 @@
 # IGS Developer Tools
 
-ILIYA GAME STUDIO provides a Python static inspector, a Playwright browser QA runner, a screenshot pixel-metrics analyzer, and a GLB/glTF structural asset auditor, runtime optimization helpers, and a read-only graphics profiler.
+ILIYA GAME STUDIO provides a Python project inspector and native-engine auditor, a Playwright browser QA runner, a screenshot pixel-metrics analyzer, a GLB/glTF structural asset auditor, runtime optimization helpers, and graphics profiling/quality tools.
 
 ## 1. Python project inspector
 
@@ -155,6 +155,21 @@ It reports renderer dimensions/pixel ratio, draw calls/triangles, light types, a
 
 Built-in mobile/desktop budgets are starting points; tune them to the game and device. Texture memory is approximate, pass count is not pass GPU time, and CPU frame intervals are not isolated GPU time. Use a physical target device for sustained performance checks. See [GRAPHICS_PROFILING.md](GRAPHICS_PROFILING.md) and [../templates/graphics-profiles.example.json](../templates/graphics-profiles.example.json).
 
+## 9. Godot and Unity native engine project audit
+
+`tools/engine_audit.py` is a read-only, standard-library Python audit for native project structure.
+
+```bash
+python tools/engine_audit.py --project /path/to/game --engine auto
+python tools/engine_audit.py --project /path/to/godot --engine godot --format markdown
+python tools/engine_audit.py --project /path/to/unity --engine unity --output unity-audit.json
+python -m unittest tools.test_engine_audit -v
+```
+
+Godot checks project.godot, the configured main scene, path-based autoloads, and literal res:// references in text scenes/resources/scripts. Unity checks ProjectVersion, package manifest JSON, build-scene paths, .asmdef JSON, C# file inventory, and duplicate 32-character GUID declarations in .meta files. Reports include metrics, finding codes, and a static-only scope statement.
+
+The scan does not run the editor, resolve uid:// references, compile scripts/shaders, import assets, restore packages, build native exports, launch gameplay, or measure device performance. Use the native editor/command-line tools for those evidence levels. See [NATIVE_ENGINE_AUDIT.md](NATIVE_ENGINE_AUDIT.md).
+
 ## 10. Adaptive graphics quality system
 
 `tools/adaptive_quality.mjs` provides an adaptive frame-interval controller and a reversible quality applier.
@@ -184,5 +199,5 @@ The IGS repository CI checks Python tools (including the GLB/glTF auditor), the 
 - Adaptive quality profiles are project-specific and must be visually reviewed; frame-time adaptation is not proof of isolated GPU bottlenecks.
 - Screenshot pixel metrics cannot determine if shadows are correct, materials are realistic, or a composition is attractive.
 - GLB/glTF structural estimates do not validate rendered appearance, animation quality, GPU cost, or real-device performance.
-- Native Godot and Unity builds require engine-specific test adapters.
+- Native Godot and Unity builds, script compilation, editor import, and runtime QA still require engine-specific execution adapters; the native-engine audit is static only.
 - Review screenshots before sharing them; they may show user data.
