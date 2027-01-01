@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.32.0**
+**Framework version: 1.33.0**
 
 A multi-engine game-development framework for AI-assisted production.
 
@@ -44,12 +44,23 @@ Run static checks with:
 
 ## Free LLM Provider Bridge (1.32.0)
 
-The [FreeLLMs provider directory](https://github.com/freellms/awesome-freellm-apis) is now integrated as a small, reviewed provider-preset catalog for Groq, Google Gemini, Cerebras, and Z AI.
+The [FreeLLMs provider directory](https://github.com/freellms/awesome-freellm-apis) is integrated as a provider-preset catalog for Groq, Google Gemini, Cerebras, and Z AI.
 
 - List presets: `python tools/free_llm_bridge.py list`
 - Print non-secret runtime settings: `python tools/free_llm_bridge.py configure --provider groq --model MODEL_ID`
-- Uses the existing Agent Runtime; it does not create accounts, obtain API keys, or make a live connection by itself.
+- This does not create accounts, obtain API keys, or make a live connection by itself.
 - Provider quotas, free-tier eligibility, model IDs, and tool-calling support must be verified with the provider.
-- API keys remain private environment variables and must never be committed.
 
-See [Free LLM Bridge documentation](tools/FREE_LLM_BRIDGE.md). This is for the IGS Agent Runtime, not a direct Claude Code backend. The upstream Claude Code example uses OpenRouter and notes a USD 10 top-up.
+See [Free LLM Bridge documentation](tools/FREE_LLM_BRIDGE.md).
+
+## AI Provider Manager (1.33.0)
+
+The Provider Manager selects a catalogued provider, prints non-secret settings for the existing Agent Runtime, and optionally performs a real chat-completion health check.
+
+- List: `python tools/provider_manager.py list`
+- Configure: `python tools/provider_manager.py configure --provider groq --model MODEL_ID`
+- Live check: `python tools/provider_manager.py check --provider groq --model MODEL_ID`
+- The live check requires `IGS_API_KEY` set privately in the environment. Never paste credentials into chat or commit them.
+- A reachable chat endpoint does not prove that a model supports tool calling; verify that separately.
+
+See [Provider Manager documentation](tools/PROVIDER_MANAGER.md). CI runs offline tests only and never claims a live provider is connected.
