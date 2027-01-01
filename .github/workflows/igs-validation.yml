@@ -21,8 +21,26 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run IGS unit tests
+      - name: Run Python unit tests
         run: python -m unittest discover -s tools -p "test_*.py" -v
 
       - name: Validate repository structure
         run: python tools/igs.py validate .
+
+  browser-tool-tests:
+    name: Test browser QA runner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JavaScript syntax
+        run: node --check tools/web_qa.mjs
+
+      - name: Run browser QA utility tests
+        run: node --test tools/web_qa.test.mjs
