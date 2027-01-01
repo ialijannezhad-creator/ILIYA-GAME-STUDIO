@@ -46,6 +46,14 @@ jobs:
         if: hashFiles('igs.webqa.json') != ''
         run: node .igs-studio/tools/web_qa.mjs --project . --config igs.webqa.json --output artifacts/igs-web-qa
 
+      - name: Install screenshot-analysis dependency
+        if: hashFiles('igs.webqa.json') != ''
+        run: python -m pip install -r .igs-studio/tools/requirements-visual.txt
+
+      - name: Analyze browser QA screenshots
+        if: success() && hashFiles('igs.webqa.json') != ''
+        run: python .igs-studio/tools/visual_analyzer.py --input artifacts/igs-web-qa --output artifacts/igs-web-qa/visual-report.json --allow-warnings
+
       - name: Upload browser QA report and screenshots
         if: always() && hashFiles('igs.webqa.json') != ''
         uses: actions/upload-artifact@v4
