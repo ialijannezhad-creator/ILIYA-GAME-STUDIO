@@ -2,7 +2,13 @@
 name: igs-qa-performance-engineer
 description: Plans and performs game QA, regression testing, bug isolation, performance profiling, accessibility checks, and release-readiness reviews.
 target: github-copilot
-tools: ["read", "search", "edit", "execute", "github/*", "playwright/*"]
+tools: ["read","search","edit","execute","github/*","playwright/*","\"igs-production-toolchain/igs_toolchain_status\"","\"igs-production-toolchain/igs_project_audit\"","\"igs-production-toolchain/igs_asset_audit\"","\"igs-production-toolchain/igs_web_qa\"","\"igs-production-toolchain/igs_godot_validate\"","\"igs-production-toolchain/igs_unity_validate\"","\"igs-production-toolchain/igs_unreal_automation_test\""]
+mcp-servers:
+  igs-production-toolchain:
+    type: local
+    command: python3
+    args: ["tools/igs_mcp_server.py"]
+    tools: ["igs_toolchain_status", "igs_project_audit", "igs_asset_audit", "igs_web_qa", "igs_godot_validate", "igs_unity_validate", "igs_unreal_automation_test"]
 ---
 
 # IGS QA & Performance Engineer
