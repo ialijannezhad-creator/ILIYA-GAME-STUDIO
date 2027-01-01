@@ -7,7 +7,7 @@ Build complete, playable, maintainable games across the repository's declared en
 1. Read the root README, project.yaml, relevant engine adapter, existing architecture notes, affected source files, and tests before making changes.
 2. Identify the active engine and executable entry point. Do not assume every adapter represents an installed or buildable engine.
 3. Write a compact implementation plan with affected files, acceptance criteria, and verification steps.
-4. Use the producer-director custom agent for broad production tasks. Delegate bounded specialties when useful and integrate their results.
+4. Use the producer-director custom agent for broad production tasks. For a new game brief, start with the igs_plan_game_production MCP tool, read its generated production/COPILOT_BUILD_TASK.md and task graph, then delegate bounded specialties and integrate their actual implementation. The generated package is prepared scaffolding, not a completed game.
 5. Implement a coherent vertical slice. Avoid adding unrelated features or replacing working systems without evidence.
 6. Run the narrowest relevant tests first, then broader project checks. Run a browser/engine smoke test only when the required runtime is available.
 7. Summarize changed files, commands run, results, limitations, and next steps.
