@@ -19,7 +19,10 @@ const DEFAULTS = {
   actions: [],
   ignoredConsolePatterns: [],
   ignoredRequestPatterns: [],
-  failOnRequestFailure: false
+  failOnRequestFailure: false,
+  capturePerformance: true,
+  performanceSampleMs: 2500,
+  performanceWarningFps: 30
 };
 const MIME = {
   ".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",
@@ -67,6 +70,9 @@ export function validateConfig(raw) {
   for (const action of c.actions) {
     if (!action || typeof action.selector !== "string" || !action.selector.trim()) throw new Error("Every action needs a CSS selector.");
   }
+  if (typeof c.capturePerformance !== "boolean") throw new Error("'capturePerformance' must be boolean.");
+  if (!Number.isFinite(c.performanceSampleMs) || c.performanceSampleMs < 500 || c.performanceSampleMs > 30000) throw new Error("'performanceSampleMs' must be between 500 and 30000.");
+  if (!Number.isFinite(c.performanceWarningFps) || c.performanceWarningFps < 1 || c.performanceWarningFps > 240) throw new Error("'performanceWarningFps' must be between 1 and 240.");
   return c;
 }
 
@@ -122,6 +128,9 @@ function makeMarkdown(report) {
     "",
     "> Browser smoke tests do not prove game balance, visual quality, native-device performance, or correctness of every gameplay system.",
     "",
+    "## Performance samples",
+    ...((report.performance || []).map(p => "- **" + p.viewport + "**: " + (p.averageFps === null ? "FPS unavailable" : p.averageFps.toFixed(1) + " FPS") + ", mean " + (p.meanFrameTimeMs === null ? "n/a" : p.meanFrameTimeMs.toFixed(2) + " ms/frame") + ", p95 " + (p.p95FrameTimeMs === null ? "n/a" : p.p95FrameTimeMs.toFixed(2) + " ms") + ", long tasks " + p.longTaskCount)),
+    "",
     "## Findings"
   ];
   if (!report.findings.length) rows.push("- No findings.");
@@ -130,6 +139,81 @@ function makeMarkdown(report) {
   if (!report.screenshots.length) rows.push("- No screenshots captured.");
   for (const item of report.screenshots) rows.push("- " + item);
   return rows.join("\n") + "\n";
+}
+
+async function collectPerformance(page, sampleMs) {
+  return page.evaluate(async (durationMs) => {
+    const frameTimes = [];
+    let firstFrame = 0;
+    let previousFrame = 0;
+    let longTaskCount = 0;
+    let longTaskDurationMs = 0;
+    let observer = null;
+
+    try {
+      if ("PerformanceObserver" in window) {
+        observer = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            longTaskCount += 1;
+            longTaskDurationMs += entry.duration;
+          }
+        });
+        observer.observe({ type: "longtask", buffered: true });
+      }
+    } catch {
+      observer = null;
+    }
+
+    await new Promise((resolve) => {
+      const tick = (timestamp) => {
+        if (!firstFrame) {
+          firstFrame = timestamp;
+          previousFrame = timestamp;
+        } else {
+          frameTimes.push(timestamp - previousFrame);
+          previousFrame = timestamp;
+        }
+        if (timestamp - firstFrame >= durationMs) resolve();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    if (observer) observer.disconnect();
+    const elapsedMs = Math.max(1, previousFrame - firstFrame);
+    const sorted = [...frameTimes].sort((a, b) => a - b);
+    const percentile = (p) => sorted.length
+      ? sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * p) - 1)]
+      : null;
+    const meanFrameTimeMs = frameTimes.length
+      ? frameTimes.reduce((sum, value) => sum + value, 0) / frameTimes.length
+      : null;
+    const resources = performance.getEntriesByType("resource");
+    const navigation = performance.getEntriesByType("navigation")[0] || null;
+    const navTiming = navigation ? {
+      dnsMs: navigation.domainLookupEnd - navigation.domainLookupStart,
+      tcpMs: navigation.connectEnd - navigation.connectStart,
+      responseMs: navigation.responseStart - navigation.requestStart,
+      domContentLoadedMs: navigation.domContentLoadedEventEnd,
+      loadEventMs: navigation.loadEventEnd
+    } : null;
+
+    return {
+      sampleDurationMs: elapsedMs,
+      frameCount: frameTimes.length,
+      averageFps: frameTimes.length ? frameTimes.length * 1000 / elapsedMs : null,
+      meanFrameTimeMs,
+      p95FrameTimeMs: percentile(0.95),
+      maxFrameTimeMs: sorted.length ? sorted[sorted.length - 1] : null,
+      framesOver50ms: frameTimes.filter((value) => value > 50).length,
+      framesOver100ms: frameTimes.filter((value) => value > 100).length,
+      longTaskCount,
+      longTaskDurationMs,
+      resourceCount: resources.length,
+      transferSizeBytes: resources.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
+      navigation: navTiming
+    };
+  }, sampleMs);
 }
 
 async function runQA(args) {
@@ -150,7 +234,7 @@ async function runQA(args) {
   let baseURL = args.url;
   if (!baseURL) { server = await createStaticServer(root,args.port); baseURL = server.url; }
   const target = new URL(config.entry.replaceAll("\\","/"),baseURL.endsWith("/") ? baseURL : baseURL + "/").href;
-  const report = { startedAt:new Date().toISOString(), target, entry:config.entry, viewports:config.viewports, findings:[], screenshots:[] };
+  const report = { startedAt:new Date().toISOString(), target, entry:config.entry, viewports:config.viewports, findings:[], screenshots:[], performance:[] };
   let browser = null;
 
   try {
@@ -184,6 +268,17 @@ async function runQA(args) {
         if (!response) finding(report,"warning","NO_MAIN_RESPONSE","No main-document response was exposed.",viewport.name);
         if (response && response.status() >= 400) finding(report,"error","ENTRY_HTTP_ERROR","Entry returned HTTP " + response.status(),viewport.name);
         if (config.settleMs) await page.waitForTimeout(config.settleMs);
+
+        if (config.capturePerformance) {
+          const metrics = await collectPerformance(page, config.performanceSampleMs);
+          report.performance.push({ viewport: viewport.name, ...metrics });
+          if (metrics.averageFps !== null && metrics.averageFps < config.performanceWarningFps) {
+            finding(report, "warning", "LOW_BROWSER_FPS", "Measured browser FPS " + metrics.averageFps.toFixed(1) + " is below configured warning threshold " + config.performanceWarningFps + ".", viewport.name);
+          }
+          if (metrics.framesOver50ms > 0) {
+            finding(report, "warning", "LONG_FRAME_TIMES", metrics.framesOver50ms + " frame(s) exceeded 50 ms in the sample.", viewport.name);
+          }
+        }
 
         const title = await page.title();
         if (!title.trim()) finding(report,"warning","EMPTY_TITLE","Document title is empty.",viewport.name);
