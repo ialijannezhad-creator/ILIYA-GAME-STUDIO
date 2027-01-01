@@ -114,7 +114,7 @@ function createTrack() {
   const trunkMaterial = makeMaterial("#604a35");
   const crownMaterial = makeMaterial("#244c3b");
   const crownLight = makeMaterial("#356447");
-  const treeCount = Math.floor(STAGE_LENGTH / 42) * 2;
+  const treeCount = Math.ceil((STAGE_LENGTH - 18) / 42) * 2;
   const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, treeCount);
   const crowns = new THREE.InstancedMesh(crownGeometry, crownMaterial, treeCount);
   const crownsHigh = new THREE.InstancedMesh(crownGeometry, crownLight, treeCount);
