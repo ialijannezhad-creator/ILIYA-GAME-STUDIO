@@ -1,0 +1,1 @@
+{"entry":"index.html","scenarios":[{"name":"fixture","steps":[{"action":"assertVisible","selector":"body"}]}]}

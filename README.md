@@ -1,6 +1,6 @@
 # ILIYA GAME STUDIO
 
-**Framework version: 1.20.0**
+**Framework version: 1.22.0**
 
 A free, multi-engine game-development framework for AI-assisted production. It organizes work like a small professional studio: concept, design, engineering, art, audio, performance, automation, and QA.
 
@@ -217,6 +217,12 @@ Copy templates/igs.world.example.json into a game as igs.world.json, customize i
 The generator supports five biome palettes (forest, desert, alpine, canyon, swamp), seeded height-deformed terrain, smoothed route ribbons, InstancedMesh vegetation and rocks, and optional shallow water patches. Integrate the generated factory with the game's existing Three.js namespace. See tools/WORLD_BUILDER.md, workflows/world-building.md, and prompts/WORLD_BUILDER.md.
 
 This is procedural generation, not an integrated generative-AI model. It currently generates Three.js worlds only; it does not author AI meshes/textures or export native Godot/Unity scenes. Visual quality and target-device performance still need review.
+
+### AI Game Director
+
+Run `node tools/game_director.mjs --project /path/to/game --goal "your goal"` to inspect a project and generate a prioritized plan with specialist role assignments and acceptance criteria. The local planner is deterministic; it does not call an LLM or edit game source. Give its report to your connected AI assistant with [prompts/AI_GAME_DIRECTOR.md](prompts/AI_GAME_DIRECTOR.md).
+
+See [tools/GAME_DIRECTOR.md](tools/GAME_DIRECTOR.md), [agents/ai-game-director.md](agents/ai-game-director.md), and [workflows/game-director.md](workflows/game-director.md).
 
 ### Scripted game-journey QA
 

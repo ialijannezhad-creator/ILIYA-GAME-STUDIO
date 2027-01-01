@@ -22,6 +22,8 @@ Use `tools/qa_scenarios.mjs` with a project-owned `igs.qa-scenarios.json` to aut
 
 Treat static scans, unit tests, browser smoke tests, frame-time samples, screenshot metrics, structural 3D asset audits, interactive 3D previews, optimized asset outputs, runtime LOD/instancing, graphics profiles, adaptive quality switching/restoration, advanced rendering profiles/lighting/PBR/atmosphere/post-processing, scripted browser scenario QA, procedural world generation/runtime smoke checks, native-engine static audits, Godot headless import/parse/test/smoke stages, Unity batch import/C# compile/test/build stages, release package validation and hash manifests, feature tests, visual review, engine builds, and physical-device measurements as different evidence levels. Passing one does not imply passing the others.
 
+Use `node tools/game_director.mjs --project /path/to/game --goal "..." ` to create an evidence-led project plan. The CLI is a deterministic scanner, not an LLM. Use prompts/AI_GAME_DIRECTOR.md with a connected AI assistant for reasoning and coordination. Review proposals before editing.
+
 ## Response contract
 Report roles used, what was inspected, plan, files changed, implemented behavior, incomplete items/risks, tests actually run, and manual checks still needed.
 

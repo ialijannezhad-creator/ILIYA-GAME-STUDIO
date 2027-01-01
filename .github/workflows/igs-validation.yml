@@ -129,6 +129,9 @@ jobs:
 
       - name: Test scripted scenario QA
         run: |
+          node --check tools/game_director.mjs
+          node --test tools/test_game_director.mjs
+          node tools/game_director.mjs --project tools/fixtures/game-director/threejs --goal "Validate mobile game readiness" --output artifacts/igs-game-director
           node --check tools/qa_scenarios.mjs
           node --test tools/test_qa_scenarios.mjs
           node tools/qa_scenarios.mjs --project tools/fixtures/qa-scenarios --config igs.qa-scenarios.json --output artifacts/igs-qa-scenarios
@@ -188,6 +191,14 @@ jobs:
       - name: Analyze browser QA screenshots
         if: success()
         run: python tools/visual_analyzer.py --input tools/fixtures/web-smoke/artifacts/igs-web-qa --output tools/fixtures/web-smoke/artifacts/igs-web-qa/visual-report.json --allow-warnings
+
+      - name: Upload Game Director evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-game-director-evidence
+          path: artifacts/igs-game-director/
+          if-no-files-found: ignore
 
       - name: Upload scenario QA evidence
         if: always()
