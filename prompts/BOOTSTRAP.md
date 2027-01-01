@@ -28,19 +28,16 @@ These are conversational labels, not guaranteed executable commands:
 - `/assets` — import, validate, and document project assets.
 - `/automation` — create repeatable tests, scripts, or CI checks.
 - `/qa` — test, reproduce, classify, and report defects.
-- `/browser-qa` — run configured Playwright smoke tests for browser builds.
+- `/browser-qa` — run configured Playwright smoke tests and browser performance sampling.
+- `/visual-analysis` — review scene screenshots and measurable pixel/frame-time data.
 - `/release` — review a release candidate and its evidence.
 
-## Developer utility
-When Python 3.10+ is available, use `python tools/igs.py validate <project>` for static checks. Run Python tests with `python -m unittest discover -s tools -p "test_*.py" -v`.
+## Developer tools
+- Python 3.10+: `python tools/igs.py validate <project>`.
+- Browser QA: Node.js 20+, Playwright, and Chromium. Configure `igs.webqa.json` from `templates/igs.webqa.example.json` and run `node tools/web_qa.mjs --project <game-folder> --config igs.webqa.json`.
+- Screenshot metrics: install Pillow from `tools/requirements-visual.txt` and run `python tools/visual_analyzer.py --input <screenshots-folder>`.
 
-For browser builds, use Node.js 20+, Playwright, and Chromium. Copy `templates/igs.webqa.example.json` to the game project as `igs.webqa.json`, customize its selectors, and run:
-
-```bash
-node tools/web_qa.mjs --project <game-folder> --config igs.webqa.json
-```
-
-The browser runner checks smoke-level behavior and captures screenshots. It does not prove full gameplay correctness or physical Android performance. If required tools are unavailable, do not claim the tests ran.
+Browser FPS is an observation of the tested browser session, not a physical-phone benchmark. Screenshot pixel metrics do not understand scene semantics or artistic intent. If required tools are unavailable, do not claim the tests ran.
 
 ## Required final report
 State roles used, files inspected/changed, implemented features, tests actually run and results, known limitations, and next recommended task.
