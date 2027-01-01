@@ -467,6 +467,7 @@ def main() -> int:
     parser.add_argument("--max-triangles", type=int, help="Warn when estimated triangles per asset exceed this value.")
     parser.add_argument("--max-texture-mb", type=float, help="Warn when known image bytes per asset exceed this MiB budget.")
     parser.add_argument("--max-joints", type=int, help="Warn when the largest skin in an asset exceeds this joint count.")
+    parser.add_argument("--exclude-dir", action="append", default=[".git", "node_modules", ".venv", "venv", "dist", "build"], help="Directory name to skip while scanning a folder; may be repeated.")
     parser.add_argument("--fail-on-warnings", action="store_true", help="Return exit code 1 when any warning is reported.")
     args = parser.parse_args()
     root = Path(args.input)
@@ -475,7 +476,7 @@ def main() -> int:
         return 2
     budgets = {"max_triangles": args.max_triangles, "max_texture_mb": args.max_texture_mb, "max_joints": args.max_joints}
     files = [root] if root.is_file() and root.suffix.lower() in SUPPORTED else (
-        sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED) if root.is_dir() else []
+        sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED and not any(part in set(args.exclude_dir) for part in p.relative_to(root).parts[:-1])) if root.is_dir() else []
     )
     assets = [inspect_asset(path, budgets) for path in files]
     errors = sum(1 for asset in assets for item in asset.get("issues", []) if item["severity"] == "error")
