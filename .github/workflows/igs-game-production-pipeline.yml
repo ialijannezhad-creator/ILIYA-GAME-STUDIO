@@ -1,0 +1,47 @@
+name: IGS Game Production Pipeline
+
+on:
+  push:
+    paths:
+      - "tools/game_production_pipeline.py"
+      - "tests/test_game_production_pipeline.py"
+      - "examples/game-production-rally.json"
+      - ".github/workflows/igs-game-production-pipeline.yml"
+  pull_request:
+    paths:
+      - "tools/game_production_pipeline.py"
+      - "tests/test_game_production_pipeline.py"
+      - "examples/game-production-rally.json"
+      - ".github/workflows/igs-game-production-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile production pipeline
+        run: python -m py_compile tools/game_production_pipeline.py
+      - name: Run production pipeline unit tests
+        run: python -m unittest discover -s tests -p "test_game_production_pipeline.py" -v
+      - name: Generate a sample multi-file production package
+        run: |
+          python tools/game_production_pipeline.py --brief examples/game-production-rally.json --workspace artifacts/igs-production
+          test -s artifacts/igs-production/rally-horizon/production/game-brief.json
+          test -s artifacts/igs-production/rally-horizon/production/task-graph.json
+          test -s artifacts/igs-production/rally-horizon/production/COPILOT_BUILD_TASK.md
+          test -s artifacts/igs-production/rally-horizon/project/igs.webqa.json
+      - name: Upload production package
+        uses: actions/upload-artifact@v4
+        with:
+          name: igs-game-production-package
+          path: artifacts/igs-production/rally-horizon/
+          if-no-files-found: error
+          retention-days: 14
